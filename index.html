@@ -1155,6 +1155,19 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
 .archrow{opacity:.6}
 .archrow td.name b{text-decoration:line-through}
 
+/* ===== شجرة الهيكل التنظيمي ===== */
+.tree{padding:4px 6px 12px}
+.tnode{margin-bottom:6px}
+.tbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EFE3D2;border-radius:12px;padding:9px 11px;flex-wrap:wrap}
+.tav{width:32px;height:32px;border-radius:10px;background:var(--c-orange-soft);color:var(--c-orange-dk);display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.tinfo{flex:1;min-width:130px}
+.tinfo b{display:block;font-size:12.5px;color:#10233C}
+.tinfo span{font-size:10.5px;color:#6B7A90;font-weight:700}
+.tnum{font-size:10.5px;color:#4A5C72;font-weight:800;white-space:nowrap}
+.tnum b{font-size:12px;color:#0E2740}
+.tkids{border-inline-start:2px solid #EFE3D2;margin-inline-start:14px;padding-inline-start:8px;margin-top:6px}
+@media(max-width:620px){ .tbox{gap:7px} .tinfo{min-width:110px} }
+
 </style></head>
 <body>
 
@@ -6097,6 +6110,7 @@ let LEAVES = [
   {id:"LV-03", emp:"E-09", type:"سنوية", from:"2026-12-28", to:"2027-01-02", days:6, status:"بانتظار الاعتماد"},
   {id:"LV-04", emp:"E-04", type:"عارضة", from:"2026-12-21", to:"2026-12-21", days:1, status:"بانتظار الاعتماد"}
 ];
+let HR_FILTER = "live";
 let HR_TAB = "emp", PERM_ROLE = null;
 const HR_PERMS = ["إضافة قيد","اعتماد استثناء","تفعيل ملف","تحصيل","تعديل الإعدادات"];
 function hrDaysOfMonth(){
@@ -6153,14 +6167,21 @@ function viewHr(){
         <button class="fchip ${HR_TAB==="emp"?"on":""}" data-hr="emp">${isEN()?"Employees":"الموظفين"}</button>
         <button class="fchip ${HR_TAB==="att"?"on":""}" data-hr="att">${isEN()?"Attendance":"الحضور"}</button>
         <button class="fchip ${HR_TAB==="leave"?"on":""}" data-hr="leave">${isEN()?"Leaves":"الإجازات"}</button>
+        <button class="fchip ${HR_TAB==="tree"?"on":""}" data-hr="tree">${isEN()?"Org chart":"الهيكل التنظيمي"}</button>
         <button class="fchip ${HR_TAB==="perm"?"on":""}" data-hr="perm">${isEN()?"Permissions":"الصلاحيات"}</button>
       </div>
     </div>
-    <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="att"?hrAttTab():HR_TAB==="leave"?hrLeaveTab():hrPermTab()}</div>
+    <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="att"?hrAttTab():HR_TAB==="tree"?hrTreeTab():HR_TAB==="leave"?hrLeaveTab():hrPermTab()}</div>
   </div>`;
   el.querySelectorAll("[data-hr]").forEach(b=>b.onclick=()=>{ HR_TAB=b.dataset.hr; viewHr(); });
+  el.querySelectorAll("[data-ttoggle]").forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    const k = document.getElementById("tk-" + b.dataset.ttoggle);
+    if(k) k.style.display = k.style.display === "none" ? "block" : "none";
+  });
   if(HR_TAB==="emp"){ const p=document.getElementById("hrPayroll"); if(p) p.onclick=hrPostPayroll;
     const nw=document.getElementById("empNew"); if(nw) nw.onclick=()=>empSheet(null);
+    el.querySelectorAll("[data-hrf]").forEach(b=>b.onclick=()=>{ HR_FILTER=b.dataset.hrf; viewHr(); });
     el.querySelectorAll("[data-empedit]").forEach(b=>b.onclick=()=>empSheet(b.dataset.empedit));
     el.querySelectorAll("[data-emparc]").forEach(b=>b.onclick=()=>{
       const e = empById(b.dataset.emparc); if(!e) return;
@@ -6179,6 +6200,24 @@ function viewHr(){
   if(HR_TAB==="perm"){ const s=document.getElementById("hrPermSave"); if(s) s.onclick=hrSavePerms;
     const pr=document.getElementById("permRole"); if(pr) pr.onchange=e=>{ PERM_ROLE = Object.keys(SETTINGS.perms).find(r=>roleName(r)===e.target.value) || e.target.value; viewHr(); }; }
 }
+function hrSeedManagers(){
+  if(EMPLOYEES.some(e=>e.managerId)) return;
+  const byName = n => EMPLOYEES.find(e=>e.name===n);
+  const mgr = {
+    "المبيعات": byName("محمد سامي") || null,
+    "الائتمان": byName("أحمد الجندي") || null,
+    "التحصيل": byName("أحمد الجندي") || null,
+    "المحاسبة": byName("محمد سامي") || null,
+    "الموارد البشرية": byName("محمد سامي") || null
+  };
+  EMPLOYEES.forEach(e=>{
+    if(e.name === "محمد سامي"){ e.managerId = ""; return; }
+    if(e.name === "هبة كمال"){ e.managerId = byName("محمد سامي") ? "E-01" : ""; return; }
+    const m = mgr[e.dept];
+    if(m && m.id !== e.id) e.managerId = m.id;
+  });
+  saveEmployees();
+}
 function hrCanEdit(){ return SETTINGS.role==="مدير النظام" || can("تعديل الإعدادات"); }
 function empById(id){ return EMPLOYEES.find(e=>e.id===id); }
 function empName(id){ const e = empById(id); return e ? nm(e) : "—"; }
@@ -6191,6 +6230,8 @@ function hrEmpTab(){
   const editable = hrCanEdit();
   const live = EMPLOYEES.filter(e=>e.status!=="مؤرشف");
   const arch = EMPLOYEES.filter(e=>e.status==="مؤرشف");
+  const noMgr = live.filter(e=>!e.managerId);
+  const shown = HR_FILTER==="nomgr" ? noMgr : HR_FILTER==="arch" ? arch : live.concat(HR_FILTER==="all"?arch:[]);
   const row = (e, isArch) => `<tr data-emp="${e.id}" class="${isArch?"archrow":""}">
     <td class="name"><b>${esc(nm(e))}</b><span>${esc(e.id)} · ${esc(e.branch||"")}</span></td>
     <td>${esc(e.title||"—")}</td>
@@ -6206,15 +6247,18 @@ function hrEmpTab(){
       ${isArch?`<button class="btn sm" data-empdel="${e.id}" title="${isEN()?"Permanent delete":"مسح نهائي"}">×</button>`:`<button class="btn sm" data-emparc="${e.id}">${isEN()?"Archive":"أرشفة"}</button>`}
     </td>`:""}
   </tr>`;
-  return `<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px 10px">
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px 10px;align-items:center">
     ${editable?`<button class="btn pri" id="empNew">${isEN()?"+ New employee":"+ موظف جديد"}</button>`:""}
-    <span class="muted" style="font-size:11.5px;align-self:center">${EMPLOYEES.length} ${isEN()?"total":"إجمالي"} · ${arch.length} ${isEN()?"archived":"مؤرشف"} · ${EMPLOYEES.filter(e=>!e.managerId&&e.status!=="مؤرشف").length} ${isEN()?"without a manager":"من غير مدير"}</span>
+    <button class="fchip ${HR_FILTER==="live"?"on":""}" data-hrf="live">${isEN()?"Active":"على رأس العمل"} ${live.length}</button>
+    <button class="fchip ${HR_FILTER==="nomgr"?"on":""}" data-hrf="nomgr">${isEN()?"No manager":"من غير مدير"} ${noMgr.length}</button>
+    <button class="fchip ${HR_FILTER==="arch"?"on":""}" data-hrf="arch">${isEN()?"Archived":"مؤرشف"} ${arch.length}</button>
+    <button class="fchip ${HR_FILTER==="all"?"on":""}" data-hrf="all">${isEN()?"All":"الكل"} ${live.length+arch.length}</button>
   </div>
   <div style="overflow:auto"><table class="tbl"><thead><tr>
     <th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Job title":"المسمى الوظيفي"}</th><th>${isEN()?"Department":"القسم"}</th>
     <th>${isEN()?"Reports to":"المدير المباشر"}</th><th>${isEN()?"Hired":"التعيين"}</th><th>${isEN()?"Contract":"العقد"}</th>
     <th>${isEN()?"Status":"الحالة"}</th><th class="r">${isEN()?"Salary":"الراتب"}</th><th class="r">${isEN()?"Leave":"رصيد الإجازة"}</th>${editable?"<th></th>":""}</tr></thead><tbody>
-  ${live.map(e=>row(e,false)).join("")}${arch.map(e=>row(e,true)).join("")}
+  ${shown.map(e=>row(e, e.status==="مؤرشف")).join("") || `<tr><td colspan="10"><div class="empty">${isEN()?"Nothing here":"مفيش حاجة هنا"}</div></td></tr>`}
   </tbody></table></div>
   <div style="display:flex;gap:8px;justify-content:flex-start;padding:10px 4px">
     <button class="btn pri" id="hrPayroll">${isEN()?"Post payroll entry":"ترحيل الرواتب"}</button>
@@ -6261,6 +6305,35 @@ function empSheet(id){
     }
     saveEmployees(); closeSheet(); viewHr(); toast(isEN()?"Saved":"اتحفظ","good");
   };
+}
+function hrTreeTab(){
+  const live = EMPLOYEES.filter(e=>e.status!=="مؤرشف");
+  const ids = new Set(live.map(e=>e.id));
+  const roots = live.filter(e=>!e.managerId || !ids.has(e.managerId));
+  const kids = id => live.filter(e=>e.managerId===id);
+  const teamCount = id => empDescendants(id).length;
+  const teamMoney = (e)=>{
+    const rep = REPS.find(r=>r.name === e.name);
+    return rep ? repFunded(rep) : 0;
+  };
+  const node = (e, depth) => {
+    const ch = kids(e.id);
+    const rep = REPS.find(r=>r.name === e.name);
+    return `<div class="tnode" style="margin-inline-start:${depth*18}px">
+      <div class="tbox" data-tnode="${e.id}">
+        <div class="tav">${esc(nm(e)).slice(0,1)}</div>
+        <div class="tinfo"><b>${esc(nm(e))}</b><span>${esc(e.title||"—")} · ${esc(e.dept)}</span></div>
+        <div class="tnum">${teamCount(e.id)?`<b class="num">${teamCount(e.id)}</b> ${isEN()?"team":"فريقه"}`:`<span class="muted">${isEN()?"no team":"من غير فريق"}</span>`}</div>
+        ${rep?`<div class="tnum"><b class="num">${money(repFunded(rep))}</b> ${isEN()?"financed":"تمويل"}</div>`:""}
+        ${ch.length?`<button class="btn sm" data-ttoggle="${e.id}">${isEN()?"Team":"الفريق"} (${ch.length})</button>`:""}
+      </div>
+      <div class="tkids" id="tk-${e.id}" style="display:none">${ch.map(c=>node(c, depth+1)).join("")}</div>
+    </div>`;
+  };
+  const orphanCount = live.filter(e=>!e.managerId).length;
+  return `<div class="muted" style="font-size:12px;padding:6px 4px 10px">${isEN()?"Built from job title + direct manager. Tap «Team» to open a manager's team.":"الهيكل مبني من المسمى الوظيفي + المدير المباشر. دوس «الفريق» تفتح فريق المشرف."}</div>
+  ${orphanCount?`<div class="notice bad" style="margin:0 4px 10px">${isEN()?"Employees without a direct manager: ":"موظفين من غير مدير مباشر: "}${orphanCount}</div>`:""}
+  <div class="tree">${roots.map(e=>node(e,0)).join("")}</div>`;
 }
 function hrAttTab(){
   const rows = EMPLOYEES.map((e,i)=>({e, a: hrAtt(i, TODAY), s: hrSummary(i)}));
@@ -7102,6 +7175,7 @@ if(wSkip) wSkip.onclick = ()=>{ SETTINGS.role = "مدير النظام"; closeWe
 /* ================= BOOT ================= */
 try{ seedDocs(); }catch(e){}
 loadEmployees();
+try{ hrSeedManagers(); }catch(e){}
 applyTheme(SETTINGS.theme||"#F97316", false);
 try{ seedDocs(); }catch(e){}
 applyLang();
