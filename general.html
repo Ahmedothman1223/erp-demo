@@ -2094,6 +2094,8 @@ function viewFollowup(){
 }
 
 /* ===== اليومية ===== */
+const CAT_EN = {"فاتورة":"Invoice","تحصيل":"Collection","مصروف":"Expense","افتتاحي":"Opening","تسوية":"Settlement","يدوي":"Manual","رواتب":"Payroll"};
+function catLabel(c){ return isEN() ? (CAT_EN[c] || c) : c; }
 let J_CAT = "all", J_Q = "";
 function viewJournal(){
   const el = document.getElementById("vJournal");
@@ -2117,12 +2119,12 @@ function viewJournal(){
       <div class="sp"><input class="inp" id="jQ" placeholder="${t("search")}" value="${esc(J_Q)}" style="max-width:200px">
       <button class="btn sm pri" id="jNew">+ ${isEN()?"Entry":"قيد"}</button></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-      ${cats.map(c=>`<button class="fchip ${J_CAT===c?"on":""}" data-jc="${esc(c)}">${c==="all"?t("all"):esc(c)} ${c==="all"?ENTRIES.length:ENTRIES.filter(e=>e.cat===c).length}</button>`).join("")}
+      ${cats.map(c=>`<button class="fchip ${J_CAT===c?"on":""}" data-jc="${esc(c)}">${c==="all"?t("all"):esc(catLabel(c))} ${c==="all"?ENTRIES.length:ENTRIES.filter(e=>e.cat===c).length}</button>`).join("")}
     </div>
     ${rows.length?rows.map(e=>{const tt = eTot(e); return `<div style="border:1px solid var(--soft);border-radius:12px;padding:10px;margin-bottom:8px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <b class="num" style="font-size:12.5px">${e.id}</b><span class="muted" style="font-size:11.5px">${dmy(e.date)}</span>
-        <span style="font-size:12.5px">${esc(e.desc)}</span><span class="pill fut">${esc(e.cat)}</span>
+        <span style="font-size:12.5px">${esc(e.desc)}</span><span class="pill fut">${esc(catLabel(e.cat))}</span>
         <b class="num" style="margin-inline-start:auto">${money(tt.d)}</b>
       </div>
       <div style="margin-top:6px">${e.lines.map(l=>`<div style="display:flex;gap:10px;font-size:11.5px;color:var(--muted);padding:1px 0">
@@ -2724,7 +2726,7 @@ function printDailyReport(){
     </table>
     <h1 style="font-size:12pt;margin-top:12pt">${isEN()?"Entries posted today":"قيود النهاردة"}</h1>
     <table><thead><tr><th>${isEN()?"Entry":"القيد"}</th><th>${isEN()?"Description":"الوصف"}</th><th>${isEN()?"Type":"النوع"}</th><th>${isEN()?"Debit":"مدين"}</th><th>${isEN()?"Credit":"دائن"}</th></tr></thead><tbody>
-      ${todayEntries.map(e=>{const tt=eTot(e);return `<tr><td>${e.id}</td><td>${esc(e.desc)}</td><td>${esc(e.cat)}</td><td>${money(tt.d)}</td><td>${money(tt.c)}</td></tr>`}).join("")}
+      ${todayEntries.map(e=>{const tt=eTot(e);return `<tr><td>${e.id}</td><td>${esc(e.desc)}</td><td>${esc(catLabel(e.cat))}</td><td>${money(tt.d)}</td><td>${money(tt.c)}</td></tr>`}).join("")}
     </tbody></table>
     <div class="ptot">${isEN()?"Journal is balanced":"اليومية متوازنة"}: ${Math.abs(jTotals().d-jTotals().c)<0.005?(isEN()?"yes":"نعم"):(isEN()?"no":"لا")}</div>
     <div class="ph" style="margin-top:10pt">${isEN()?"Generated from the system, not typed":"متولد من النظام، مش مكتوب بإيد"}</div>`;
