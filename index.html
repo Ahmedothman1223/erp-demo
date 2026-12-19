@@ -1168,6 +1168,11 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
 .tkids{border-inline-start:2px solid #EFE3D2;margin-inline-start:14px;padding-inline-start:8px;margin-top:6px}
 @media(max-width:620px){ .tbox{gap:7px} .tinfo{min-width:110px} }
 
+/* تداخل الهيكل أوضح: خط دليل + خلفية للفرع */
+.tkids{border-inline-start:3px solid var(--c-orange-line);margin-inline-start:12px;padding-inline-start:10px}
+.tkids .tbox{background:#FBF7EF}
+.tkids .tkids .tbox{background:#F5EEE1}
+
 </style></head>
 <body>
 
@@ -6200,7 +6205,17 @@ function viewHr(){
   if(HR_TAB==="perm"){ const s=document.getElementById("hrPermSave"); if(s) s.onclick=hrSavePerms;
     const pr=document.getElementById("permRole"); if(pr) pr.onchange=e=>{ PERM_ROLE = Object.keys(SETTINGS.perms).find(r=>roleName(r)===e.target.value) || e.target.value; viewHr(); }; }
 }
+function ensureGM(){
+  let gm = EMPLOYEES.find(e=>e.title==="مدير عام");
+  if(!gm){
+    gm = {id:"E-00", name:"أحمد عثمان", nameEn:"Ahmed Osman", dept:"الإدارة", title:"مدير عام",
+      hired:"2020-01-01", contract:"دائم", status:"نشط", salary:30000, branch:"المقر", managerId:""};
+    EMPLOYEES.unshift(gm);
+  }
+  return gm;
+}
 function hrSeedManagers(){
+  const gm = ensureGM();
   if(EMPLOYEES.some(e=>e.managerId)) return;
   const byName = n => EMPLOYEES.find(e=>e.name===n);
   const mgr = {
@@ -6211,12 +6226,17 @@ function hrSeedManagers(){
     "الموارد البشرية": byName("محمد سامي") || null
   };
   EMPLOYEES.forEach(e=>{
-    if(e.name === "محمد سامي"){ e.managerId = ""; return; }
+    if(e.name === "محمد سامي"){ e.managerId = gm.id; return; }
     if(e.name === "هبة كمال"){ e.managerId = byName("محمد سامي") ? "E-01" : ""; return; }
     const m = mgr[e.dept];
     if(m && m.id !== e.id) e.managerId = m.id;
+    if(!e.managerId && e.id !== gm.id) e.managerId = gm.id;
   });
   saveEmployees();
+}
+function hrFixOrphans(){
+  const gm = ensureGM();
+  EMPLOYEES.forEach(e=>{ if(e.id!==gm.id && !e.managerId) e.managerId = gm.id; });
 }
 function hrCanEdit(){ return SETTINGS.role==="مدير النظام" || can("تعديل الإعدادات"); }
 function empById(id){ return EMPLOYEES.find(e=>e.id===id); }
@@ -6313,8 +6333,8 @@ function hrTreeTab(){
   const kids = id => live.filter(e=>e.managerId===id);
   const teamCount = id => empDescendants(id).length;
   const teamMoney = (e)=>{
-    const rep = REPS.find(r=>r.name === e.name);
-    return rep ? repFunded(rep) : 0;
+    const names = [e.name].concat(empDescendants(e.id).map(id=>{ const x = EMPLOYEES.find(y=>y.id===id); return x?x.name:""; }));
+    return round2(names.reduce((s,n)=>{ const r = REPS.find(x=>x.name===n); return s + (r?repFunded(r):0); }, 0));
   };
   const node = (e, depth) => {
     const ch = kids(e.id);
@@ -6324,13 +6344,14 @@ function hrTreeTab(){
         <div class="tav">${esc(nm(e)).slice(0,1)}</div>
         <div class="tinfo"><b>${esc(nm(e))}</b><span>${esc(e.title||"—")} · ${esc(e.dept)}</span></div>
         <div class="tnum">${teamCount(e.id)?`<b class="num">${teamCount(e.id)}</b> ${isEN()?"team":"فريقه"}`:`<span class="muted">${isEN()?"no team":"من غير فريق"}</span>`}</div>
-        ${rep?`<div class="tnum"><b class="num">${money(repFunded(rep))}</b> ${isEN()?"financed":"تمويل"}</div>`:""}
+        ${(rep||teamMoney(e)>0)?`<div class="tnum"><b class="num">${money(teamMoney(e))}</b> ${isEN()?"team financed":"تمويل الفريق"}</div>`:""}
         ${ch.length?`<button class="btn sm" data-ttoggle="${e.id}">${isEN()?"Team":"الفريق"} (${ch.length})</button>`:""}
       </div>
-      <div class="tkids" id="tk-${e.id}" style="display:none">${ch.map(c=>node(c, depth+1)).join("")}</div>
+      <div class="tkids" id="tk-${e.id}" style="${depth < 1 ? "display:block" : "display:none"}">${ch.map(c=>node(c, depth+1)).join("")}</div>
     </div>`;
   };
-  const orphanCount = live.filter(e=>!e.managerId).length;
+  const gmE = EMPLOYEES.find(e=>e.title==="مدير عام");
+  const orphanCount = live.filter(e=>!e.managerId && e.id !== (gmE&&gmE.id)).length;
   return `<div class="muted" style="font-size:12px;padding:6px 4px 10px">${isEN()?"Built from job title + direct manager. Tap «Team» to open a manager's team.":"الهيكل مبني من المسمى الوظيفي + المدير المباشر. دوس «الفريق» تفتح فريق المشرف."}</div>
   ${orphanCount?`<div class="notice bad" style="margin:0 4px 10px">${isEN()?"Employees without a direct manager: ":"موظفين من غير مدير مباشر: "}${orphanCount}</div>`:""}
   <div class="tree">${roots.map(e=>node(e,0)).join("")}</div>`;
@@ -7175,7 +7196,7 @@ if(wSkip) wSkip.onclick = ()=>{ SETTINGS.role = "مدير النظام"; closeWe
 /* ================= BOOT ================= */
 try{ seedDocs(); }catch(e){}
 loadEmployees();
-try{ hrSeedManagers(); }catch(e){}
+try{ hrSeedManagers(); hrFixOrphans(); }catch(e){}
 applyTheme(SETTINGS.theme||"#F97316", false);
 try{ seedDocs(); }catch(e){}
 applyLang();
