@@ -1217,6 +1217,20 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
     <button class="nv" data-nav="orders"><i>▤</i><span>الأوردرات</span></button>
     <button class="nv" data-nav="customers"><i>◍</i><span>العملاء</span></button>
     <button class="nv" data-nav="invoices"><i>▧</i><span>الفواتير</span></button>
+    <button class="nv" data-nav="payments"><i>◈</i><span>الدفعات</span></button>
+    <button class="nv" data-nav="followup"><i>◇</i><span>المتابعة</span></button>
+    <button class="nv" data-nav="delivery"><i>⬒</i><span>أوامر التسليم</span></button>
+    <button class="nv" data-nav="settle"><i>⊟</i><span>التسويات والإغلاق</span></button>
+    <button class="nv" data-nav="contract"><i>✎</i><span>العقود والتوقيع</span></button>
+    <button class="nv" data-nav="collect"><i>⧗</i><span>التحصيل والمتأخرات</span></button>
+    <button class="nv" data-nav="sales"><i>◔</i><span>المبيعات</span></button>
+    <button class="nv" data-nav="hr"><i>☷</i><span>الموارد البشرية</span></button>
+    <button class="nv" data-nav="journal"><i>≡</i><span>اليومية</span></button>
+    <button class="nv" data-nav="coa"><i>◫</i><span>دليل الحسابات</span></button>
+    <button class="nv" data-nav="reports"><i>◱</i><span>التقارير</span></button>
+    <button class="nv" data-nav="compliance"><i>⚖</i><span>الامتثال والسياسات</span></button>
+    <button class="nv" data-nav="perms"><i>⚙</i><span>الصلاحيات</span></button>
+    <button class="nv" data-nav="settings"><i>⚒</i><span>الإعدادات</span></button>
   </nav>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -1234,6 +1248,20 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
   <div class="view" id="vOrder"></div>
   <div class="view" id="vCustomers"></div>
   <div class="view" id="vInvoices"></div>
+  <div class="view" id="vPayments"></div>
+  <div class="view" id="vFollowup"></div>
+  <div class="view" id="vDelivery"></div>
+  <div class="view" id="vSettle"></div>
+  <div class="view" id="vContract"></div>
+  <div class="view" id="vCollect"></div>
+  <div class="view" id="vSales"></div>
+  <div class="view" id="vHr"></div>
+  <div class="view" id="vJournal"></div>
+  <div class="view" id="vCoa"></div>
+  <div class="view" id="vReports"></div>
+  <div class="view" id="vCompliance"></div>
+  <div class="view" id="vPerms"></div>
+  <div class="view" id="vSettings"></div>
 </main>
 
 <div class="mask2" id="sheet"></div>
@@ -1396,9 +1424,26 @@ const SECTIONS = [
   {k:"room", n:"لوحة العمليات", nEn:"Operations"},
   {k:"orders", n:"الأوردرات", nEn:"Orders"},
   {k:"customers", n:"العملاء", nEn:"Customers"},
-  {k:"invoices", n:"الفواتير", nEn:"Invoices"}
+  {k:"invoices", n:"الفواتير", nEn:"Invoices"},
+  {k:"payments", n:"الدفعات", nEn:"Payments"},
+  {k:"followup", n:"المتابعة", nEn:"Follow-ups"},
+  {k:"delivery", n:"أوامر التسليم", nEn:"Delivery"},
+  {k:"settle", n:"التسويات والإغلاق", nEn:"Settlement"},
+  {k:"contract", n:"العقود والتوقيع", nEn:"Contracts"},
+  {k:"collect", n:"التحصيل والمتأخرات", nEn:"Collections"},
+  {k:"sales", n:"المبيعات", nEn:"Sales"},
+  {k:"hr", n:"الموارد البشرية", nEn:"HR"},
+  {k:"journal", n:"اليومية", nEn:"Journal"},
+  {k:"coa", n:"دليل الحسابات", nEn:"Chart of accounts"},
+  {k:"reports", n:"التقارير", nEn:"Reports"},
+  {k:"compliance", n:"الامتثال والسياسات", nEn:"Compliance"},
+  {k:"perms", n:"الصلاحيات", nEn:"Permissions"},
+  {k:"settings", n:"الإعدادات", nEn:"Settings"}
 ];
-const VIEWS = {room:"vRoom", orders:"vOrders", customers:"vCustomers", invoices:"vInvoices", order:"vOrder"};
+const VIEWS = {room:"vRoom", orders:"vOrders", order:"vOrder", customers:"vCustomers", invoices:"vInvoices",
+  payments:"vPayments", followup:"vFollowup", delivery:"vDelivery", settle:"vSettle", contract:"vContract",
+  collect:"vCollect", sales:"vSales", hr:"vHr", journal:"vJournal", coa:"vCoa", reports:"vReports",
+  compliance:"vCompliance", perms:"vPerms", settings:"vSettings"};
 let CURRENT = "room";
 function show(k){
   if(!VIEWS[k]) k = "room";
@@ -1412,11 +1457,11 @@ function show(k){
   renderView(k);
 }
 function renderView(k){
-  if(k==="room") viewRoom();
-  else if(k==="orders") viewOrders();
-  else if(k==="order") viewOrder();
-  else if(k==="customers") viewCustomers();
-  else if(k==="invoices") viewInvoices();
+  const map = {room:viewRoom, orders:viewOrders, order:viewOrder, customers:viewCustomers, invoices:viewInvoices,
+    payments:viewPayments, followup:viewFollowup, delivery:viewDelivery, settle:viewSettle, contract:viewContract,
+    collect:viewCollect, sales:viewSales, hr:viewHr, journal:viewJournal, coa:viewCoa, reports:viewReports,
+    compliance:viewCompliance, perms:viewPerms, settings:viewSettings};
+  const fn = map[k]; if(fn) fn();
 }
 function renderAll(){ document.querySelectorAll("[data-nav]").forEach(b=>b.innerHTML = `${isEN()?sectionEn(b.dataset.nav):sectionAr(b.dataset.nav)}`); renderView(CURRENT); }
 const sectionAr = k => (SECTIONS.find(s=>s.k===k)||{}).n || k;
@@ -1430,6 +1475,94 @@ function pillFor(st){
   const p = m[1].split("|");
   return `<span class="pill ${m[0]}">${isEN()?p[1]:p[0]}</span>`;
 }
+
+/* ===== المحاسبة: دليل حسابات + يومية ===== */
+const COA = [
+  {c:"1000", n:"خزنة", t:"أصل"}, {c:"1005", n:"بنك", t:"أصل"},
+  {c:"1100", n:"مدينون (عملاء)", t:"أصل"}, {c:"1200", n:"مخزون", t:"أصل"},
+  {c:"2100", n:"ضريبة القيمة المضافة", t:"التزام"}, {c:"2200", n:"موردون", t:"التزام"},
+  {c:"3000", n:"حقوق الملكية", t:"حق ملكية"},
+  {c:"4000", n:"إيرادات المبيعات", t:"إيراد"},
+  {c:"5000", n:"خصم مسموح به", t:"مصروف"}, {c:"5100", n:"مصروفات تشغيل", t:"مصروف"}
+];
+let ENTRIES = [];
+function seedEntries(){
+  const mk = (id, date, desc, cat, ref, lines) => ({id, date, desc, cat, ref, lines});
+  ENTRIES = [
+    mk("JV-2026-0001","2026-12-01","رصيد افتتاحي — خزنة وحقوق ملكية","افتتاحي","—",[{a:"1000",d:120000,c:0},{a:"3000",d:0,c:120000}]),
+    mk("JV-2026-0002","2026-12-10","فاتورة INV-2026-0202","فاتورة","INV-2026-0202",[{a:"1100",d:25100,c:0},{a:"4000",d:0,c:25100}]),
+    mk("JV-2026-0003","2026-12-15","تحصيل PAY-0301","تحصيل","PAY-0301",[{a:"1005",d:8000,c:0},{a:"1100",d:0,c:8000}]),
+    mk("JV-2026-0004","2026-12-17","فاتورة INV-2026-0203","فاتورة","INV-2026-0203",[{a:"1100",d:2160,c:0},{a:"4000",d:0,c:2160}]),
+    mk("JV-2026-0005","2026-12-18","تحصيل PAY-0302","تحصيل","PAY-0302",[{a:"1000",d:1200,c:0},{a:"1100",d:0,c:1200}]),
+    mk("JV-2026-0006","2026-12-19","تحصيل PAY-0303","تحصيل","PAY-0303",[{a:"1005",d:5000,c:0},{a:"1100",d:0,c:5000}]),
+    mk("JV-2026-0007","2026-12-19","مصروف إيجار المخزن","مصروف","—",[{a:"5100",d:15000,c:0},{a:"1005",d:0,c:15000}])
+  ];
+  try{ const raw = localStorage.getItem("g_entries"); if(raw) ENTRIES = JSON.parse(raw); }catch(e){}
+}
+seedEntries();
+function saveEntries(){ try{ localStorage.setItem("g_entries", JSON.stringify(ENTRIES)); }catch(e){} }
+function eTot(e){ return e.lines.reduce((s,l)=>({d:s.d+(Number(l.d)||0), c:s.c+(Number(l.c)||0)}),{d:0,c:0}); }
+function jTotals(){ return ENTRIES.reduce((s,e)=>{ const t = eTot(e); s.d = round2(s.d+t.d); s.c = round2(s.c+t.c); s.n++; return s; }, {d:0,c:0,n:0}); }
+function trialBalance(){
+  const rows = {};
+  ENTRIES.forEach(e=>e.lines.forEach(l=>{
+    rows[l.a] = rows[l.a] || {code:l.a, d:0, c:0};
+    rows[l.a].d = round2(rows[l.a].d + (Number(l.d)||0));
+    rows[l.a].c = round2(rows[l.a].c + (Number(l.c)||0));
+  }));
+  const list = Object.values(rows).sort((a,b)=>a.code<b.code?-1:1);
+  const td = round2(list.reduce((s,r)=>s+r.d,0)), tc = round2(list.reduce((s,r)=>s+r.c,0));
+  return {rows:list, td, tc};
+}
+function accName(c){ const a = COA.find(x=>x.c===c); return a ? a.n : c; }
+function postEntry(desc, cat, ref, lines, date){
+  const d = round2(lines.reduce((s,l)=>s+(Number(l.d)||0),0));
+  const c = round2(lines.reduce((s,l)=>s+(Number(l.c)||0),0));
+  if(!lines.length || Math.abs(d-c) > 0.005){ postEntry.lastError = "القيد مش متوازن"; return null; }
+  let n = ENTRIES.length + 1;
+  let id = "JV-2026-" + String(n).padStart(4,"0");
+  while(ENTRIES.some(e=>e.id===id)){ n++; id = "JV-2026-" + String(n).padStart(4,"0"); }
+  ENTRIES.unshift({id, date:date||TODAY, desc, cat, ref, lines});
+  saveEntries();
+  return id;
+}
+function entriesOn(iso){ return ENTRIES.filter(e=>e.date===iso); }
+function postInvoice(inv){
+  const o = orderByNo(inv.order); if(!o) return null;
+  const tot = orderTotals(o);
+  const lines = [{a:"1100", d:tot.total, c:0},{a:"4000", d:0, c:round2(tot.total - tot.tax)}];
+  if(tot.tax) lines.push({a:"2100", d:0, c:tot.tax});
+  return postEntry("فاتورة " + inv.no + " — " + nm(custById(o.cust)), "فاتورة", inv.no, lines, inv.date);
+}
+function postPayment(p){
+  const acc = /بنكي|شيك|محفظة/.test(p.method) ? "1005" : "1000";
+  return postEntry("تحصيل " + p.no + " — " + (p.method||""), "تحصيل", p.no,
+    [{a:acc, d:round2(p.amount), c:0},{a:"1100", d:0, c:round2(p.amount)}], p.date);
+}
+
+/* ===== الموارد البشرية (نسخة مبسطة) ===== */
+let EMPLOYEES = [
+  {id:"E-00", name:"سامح عبد الله", nameEn:"Sameh Abdullah", title:"مدير عام", dept:"الإدارة", hired:"2019-01-01", salary:30000, managerId:""},
+  {id:"E-01", name:"منى سعيد", nameEn:"Mona Said", title:"مديرة مبيعات", dept:"المبيعات", hired:"2021-03-15", salary:18000, managerId:"E-00"},
+  {id:"E-02", name:"أحمد فتحي", nameEn:"Ahmed Fathy", title:"مندوب مبيعات", dept:"المبيعات", hired:"2023-06-01", salary:9000, managerId:"E-01"},
+  {id:"E-03", name:"هدى كمال", nameEn:"Hoda Kamal", title:"مندوب مبيعات", dept:"المبيعات", hired:"2024-02-10", salary:8500, managerId:"E-01"},
+  {id:"E-04", name:"كريم عادل", nameEn:"Karim Adel", title:"أمين مخزن", dept:"المخازن", hired:"2022-09-05", salary:8000, managerId:"E-00"},
+  {id:"E-05", name:"نورهان علي", nameEn:"Nourhan Ali", title:"محاسبة", dept:"المالية", hired:"2020-11-20", salary:12000, managerId:"E-00"}
+];
+let LEAVES = [
+  {id:"LV-01", emp:"E-02", type:"سنوية", from:"2026-12-14", to:"2026-12-16", days:3, status:"معتمد"},
+  {id:"LV-02", emp:"E-03", type:"عارضة", from:"2026-12-20", to:"2026-12-20", days:1, status:"بانتظار المدير"}
+];
+try{ const e = localStorage.getItem("g_emps"); if(e) EMPLOYEES = JSON.parse(e); }catch(e){}
+try{ const l = localStorage.getItem("g_leaves"); if(l) LEAVES = JSON.parse(l); }catch(e){}
+function saveEmployees(){ try{ localStorage.setItem("g_emps", JSON.stringify(EMPLOYEES)); }catch(e){} }
+function saveLeaves(){ try{ localStorage.setItem("g_leaves", JSON.stringify(LEAVES)); }catch(e){} }
+const empById = id => EMPLOYEES.find(e=>e.id===id) || {name:"—"};
+const empNm = e => isEN() ? (e.nameEn || e.name) : e.name;
+function serviceYears(e){ if(!e.hired) return 0; const a = new Date(e.hired+"T00:00:00"), b = new Date(TODAY+"T00:00:00"); let y = b.getFullYear()-a.getFullYear(); if(b.getMonth()<a.getMonth() || (b.getMonth()===a.getMonth() && b.getDate()<a.getDate())) y--; return Math.max(0,y); }
+function annualEntitlement(e){ const y = serviceYears(e); return y>=10 ? 30 : (y<1 ? Math.round(21*Math.max(1,(new Date(TODAY)-new Date(e.hired))/2629800000))/12*10/10 : 21); }
+function leaveUsed(empId){ const y = TODAY.slice(0,4); return LEAVES.filter(l=>l.emp===empId && l.status==="معتمد" && String(l.from).slice(0,4)===y && l.type==="سنوية").reduce((s,l)=>s+l.days,0); }
+function leaveBalance(e){ return round2(annualEntitlement(e) - leaveUsed(e.id)); }
 
 /* ================= الشاشات ================= */
 function viewRoom(){
@@ -1858,6 +1991,639 @@ function bootApp(){
   show("room");
 }
 document.addEventListener("DOMContentLoaded", bootApp);
+
+/* ===== الدفعات ===== */
+let PAY_Q = "";
+function viewPayments(){
+  const el = document.getElementById("vPayments");
+  const q = PAY_Q.trim().toLowerCase();
+  const all = PAYMENTS.slice().sort((a,b)=> a.date<b.date?1:-1);
+  const rows = all.filter(p=>!q || (p.no+" "+p.invoice+" "+p.method+" "+(p.ref||"")).toLowerCase().includes(q));
+  const month = TODAY.slice(0,7);
+  const monthAmt = round2(PAYMENTS.filter(p=>String(p.date).slice(0,7)===month).reduce((s,p)=>s+p.amount,0));
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Payments":"الدفعات", String(PAYMENTS.length), money(round2(PAYMENTS.reduce((s,p)=>s+p.amount,0))))}
+    ${kpi(isEN()?"This month":"الشهر الحالي", money(monthAmt), month, "var(--green)")}
+    ${kpi(isEN()?"Cash":"كاش", money(round2(PAYMENTS.filter(p=>p.method==="كاش").reduce((s,p)=>s+p.amount,0))), isEN()?"in hand":"في الخزنة")}
+    ${kpi(isEN()?"Bank / wallet":"بنك ومحفظة", money(round2(PAYMENTS.filter(p=>p.method!=="كاش").reduce((s,p)=>s+p.amount,0))), "")}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>${t("payments")}</h3><div class="sp"><input class="inp" id="payQ" placeholder="${t("search")}" value="${esc(PAY_Q)}" style="max-width:220px"></div></div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr>
+      <th>${isEN()?"Payment":"الدفعة"}</th><th>${t("invoice")}</th><th>${t("customer")}</th><th>${t("date")}</th><th>${t("method")}</th><th>${isEN()?"Reference":"المرجع"}</th><th class="r">${t("amount")}</th></tr></thead><tbody>
+    ${rows.length?rows.map(p=>{const inv = INVOICES.find(i=>i.no===p.invoice); const o = inv?orderByNo(inv.order):null;
+      return `<tr><td class="num"><b>${p.no}</b></td><td class="num">${p.invoice}</td><td>${esc(o?nm(custById(o.cust)):"—")}</td>
+      <td class="num">${dmy(p.date)}</td><td>${esc(p.method)}</td><td>${esc(p.ref||"—")}</td><td class="num r"><b>${money(p.amount)}</b></td></tr>`}).join(""):""}
+    </tbody></table></div>
+    ${rows.length?"":`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  const q2 = document.getElementById("payQ");
+  if(q2) q2.oninput = ()=>{ PAY_Q = q2.value; viewPayments(); const f=document.getElementById("payQ"); if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length);} };
+}
+
+/* ===== المتابعة ===== */
+function followupsAll(){
+  const out = [];
+  ORDERS.forEach(o=>(o.followups||[]).forEach(f=>out.push({o, f})));
+  return out.sort((a,b)=> a.f.due<b.f.due?1:-1);
+}
+function viewFollowup(){
+  const el = document.getElementById("vFollowup");
+  const all = followupsAll();
+  const due = all.filter(x=>x.f.due<=TODAY && !x.f.done);
+  const upcoming = all.filter(x=>x.f.due>TODAY && !x.f.done);
+  const done = all.filter(x=>x.f.done);
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Due now":"مستحقة الآن", String(due.length), isEN()?"needs action":"محتاجة إجراء", due.length?"var(--red)":undefined)}
+    ${kpi(isEN()?"Upcoming":"قادمة", String(upcoming.length), "")}
+    ${kpi(isEN()?"Done":"منتهية", String(done.length), "", "var(--green)")}
+    ${kpi(isEN()?"Orders":"أوردرات", String(new Set(all.map(x=>x.o.no)).size), "")}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>${isEN()?"Follow-ups":"المتابعات"}</h3></div>
+    ${all.length?all.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--soft);flex-wrap:wrap">
+      <b style="font-size:12.5px">${dmy(x.f.due)}</b>
+      <span style="font-size:12.5px">${esc(x.f.text)}</span>
+      <span class="pill fut">${x.o.no}</span>
+      <span class="muted" style="font-size:11.5px">${esc(nm(custById(x.o.cust)))}</span>
+      ${x.f.done?`<span class="pill ok">${isEN()?"done":"تمت"}</span>`:`<button class="btn sm" data-fdone="${x.o.no}|${x.f.due}|${esc(x.f.text)}">${isEN()?"Mark done":"تمت"}</button>`}
+    </div>`).join(""):`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  el.querySelectorAll("[data-fdone]").forEach(b=>b.onclick=()=>{
+    const [no, dueD, text] = b.dataset.fdone.split("|");
+    const o = orderByNo(no); if(!o) return;
+    const f = (o.followups||[]).find(x=>x.due===dueD && x.text===text); if(!f) return;
+    f.done = true; audit(o, "تمت متابعة: "+text); saveOrders(); toast(isEN()?"Follow-up closed":"المتابعة اتقفلت","good"); viewFollowup();
+  });
+}
+
+/* ===== اليومية ===== */
+let J_CAT = "all", J_Q = "";
+function viewJournal(){
+  const el = document.getElementById("vJournal");
+  const cats = ["all", ...new Set(ENTRIES.map(e=>e.cat))];
+  let rows = ENTRIES.filter(e=>J_CAT==="all" || e.cat===J_CAT);
+  const q = J_Q.trim().toLowerCase();
+  if(q) rows = rows.filter(e=>(e.desc+" "+e.id+" "+e.ref).toLowerCase().includes(q));
+  rows = rows.slice().sort((a,b)=> a.date<b.date?1:-1);
+  const jt = jTotals();
+  const tb = trialBalance();
+  const diff = round2(jt.d-jt.c);
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Entries":"عدد القيود", String(jt.n), "")}
+    ${kpi(isEN()?"Total debit":"إجمالي المدين", money(jt.d), "")}
+    ${kpi(isEN()?"Total credit":"إجمالي الدائن", money(jt.c), "")}
+    ${kpi(isEN()?"Difference":"الفرق", money(diff), diff===0?(isEN()?"balanced":"متوازن"):(isEN()?"check":"راجع"), diff===0?"var(--green)":"var(--red)")}
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-h"><h3>${isEN()?"Journal":"اليومية"}</h3>
+      <div class="sp"><input class="inp" id="jQ" placeholder="${t("search")}" value="${esc(J_Q)}" style="max-width:200px">
+      <button class="btn sm pri" id="jNew">+ ${isEN()?"Entry":"قيد"}</button></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${cats.map(c=>`<button class="fchip ${J_CAT===c?"on":""}" data-jc="${esc(c)}">${c==="all"?t("all"):esc(c)} ${c==="all"?ENTRIES.length:ENTRIES.filter(e=>e.cat===c).length}</button>`).join("")}
+    </div>
+    ${rows.length?rows.map(e=>{const tt = eTot(e); return `<div style="border:1px solid var(--soft);border-radius:12px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <b class="num" style="font-size:12.5px">${e.id}</b><span class="muted" style="font-size:11.5px">${dmy(e.date)}</span>
+        <span style="font-size:12.5px">${esc(e.desc)}</span><span class="pill fut">${esc(e.cat)}</span>
+        <b class="num" style="margin-inline-start:auto">${money(tt.d)}</b>
+      </div>
+      <div style="margin-top:6px">${e.lines.map(l=>`<div style="display:flex;gap:10px;font-size:11.5px;color:var(--muted);padding:1px 0">
+        <span style="flex:1">${l.a} · ${esc(accName(l.a))}</span><span class="num">${l.d?money(l.d):""}</span><span class="num">${l.c?money(l.c):""}</span></div>`).join("")}</div>
+    </div>`}).join(""):`<div class="empty">${t("no_data")}</div>`}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>${isEN()?"Trial balance":"ميزان المراجعة"}</h3><span class="sub">${diff===0?"✓ "+(isEN()?"balanced":"متوازن"):"✗"}</span></div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Code":"الكود"}</th><th>${isEN()?"Account":"الحساب"}</th><th class="r">${isEN()?"Debit":"مدين"}</th><th class="r">${isEN()?"Credit":"دائن"}</th><th class="r">${isEN()?"Balance":"الرصيد"}</th></tr></thead><tbody>
+      ${tb.rows.map(r=>{const bal = round2(r.d-r.c); return `<tr><td class="num">${r.code}</td><td>${esc(accName(r.code))}</td>
+        <td class="num r">${money(r.d)}</td><td class="num r">${money(r.c)}</td><td class="num r"><b>${money(Math.abs(bal))}</b></td></tr>`}).join("")}
+    </tbody><tfoot><tr><td colspan="2"><b>${t("total")}</b></td><td class="num r"><b>${money(tb.td)}</b></td><td class="num r"><b>${money(tb.tc)}</b></td><td></td></tr></tfoot></table></div>
+  </div>`;
+  el.querySelectorAll("[data-jc]").forEach(b=>b.onclick=()=>{ J_CAT=b.dataset.jc; viewJournal(); });
+  const jn = document.getElementById("jNew"); if(jn) jn.onclick=entrySheet;
+  const q2 = document.getElementById("jQ");
+  if(q2) q2.oninput = ()=>{ J_Q=q2.value; viewJournal(); const f=document.getElementById("jQ"); if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length);} };
+}
+function entrySheet(){
+  openSheet(`<h3>${isEN()?"New journal entry":"قيد جديد"}</h3>
+  <div class="fld"><label>${isEN()?"Description":"الوصف"}</label><input id="jeDesc" placeholder="${isEN()?"e.g. warehouse rent":"مثال: إيجار المخزن"}"></div>
+  <div class="fld"><label>${t("date")}</label><input type="date" id="jeDate" value="${TODAY}"></div>
+  <div class="fld"><label>${isEN()?"Debit account":"الحساب المدين"}</label><select id="jeDr">${COA.map(a=>`<option value="${a.c}">${a.c} — ${esc(a.n)}</option>`).join("")}</select></div>
+  <div class="fld"><label>${isEN()?"Credit account":"الحساب الدائن"}</label><select id="jeCr">${COA.map(a=>`<option value="${a.c}" ${a.c==="1000"?"selected":""}>${a.c} — ${esc(a.n)}</option>`).join("")}</select></div>
+  <div class="fld"><label>${t("amount")}</label><input type="number" id="jeAmt" value="0"></div>
+  <div class="foot"><span class="msg" id="jeMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="jeSave">${t("save")}</button></div>`);
+  document.getElementById("jeSave").onclick=()=>{
+    const msg = document.getElementById("jeMsg");
+    const desc = document.getElementById("jeDesc").value.trim();
+    const amt = Number(document.getElementById("jeAmt").value);
+    const dr = document.getElementById("jeDr").value, cr = document.getElementById("jeCr").value;
+    if(desc.length < 3){ msg.textContent = isEN()?"Write a description":"اكتب الوصف"; return; }
+    if(!isFinite(amt) || amt <= 0){ msg.textContent = isEN()?"Amount must be more than zero":"المبلغ لازم يكون أكبر من صفر"; return; }
+    if(dr === cr){ msg.textContent = isEN()?"Debit and credit must differ":"المدين والدائن لازم يختلفوا"; return; }
+    const id = postEntry(desc, "يدوي", "—", [{a:dr,d:round2(amt),c:0},{a:cr,d:0,c:round2(amt)}], document.getElementById("jeDate").value);
+    if(!id){ msg.textContent = postEntry.lastError || "error"; return; }
+    closeSheet(); toast((isEN()?"Posted ":"اترحّل ")+id,"good"); viewJournal();
+  };
+}
+
+/* ===== دليل الحسابات ===== */
+function viewCoa(){
+  const el = document.getElementById("vCoa");
+  const tb = trialBalance();
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Accounts":"الحسابات", String(COA.length), "")}
+    ${kpi(isEN()?"Debits":"المدين", money(tb.td), "")}
+    ${kpi(isEN()?"Credits":"الدائن", money(tb.tc), "")}
+    ${kpi(isEN()?"Difference":"الفرق", money(round2(tb.td-tb.tc)), round2(tb.td-tb.tc)===0?(isEN()?"balanced":"متوازن"):(isEN()?"check":"راجع"), round2(tb.td-tb.tc)===0?"var(--green)":"var(--red)")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Chart of accounts":"دليل الحسابات"}</h3></div>
+  <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Code":"الكود"}</th><th>${isEN()?"Account":"الحساب"}</th><th>${isEN()?"Type":"النوع"}</th><th class="r">${isEN()?"Debit":"مدين"}</th><th class="r">${isEN()?"Credit":"دائن"}</th><th class="r">${isEN()?"Balance":"الرصيد"}</th></tr></thead><tbody>
+    ${COA.map(a=>{const r = tb.rows.find(x=>x.code===a.c)||{d:0,c:0}; const bal = round2(r.d-r.c); return `<tr><td class="num"><b>${a.c}</b></td><td>${esc(a.n)}</td>
+      <td><span class="pill fut">${esc(a.t)}</span></td><td class="num r">${money(r.d)}</td><td class="num r">${money(r.c)}</td><td class="num r"><b>${money(Math.abs(bal))}</b></td></tr>`}).join("")}
+  </tbody></table></div></div>`;
+}
+
+/* ===== التقارير ===== */
+function viewReports(){
+  const el = document.getElementById("vReports");
+  const jt = jTotals(), tb = trialBalance();
+  const sales = round2(ORDERS.reduce((s,o)=>s+orderTotals(o).total,0));
+  const collected = round2(PAYMENTS.reduce((s,p)=>s+p.amount,0));
+  const dueAll = round2(INVOICES.reduce((s,i)=>s+invoiceDue(i),0));
+  const buckets = {"0-30":0,"31-60":0,"61-90":0,"90+":0};
+  INVOICES.forEach(i=>{ const d = invoiceDue(i); if(d<=0) return; const days = i.due?daysBetween(i.due, TODAY):0;
+    if(days<=30) buckets["0-30"] += d; else if(days<=60) buckets["31-60"] += d; else if(days<=90) buckets["61-90"] += d; else buckets["90+"] += d; });
+  const byCust = CUSTOMERS.map(c=>({c, s:customerStats(c.id)})).sort((a,b)=>b.s.sales-a.s.sales).slice(0,5);
+  const byMonth = {};
+  ORDERS.forEach(o=>{ const m = String(o.date).slice(0,7); byMonth[m] = round2((byMonth[m]||0)+orderTotals(o).total); });
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Total sales":"إجمالي المبيعات", money(sales), ORDERS.length+" "+(isEN()?"orders":"أوردر"))}
+    ${kpi(isEN()?"Collected":"المحصّل", money(collected), PAYMENTS.length+" "+(isEN()?"payments":"دفعة"), "var(--green)")}
+    ${kpi(isEN()?"Outstanding":"المستحق", money(dueAll), INVOICES.filter(i=>invoiceDue(i)>0).length+" "+(isEN()?"invoices":"فاتورة"), dueAll?"var(--red)":undefined)}
+    ${kpi(isEN()?"Journal entries":"قيود اليومية", String(jt.n), Math.abs(jt.d-jt.c)<0.005?(isEN()?"balanced":"متوازن"):(isEN()?"off":"مش متوازن"))}
+  </div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><div class="card-h"><h3>${isEN()?"Aging":"أعمار الديون"}</h3><span class="sub">${isEN()?"by due date":"حسب تاريخ الاستحقاق"}</span></div>
+      ${Object.keys(buckets).map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--soft);font-size:12.5px">
+        <span>${k} ${isEN()?"days":"يوم"}</span><b class="num">${money(buckets[k])}</b></div>`).join("")}
+    </div>
+    <div class="card"><div class="card-h"><h3>${isEN()?"Top customers":"أكبر العملاء"}</h3></div>
+      ${byCust.map(x=>`<div style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--soft);font-size:12.5px">
+        <span>${esc(nm(x.c))} <span class="muted">· ${x.s.orders}</span></span><b class="num">${money(x.s.sales)}</b></div>`).join("")}
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-h"><h3>${isEN()?"Sales by month":"المبيعات بالشهر"}</h3></div>
+      ${Object.keys(byMonth).sort().map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--soft);font-size:12.5px"><span>${m}</span><b class="num">${money(byMonth[m])}</b></div>`).join("")}
+    </div>
+    <div class="card"><div class="card-h"><h3>${isEN()?"From the journal":"من اليومية مباشرة"}</h3></div>
+      ${tb.rows.map(r=>`<div style="display:flex;justify-content:space-between;padding:4px 2px;font-size:12px"><span>${r.code} ${esc(accName(r.code))}</span><b class="num">${money(round2(r.d-r.c))}</b></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+/* ===== أوامر التسليم ===== */
+function viewDelivery(){
+  const el = document.getElementById("vDelivery");
+  const readyIdx = stageIdx("ready");
+  const rows = ORDERS.filter(o=>o.stage>=readyIdx);
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Ready":"جاهز للتسليم", String(ORDERS.filter(o=>o.stage===readyIdx).length), "")}
+    ${kpi(isEN()?"Delivered":"اتسلّم", String(ORDERS.filter(o=>o.stage===stageIdx("delivered")).length), "", "var(--green)")}
+    ${kpi(isEN()?"Value":"قيمة الأوامر", money(round2(rows.reduce((s,o)=>s+orderTotals(o).total,0))), "")}
+    ${kpi(isEN()?"Shown":"المعروض", String(rows.length), "")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Delivery orders":"أوامر التسليم"}</h3><span class="sub">${isEN()?"Created from orders that reached the ready stage":"بتتولد من الأوردرات اللي وصلت مرحلة الجاهزية"}</span></div>
+    ${rows.length?`<div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("order_no")}</th><th>${t("customer")}</th><th>${t("stage")}</th><th>${isEN()?"Warehouse":"المخزن"}</th><th class="r">${t("total")}</th><th></th></tr></thead><tbody>
+      ${rows.map(o=>`<tr><td class="num"><b>${o.no}</b></td><td>${esc(nm(custById(o.cust)))}</td>
+        <td><span class="pill ${o.stage>=stageIdx("delivered")?"ok":"next"}">${isEN()?stageOf(o).nEn:stageOf(o).n}</span></td>
+        <td>${esc(o.warehouse||"المخزن الرئيسي")}</td><td class="num r">${money(orderTotals(o).total)}</td>
+        <td class="r">${o.stage===readyIdx?`<button class="btn sm pri" data-deliver="${o.no}">${isEN()?"Mark delivered":"تم التسليم"}</button>`:""}</td></tr>`).join("")}
+    </tbody></table></div>`:`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  el.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>{
+    const o = orderByNo(b.dataset.deliver); if(!o) return;
+    o.stage = stageIdx("delivered"); o.stageAt = Date.now(); audit(o, "تم التسليم للعميل"); saveOrders();
+    toast(isEN()?"Delivered":"اتسلّم","good"); viewDelivery();
+  });
+}
+
+/* ===== التحصيل ===== */
+function viewCollect(){
+  const el = document.getElementById("vCollect");
+  const over = INVOICES.filter(i=>invoiceStatus(i)==="overdue");
+  const open = INVOICES.filter(i=>invoiceStatus(i)==="open");
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Overdue":"متأخر", money(round2(over.reduce((s,i)=>s+invoiceDue(i),0))), over.length+" "+(isEN()?"invoices":"فاتورة"), over.length?"var(--red)":undefined)}
+    ${kpi(isEN()?"Open":"مفتوح", money(round2(open.reduce((s,i)=>s+invoiceDue(i),0))), open.length+" "+(isEN()?"invoices":"فاتورة"))}
+    ${kpi(isEN()?"Collected":"محصّل", money(round2(PAYMENTS.reduce((s,p)=>s+p.amount,0))), PAYMENTS.length+" "+(isEN()?"payments":"دفعة"), "var(--green)")}
+    ${kpi(isEN()?"Oldest overdue":"أقدم متأخر", (()=>{const o=over.slice().sort((a,b)=>a.due<b.due?-1:1)[0];return o?Math.max(0,daysBetween(o.due,TODAY))+" "+(isEN()?"days":"يوم"):"—"})(), "")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Collection worklist":"قائمة التحصيل"}</h3></div>
+    ${INVOICES.filter(i=>invoiceDue(i)>0).length?`<div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("invoice")}</th><th>${t("customer")}</th><th>${isEN()?"Due date":"الاستحقاق"}</th><th class="r">${t("due")}</th><th>${isEN()?"Days late":"أيام تأخير"}</th><th></th></tr></thead><tbody>
+      ${INVOICES.filter(i=>invoiceDue(i)>0).sort((a,b)=>a.due<b.due?-1:1).map(i=>{const o=orderByNo(i.order);const late=Math.max(0,daysBetween(i.due,TODAY));
+        return `<tr><td class="num"><b>${i.no}</b></td><td>${esc(o?nm(custById(o.cust)):"—")}</td><td class="num">${dmy(i.due)}</td>
+        <td class="num r"><b>${money(invoiceDue(i))}</b></td><td class="num">${late>0?late:"—"}</td>
+        <td class="r"><button class="btn sm" data-remind="${i.no}">${isEN()?"Log reminder":"سجّل تذكير"}</button> <button class="btn sm pri" data-pay="${i.no}">${isEN()?"Payment":"دفعة"}</button></td></tr>`}).join("")}
+    </tbody></table></div>`:`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  el.querySelectorAll("[data-remind]").forEach(b=>b.onclick=()=>{
+    const inv = INVOICES.find(i=>i.no===b.dataset.remind); const o = orderByNo(inv.order);
+    if(o){ audit(o, "تذكير تحصيل على الفاتورة "+inv.no); saveOrders(); }
+    toast(isEN()?"Reminder logged":"التذكير اتسجل","good");
+  });
+  el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>paymentSheet(b.dataset.pay));
+}
+
+/* ===== التسويات والإغلاق ===== */
+function viewSettle(){
+  const el = document.getElementById("vSettle");
+  const closedIdx = stageIdx("closed");
+  const openOrders = ORDERS.filter(o=>o.stage < closedIdx);
+  const closedOrders = ORDERS.filter(o=>o.stage >= closedIdx);
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Open":"مفتوحة", String(openOrders.length), money(round2(openOrders.reduce((s,o)=>s+orderTotals(o).total,0))))}
+    ${kpi(isEN()?"Closed":"مغلقة", String(closedOrders.length), money(round2(closedOrders.reduce((s,o)=>s+orderTotals(o).total,0))), "var(--green)")}
+    ${kpi(isEN()?"Fully paid":"مسددة بالكامل", String(ORDERS.filter(o=>orderDue(o.no)<=0.005).length), "")}
+    ${kpi(isEN()?"With balance":"عليها رصيد", String(ORDERS.filter(o=>orderDue(o.no)>0.005).length), money(round2(ORDERS.reduce((s,o)=>s+orderDue(o.no),0))), "var(--red)")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Close orders":"إغلاق الأوردرات"}</h3><span class="sub">${isEN()?"Closing needs the balance settled or a documented discount":"الإغلاق محتاج تسوية الرصيد أو خصم موثق"}</span></div>
+    ${openOrders.length?`<div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("order_no")}</th><th>${t("customer")}</th><th>${t("stage")}</th><th class="r">${t("total")}</th><th class="r">${t("due")}</th><th></th></tr></thead><tbody>
+      ${openOrders.map(o=>`<tr><td class="num"><b>${o.no}</b></td><td>${esc(nm(custById(o.cust)))}</td>
+        <td><span class="pill fut">${isEN()?stageOf(o).nEn:stageOf(o).n}</span></td>
+        <td class="num r">${money(orderTotals(o).total)}</td><td class="num r">${money(orderDue(o.no))}</td>
+        <td class="r"><button class="btn sm pri" data-close="${o.no}">${isEN()?"Close":"إغلاق"}</button></td></tr>`).join("")}
+    </tbody></table></div>`:`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  el.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeOrderSheet(b.dataset.close));
+}
+function closeOrderSheet(no){
+  const o = orderByNo(no); if(!o) return;
+  const due = orderDue(no);
+  openSheet(`<h3>${isEN()?"Close order":"إغلاق الأوردر"} — ${no}</h3>
+  <p class="muted" style="font-size:12px;margin:0 0 10px">${isEN()?"Balance":"الرصيد"} <b>${money(due)}</b></p>
+  <div class="fld"><label>${isEN()?"Settlement discount":"خصم تسوية"}</label><input type="number" id="stDisc" value="0"></div>
+  <div class="fld"><label>${isEN()?"Reason":"السبب"}</label><input id="stReason" placeholder="${isEN()?"e.g. goodwill discount":"مثال: خصم مجاملة"}"></div>
+  <div class="foot"><span class="msg" id="stMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="stSave">${isEN()?"Close order":"إغلاق"}</button></div>`);
+  document.getElementById("stSave").onclick=()=>{
+    const msg = document.getElementById("stMsg");
+    const disc = Number(document.getElementById("stDisc").value)||0;
+    const reason = document.getElementById("stReason").value.trim();
+    if(disc < 0){ msg.textContent = isEN()?"Discount cannot be negative":"الخصم مينفعش يكون سالب"; return; }
+    if(disc > due + 0.005){ msg.textContent = (isEN()?"Discount cannot exceed the balance ":"الخصم مينفعش أكتر من الرصيد ")+money(due); return; }
+    if(disc > 0 && reason.length < 3){ msg.textContent = isEN()?"Write the discount reason":"اكتب سبب الخصم"; return; }
+    if(due - disc > 0.005){ msg.textContent = isEN()?"Balance still open — collect it first":"الرصيد لسه مفتوح — حصّله الأول"; return; }
+    if(disc > 0){
+      const id = postEntry("خصم تسوية — " + no + " · " + reason, "تسوية", no,
+        [{a:"5000", d:round2(disc), c:0},{a:"1100", d:0, c:round2(disc)}], TODAY);
+      if(!id){ msg.textContent = postEntry.lastError || "error"; return; }
+      o.settlement = {disc, reason, at:TODAY};
+    }
+    o.stage = stageIdx("closed"); o.stageAt = Date.now(); audit(o, "تم إغلاق الأوردر" + (disc?(" بخصم تسوية "+money(disc)):""));
+    saveOrders(); closeSheet(); toast(isEN()?"Order closed":"الأوردر اتقفل","good"); viewSettle();
+  };
+}
+
+/* ===== العقود ===== */
+function viewContract(){
+  const el = document.getElementById("vContract");
+  const rows = ORDERS.filter(o=>o.stage>=stageIdx("confirm"));
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Orders":"أوردرات", String(rows.length), "")}
+    ${kpi(isEN()?"Signed":"موقّعة", String(ORDERS.filter(o=>o.signedAt).length), "", "var(--green)")}
+    ${kpi(isEN()?"Awaiting":"مستنية توقيع", String(rows.filter(o=>!o.signedAt).length), "")}
+    ${kpi(isEN()?"Value":"القيمة", money(round2(rows.reduce((s,o)=>s+orderTotals(o).total,0))), "")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Contracts & signing":"العقود والتوقيع"}</h3></div>
+    ${rows.length?`<div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("order_no")}</th><th>${t("customer")}</th><th class="r">${t("total")}</th><th>${isEN()?"Signed":"التوقيع"}</th><th></th></tr></thead><tbody>
+      ${rows.map(o=>`<tr><td class="num"><b>${o.no}</b></td><td>${esc(nm(custById(o.cust)))}</td><td class="num r">${money(orderTotals(o).total)}</td>
+        <td>${o.signedAt?`<span class="pill ok">${dmy(o.signedAt)}</span>`:`<span class="pill next">${isEN()?"pending":"مستني"}</span>`}</td>
+        <td class="r"><button class="btn sm" data-contract="${o.no}">${isEN()?"Open contract":"افتح العقد"}</button>
+        ${o.signedAt?"":`<button class="btn sm pri" data-sign="${o.no}">${isEN()?"Mark signed":"تم التوقيع"}</button>`}</td></tr>`).join("")}
+    </tbody></table></div>`:`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+  el.querySelectorAll("[data-sign]").forEach(b=>b.onclick=()=>{
+    const o = orderByNo(b.dataset.sign); if(!o) return;
+    o.signedAt = TODAY; audit(o, "تم توقيع العقد"); saveOrders(); toast(isEN()?"Signed":"اتوقّع","good"); viewContract();
+  });
+  el.querySelectorAll("[data-contract]").forEach(b=>b.onclick=()=>contractDoc(b.dataset.contract));
+}
+function contractDoc(no){
+  const o = orderByNo(no); if(!o) return;
+  const c = custById(o.cust), tot = orderTotals(o);
+  openSheet(`<h3>${isEN()?"Contract":"عقد"} — ${no}</h3>
+  <div style="border:1px solid var(--soft);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.9">
+    <div style="font-weight:800;font-size:14px;margin-bottom:6px">${esc(SETTINGS.company)}</div>
+    <div>${isEN()?"Customer":"العميل"}: <b>${esc(nm(c))}</b> · ${esc(c.phone||"")} · ${esc(c.city||"")}</div>
+    <div>${isEN()?"Order":"الأوردر"}: <b>${o.no}</b> · ${dmy(o.date)}</div>
+    <div style="margin-top:8px">${o.items.map(i=>`<div style="display:flex;justify-content:space-between"><span>${esc(i.n)} × ${i.qty}</span><b>${money(round2(i.qty*i.price))}</b></div>`).join("")}</div>
+    ${tot.disc?`<div style="display:flex;justify-content:space-between"><span>${t("discount")}</span><b>-${money(tot.disc)}</b></div>`:""}
+    ${tot.tax?`<div style="display:flex;justify-content:space-between"><span>${t("tax")} ${SETTINGS.taxPct}%</span><b>${money(tot.tax)}</b></div>`:""}
+    <div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);margin-top:6px;padding-top:6px"><b>${t("total")}</b><b>${money(tot.total)}</b></div>
+    <div style="margin-top:10px;color:var(--muted);font-size:11px">${isEN()?"Payment terms per the agreed invoice due dates.":"شروط السداد حسب تواريخ استحقاق الفواتير المتفق عليها."}</div>
+  </div>
+  <div class="foot"><span class="msg"></span><button class="btn" data-x="close">${t("close")}</button><button class="btn pri" id="ctPrint">${isEN()?"Print":"طباعة"}</button></div>`);
+  const p = document.getElementById("ctPrint"); if(p) p.onclick=()=>window.print();
+}
+
+/* ===== المبيعات ===== */
+function viewSales(){
+  const el = document.getElementById("vSales");
+  const month = TODAY.slice(0,7);
+  const monthOrders = ORDERS.filter(o=>String(o.date).slice(0,7)===month);
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Orders this month":"أوردرات الشهر", String(monthOrders.length), month)}
+    ${kpi(isEN()?"Value":"القيمة", money(round2(monthOrders.reduce((s,o)=>s+orderTotals(o).total,0))), "")}
+    ${kpi(isEN()?"Avg order":"متوسط الأوردر", money(monthOrders.length?round2(monthOrders.reduce((s,o)=>s+orderTotals(o).total,0)/monthOrders.length):0), "")}
+    ${kpi(isEN()?"Customers":"عملاء", String(CUSTOMERS.length), isEN()?"active":"نشط")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"By customer":"حسب العميل"}</h3></div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("customer")}</th><th>${isEN()?"Type":"النوع"}</th><th class="r">${isEN()?"Orders":"أوردرات"}</th><th class="r">${isEN()?"Sales":"مبيعات"}</th><th class="r">${t("due")}</th></tr></thead><tbody>
+      ${CUSTOMERS.map(c=>{const s=customerStats(c.id);return `<tr><td><b>${esc(nm(c))}</b></td><td><span class="pill fut">${esc(c.type||"")}</span></td>
+        <td class="num r">${s.orders}</td><td class="num r">${money(s.sales)}</td><td class="num r">${money(s.invDue)}</td></tr>`}).join("")}
+    </tbody></table></div>
+  </div>`;
+}
+
+/* ===== الإعدادات ===== */
+function viewSettings(){
+  const el = document.getElementById("vSettings");
+  el.innerHTML = `
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-h"><h3>${isEN()?"Company":"الشركة"}</h3><span class="sub">${isEN()?"These values appear on every screen and document":"القيم دي بتظهر في كل الشاشات والمستندات"}</span></div>
+    <div class="grid g2">
+      <div class="fld"><label>${isEN()?"Company name":"اسم الشركة"}</label><input id="sCompany" value="${esc(SETTINGS.company)}"></div>
+      <div class="fld"><label>${isEN()?"Activity":"النشاط"}</label><select id="sActivity">${["توزيع","تجزئة","عقارات","خدمات"].map(a=>`<option ${SETTINGS.activity===a?"selected":""}>${a}</option>`).join("")}</select></div>
+      <div class="fld"><label>${isEN()?"Order prefix":"بادئة الأوردرات"}</label><input id="sOrderPrefix" value="${esc(SETTINGS.orderPrefix)}"></div>
+      <div class="fld"><label>${isEN()?"Invoice prefix":"بادئة الفواتير"}</label><input id="sInvPrefix" value="${esc(SETTINGS.invoicePrefix)}"></div>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px">
+      <label class="sw" style="display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:800">
+        <input type="checkbox" id="sTaxOn" ${SETTINGS.taxOn?"checked":""}> ${isEN()?"VAT enabled":"ضريبة القيمة المضافة مفعّلة"}
+      </label>
+      <div class="fld" style="margin:0;max-width:120px"><label>${isEN()?"VAT %":"نسبة الضريبة"}</label><input type="number" id="sTaxPct" value="${SETTINGS.taxPct}"></div>
+      <label class="sw" style="display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:800">
+        <input type="checkbox" id="sTaxIncl" ${SETTINGS.taxInclusive?"checked":""}> ${isEN()?"Prices include VAT":"الأسعار شاملة الضريبة"}
+      </label>
+      <button class="btn pri" id="sSave">${t("save")}</button>
+      <span class="msg" id="sMsg" style="font-size:11.5px;font-weight:800;color:var(--red)"></span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-h"><h3>${isEN()?"Order stages":"مراحل الأوردر"}</h3><span class="sub">${isEN()?"The company defines its own stages":"الشركة بتعرّف مراحلها بنفسها"}</span>
+      <div class="sp"><button class="btn sm" id="stageAdd">+ ${isEN()?"Stage":"مرحلة"}</button></div></div>
+    ${SETTINGS.stages.map((s,i)=>`<div style="border:1px solid var(--soft);border-radius:12px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <b class="num" style="width:22px">${i+1}</b>
+        <input class="inp" data-stg="${i}" data-f="n" value="${esc(s.n)}" style="max-width:180px" placeholder="${isEN()?"Stage name":"اسم المرحلة"}">
+        <input class="inp" data-stg="${i}" data-f="nEn" value="${esc(s.nEn||"")}" style="max-width:150px" placeholder="English name">
+        <input class="inp" data-stg="${i}" data-f="docs" value="${esc((s.docs||[]).join(", "))}" style="max-width:220px" placeholder="${isEN()?"required docs, comma separated":"مستندات مطلوبة، مفصولة بفاصلة"}">
+        <label class="sw" style="display:flex;gap:5px;align-items:center;font-size:12px;font-weight:800"><input type="checkbox" data-stg="${i}" data-f="approval" ${s.approval?"checked":""}> ${t("approve")}</label>
+        <button class="btn sm" data-stgdel="${i}" style="margin-inline-start:auto">✕</button>
+      </div></div>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>${isEN()?"Client profile":"ملف العميل"}</h3><span class="sub">${isEN()?"One JSON per customer":"ملف JSON واحد لكل عميل"}</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="cfgExport">${isEN()?"Export config":"صدّر الإعدادات"}</button>
+      <button class="btn" id="cfgImportBtn">${isEN()?"Import config":"استورد الإعدادات"}</button>
+      <input type="file" id="cfgImport" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="note" id="cfgMsg" style="margin-top:8px;font-size:12px;color:var(--muted)">${isEN()?"Config version":"نسخة الإعدادات"}: <b>${esc(SETTINGS.cfgVersion||"—")}</b></div>
+  </div>`;
+  const g = id => document.getElementById(id);
+  g("sSave").onclick = ()=>{
+    const pct = Number(g("sTaxPct").value);
+    if(!isFinite(pct) || pct < 0 || pct > 100){ g("sMsg").textContent = isEN()?"VAT must be between 0 and 100":"الضريبة لازم بين 0 و100"; return; }
+    SETTINGS.company = g("sCompany").value.trim() || SETTINGS.company;
+    SETTINGS.activity = g("sActivity").value;
+    SETTINGS.orderPrefix = g("sOrderPrefix").value.trim() || SETTINGS.orderPrefix;
+    SETTINGS.invoicePrefix = g("sInvPrefix").value.trim() || SETTINGS.invoicePrefix;
+    SETTINGS.taxOn = g("sTaxOn").checked; SETTINGS.taxPct = pct; SETTINGS.taxInclusive = g("sTaxIncl").checked;
+    saveSettings(); toast(isEN()?"Settings saved":"الإعدادات اتحفظت","good"); renderAll();
+    const bc = document.getElementById("brandCompany"); if(bc) bc.textContent = SETTINGS.company;
+  };
+  el.querySelectorAll("[data-stg]").forEach(inp=>inp.onchange=()=>{
+    const i = Number(inp.dataset.stg), f = inp.dataset.f, s = SETTINGS.stages[i]; if(!s) return;
+    if(f === "docs") s.docs = inp.value.split(",").map(x=>x.trim()).filter(Boolean);
+    else if(f === "approval") s.approval = inp.checked;
+    else s[f] = inp.value.trim() || s[f];
+    saveSettings();
+  });
+  el.querySelectorAll("[data-stgdel]").forEach(b=>b.onclick=()=>{
+    const i = Number(b.dataset.stgdel);
+    if(SETTINGS.stages.length <= 2){ toast(isEN()?"Keep at least two stages":"لازم مرحلتين على الأقل","bad"); return; }
+    SETTINGS.stages.splice(i,1); saveSettings(); viewSettings();
+  });
+  const sa = g("stageAdd");
+  if(sa) sa.onclick=()=>{ SETTINGS.stages.push({k:"st"+Date.now(), n:"مرحلة جديدة", nEn:"New stage", docs:[], approval:false}); saveSettings(); viewSettings(); };
+  const ex = g("cfgExport"); if(ex) ex.onclick=exportConfig;
+  const ib = g("cfgImportBtn"), fi = g("cfgImport");
+  if(ib && fi){ ib.onclick=()=>fi.click(); fi.onchange=()=>importConfig(fi); }
+}
+function exportConfig(){
+  const out = {app:"sales-ops", exported:TODAY, company:SETTINGS.company, activity:SETTINGS.activity,
+    taxOn:SETTINGS.taxOn, taxPct:SETTINGS.taxPct, taxInclusive:SETTINGS.taxInclusive,
+    orderPrefix:SETTINGS.orderPrefix, invoicePrefix:SETTINGS.invoicePrefix, stages:SETTINGS.stages};
+  const blob = new Blob([JSON.stringify(out,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "sales-ops-config-" + TODAY + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  SETTINGS.cfgVersion = TODAY; saveSettings();
+  const m = document.getElementById("cfgMsg"); if(m) m.innerHTML = (isEN()?"Config version":"نسخة الإعدادات")+": <b>"+TODAY+"</b>";
+  toast(isEN()?"Config exported":"الإعدادات اتصدّرت","good");
+}
+function importConfig(input){
+  const f = input && input.files && input.files[0];
+  const msg = document.getElementById("cfgMsg");
+  if(!f){ if(msg) msg.textContent = isEN()?"Pick a config file":"اختار ملف الإعدادات"; return; }
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    let data; try{ data = JSON.parse(String(rd.result)); }catch(e){ if(msg) msg.textContent = isEN()?"Not valid JSON":"الملف مش JSON صحيح"; return; }
+    if(!data || data.app !== "sales-ops"){ if(msg) msg.textContent = isEN()?"Not a config file for this system":"ده مش ملف إعدادات النظام ده"; return; }
+    ["company","activity","taxOn","taxPct","taxInclusive","orderPrefix","invoicePrefix"].forEach(k=>{ if(data[k] !== undefined) SETTINGS[k] = data[k]; });
+    if(Array.isArray(data.stages) && data.stages.length) SETTINGS.stages = data.stages;
+    SETTINGS.cfgVersion = data.exported || TODAY; saveSettings();
+    toast(isEN()?"Config imported":"الإعدادات اتستوردت","good"); renderAll(); viewSettings();
+  };
+  rd.readAsText(f);
+}
+
+/* ===== الموارد البشرية ===== */
+let HR_TAB = "emp";
+function viewHr(){
+  const el = document.getElementById("vHr");
+  const active = EMPLOYEES.length;
+  const payroll = round2(EMPLOYEES.reduce((s,e)=>s+e.salary,0));
+  const pending = LEAVES.filter(l=>l.status!=="معتمد" && l.status!=="مرفوض").length;
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Employees":"الموظفين", String(active), "")}
+    ${kpi(isEN()?"Monthly payroll":"رواتب الشهر", money(payroll), "")}
+    ${kpi(isEN()?"Leave requests":"طلبات إجازة", String(pending), isEN()?"pending":"بانتظار", pending?"var(--amber)":undefined)}
+    ${kpi(isEN()?"Departments":"الأقسام", String(new Set(EMPLOYEES.map(e=>e.dept)).size), "")}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>${isEN()?"Human resources":"الموارد البشرية"}</h3>
+      <div class="sp">
+        <button class="fchip ${HR_TAB==="emp"?"on":""}" data-hr="emp">${isEN()?"Employees":"الموظفين"}</button>
+        <button class="fchip ${HR_TAB==="leave"?"on":""}" data-hr="leave">${isEN()?"Leaves":"الإجازات"}</button>
+        <button class="fchip ${HR_TAB==="tree"?"on":""}" data-hr="tree">${isEN()?"Org chart":"الهيكل"}</button>
+      </div></div>
+    <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="leave"?hrLeaveTab():hrTreeTab()}</div>
+  </div>`;
+  el.querySelectorAll("[data-hr]").forEach(b=>b.onclick=()=>{ HR_TAB=b.dataset.hr; viewHr(); });
+  const nw = document.getElementById("empNew"); if(nw) nw.onclick=()=>empSheet(null);
+  el.querySelectorAll("[data-empedit]").forEach(b=>b.onclick=()=>empSheet(b.dataset.empedit));
+  const nl = document.getElementById("lvNew"); if(nl) nl.onclick=leaveSheet;
+  el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{
+    const [id, act] = b.dataset.lv.split(":"); const l = LEAVES.find(x=>x.id===id); if(!l) return;
+    l.status = act==="ok" ? "معتمد" : "مرفوض"; saveLeaves(); toast(act==="ok"?(isEN()?"Approved":"اتعتمد"):(isEN()?"Rejected":"اترفض"), act==="ok"?"good":"bad"); viewHr();
+  });
+}
+function hrEmpTab(){
+  return `<div style="display:flex;justify-content:flex-start;padding:4px 0 10px"><button class="btn pri" id="empNew">+ ${isEN()?"Employee":"موظف"}</button></div>
+  <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Title":"المسمى"}</th><th>${isEN()?"Dept":"القسم"}</th><th>${isEN()?"Manager":"المدير"}</th><th class="r">${isEN()?"Salary":"الراتب"}</th><th class="r">${isEN()?"Leave":"رصيد الإجازة"}</th><th></th></tr></thead><tbody>
+  ${EMPLOYEES.map(e=>`<tr><td><b>${esc(empNm(e))}</b><div class="muted" style="font-size:11px">${e.id}</div></td>
+    <td>${esc(e.title)}</td><td>${esc(e.dept)}</td><td>${e.managerId?esc(empNm(empById(e.managerId))):"—"}</td>
+    <td class="num r">${money(e.salary)}</td><td class="num r">${leaveBalance(e)}</td>
+    <td class="r"><button class="btn sm" data-empedit="${e.id}">${t("edit")}</button></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function hrLeaveTab(){
+  return `<div style="display:flex;justify-content:flex-start;padding:4px 0 10px"><button class="btn pri" id="lvNew">+ ${isEN()?"Leave request":"طلب إجازة"}</button></div>
+  <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Request":"الطلب"}</th><th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Type":"النوع"}</th><th>${isEN()?"From":"من"}</th><th>${isEN()?"To":"إلى"}</th><th class="r">${isEN()?"Days":"أيام"}</th><th>${t("status")}</th><th></th></tr></thead><tbody>
+  ${LEAVES.length?LEAVES.map(l=>`<tr><td class="num">${l.id}</td><td>${esc(empNm(empById(l.emp)))}</td><td>${esc(l.type)}</td>
+    <td class="num">${dmy(l.from)}</td><td class="num">${dmy(l.to)}</td><td class="num r">${l.days}</td>
+    <td><span class="pill ${l.status==="معتمد"?"ok":l.status==="مرفوض"?"bad":"next"}">${l.status}</span></td>
+    <td class="r">${l.status!=="معتمد"&&l.status!=="مرفوض"?`<button class="btn sm" data-lv="${l.id}:ok">${t("approve")}</button> <button class="btn sm" data-lv="${l.id}:no">✕</button>`:""}</td></tr>`).join(""):""}
+  </tbody></table></div>${LEAVES.length?"":`<div class="empty">${t("no_data")}</div>`}`;
+}
+function hrTreeTab(){
+  const roots = EMPLOYEES.filter(e=>!e.managerId);
+  const node = (e, depth) => `<div style="margin-inline-start:${depth*18}px;border:1px solid var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:6px;background:${depth?"#FBFCFE":"#fff"}">
+    <b style="font-size:12.5px">${esc(empNm(e))}</b> <span class="muted" style="font-size:11.5px">${esc(e.title)} · ${esc(e.dept)}</span></div>
+    ${EMPLOYEES.filter(x=>x.managerId===e.id).map(x=>node(x, depth+1)).join("")}`;
+  return `<div style="padding:4px 0">${roots.map(r=>node(r,0)).join("")}</div>`;
+}
+function empSheet(id){
+  const e = id ? empById(id) : null;
+  openSheet(`<h3>${e?esc(empNm(e)):(isEN()?"New employee":"موظف جديد")}</h3>
+  <div class="fld"><label>${isEN()?"Name":"الاسم"} *</label><input id="eName" value="${e?esc(e.name):""}"></div>
+  <div class="fld"><label>${isEN()?"Title":"المسمى"}</label><input id="eTitle" value="${e?esc(e.title):""}"></div>
+  <div class="fld"><label>${isEN()?"Department":"القسم"}</label><input id="eDept" value="${e?esc(e.dept):""}"></div>
+  <div class="fld"><label>${isEN()?"Manager":"المدير المباشر"}</label><select id="eMgr"><option value="">—</option>${EMPLOYEES.filter(x=>!e||x.id!==e.id).map(x=>`<option value="${x.id}" ${e&&e.managerId===x.id?"selected":""}>${esc(empNm(x))}</option>`).join("")}</select></div>
+  <div class="fld"><label>${isEN()?"Hire date":"تاريخ التعيين"}</label><input type="date" id="eHired" value="${e?e.hired:TODAY}"></div>
+  <div class="fld"><label>${isEN()?"Salary":"الراتب"}</label><input type="number" id="eSalary" value="${e?e.salary:8000}"></div>
+  <div class="foot"><span class="msg" id="eMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="eSave">${t("save")}</button></div>`);
+  document.getElementById("eSave").onclick=()=>{
+    const msg = document.getElementById("eMsg");
+    const name = document.getElementById("eName").value.trim();
+    const sal = Number(document.getElementById("eSalary").value);
+    const hired = document.getElementById("eHired").value;
+    if(name.length < 3){ msg.textContent = isEN()?"Name is required":"الاسم مطلوب"; return; }
+    if(!isFinite(sal) || sal < 0){ msg.textContent = isEN()?"Salary must be zero or more":"الراتب لازم صفر أو أكتر"; return; }
+    if(hired > TODAY){ msg.textContent = isEN()?"Hire date is in the future":"تاريخ التعيين في المستقبل"; return; }
+    const data = {name, nameEn:name, title:document.getElementById("eTitle").value.trim(), dept:document.getElementById("eDept").value.trim(),
+      managerId:document.getElementById("eMgr").value, hired, salary:sal};
+    if(e) Object.assign(e, data); else EMPLOYEES.push(Object.assign({id:"E-"+String(EMPLOYEES.length).padStart(2,"0")}, data));
+    saveEmployees(); closeSheet(); toast(isEN()?"Saved":"اتحفظ","good"); viewHr();
+  };
+}
+function leaveSheet(){
+  openSheet(`<h3>${isEN()?"Leave request":"طلب إجازة"}</h3>
+  <div class="fld"><label>${isEN()?"Employee":"الموظف"}</label><select id="lvEmp">${EMPLOYEES.map(e=>`<option value="${e.id}">${esc(empNm(e))} — ${esc(e.dept)}</option>`).join("")}</select></div>
+  <div class="fld"><label>${isEN()?"Type":"النوع"}</label><select id="lvType"><option>سنوية</option><option>عارضة</option><option>مرضية</option><option>بدون راتب</option></select></div>
+  <div class="fld"><label>${isEN()?"From":"من"}</label><input type="date" id="lvFrom" value="${TODAY}"></div>
+  <div class="fld"><label>${isEN()?"To":"إلى"}</label><input type="date" id="lvTo" value="${TODAY}"></div>
+  <div class="foot"><span class="msg" id="lvMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="lvSave">${t("save")}</button></div>`);
+  document.getElementById("lvSave").onclick=()=>{
+    const msg = document.getElementById("lvMsg");
+    const emp = document.getElementById("lvEmp").value;
+    const from = document.getElementById("lvFrom").value, to = document.getElementById("lvTo").value;
+    const type = document.getElementById("lvType").value;
+    if(!from || !to){ msg.textContent = isEN()?"Both dates are required":"التاريخين مطلوبين"; return; }
+    if(to < from){ msg.textContent = isEN()?"End date is before start date":"تاريخ النهاية قبل البداية"; return; }
+    const days = daysBetween(from,to)+1;
+    const e = empById(emp);
+    if(type === "سنوية" && days > leaveBalance(e)){ msg.textContent = (isEN()?"Not enough balance ":"الرصيد مش كافي ")+leaveBalance(e); return; }
+    LEAVES.unshift({id:"LV-"+String(LEAVES.length+1).padStart(2,"0"), emp, type, from, to, days, status:"بانتظار المدير"});
+    saveLeaves(); closeSheet(); toast(isEN()?"Request submitted":"الطلب اتسجل","good"); HR_TAB="leave"; viewHr();
+  };
+}
+
+/* ===== الامتثال والسياسات ===== */
+function viewCompliance(){
+  const el = document.getElementById("vCompliance");
+  const audits = [];
+  ORDERS.forEach(o=>(o.audit||[]).forEach(a=>audits.push({at:a.at, text:a.t, ref:o.no, by:a.by})));
+  audits.sort((a,b)=> a.at<b.at?1:-1);
+  const policies = [
+    {n:"سياسة الخصومات", nEn:"Discount policy", d:"أي خصم أكبر من ٥٪ محتاج موافقة مدير المبيعات", dEn:"Any discount above 5% needs the sales manager's approval"},
+    {n:"سياسة الإغلاق", nEn:"Closing policy", d:"الأوردر بيتقفل بعد سداد الرصيد أو بخصم تسوية موثق", dEn:"An order closes after the balance is paid or with a documented settlement discount"},
+    {n:"سياسة البيانات", nEn:"Data policy", d:"البيانات على جهاز العميل فقط، مفيش رفع لسيرفر خارجي", dEn:"Data stays on the customer's device, nothing is uploaded"},
+    {n:"حدود الصلاحيات", nEn:"Approval limits", d:"تعديل الإعدادات والمراحل لمدير النظام بس", dEn:"Settings and stages are admin-only"}
+  ];
+  el.innerHTML = `
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"Policies":"السياسات", String(policies.length), "")}
+    ${kpi(isEN()?"Audit records":"سجلات التدقيق", String(audits.length), "")}
+    ${kpi(isEN()?"Orders tracked":"أوردرات متتبعة", String(ORDERS.length), "")}
+    ${kpi(isEN()?"Signed contracts":"عقود موقعة", String(ORDERS.filter(o=>o.signedAt).length), "", "var(--green)")}
+  </div>
+  <div class="card" style="margin-bottom:12px"><div class="card-h"><h3>${isEN()?"Policies":"السياسات"}</h3></div>
+    ${policies.map(p=>`<div style="padding:8px 2px;border-bottom:1px dashed var(--soft)">
+      <b style="font-size:12.5px">${isEN()?p.nEn:p.n}</b>
+      <div class="muted" style="font-size:12px">${esc(isEN()?p.dEn:p.d)}</div></div>`).join("")}
+  </div>
+  <div class="card"><div class="card-h"><h3>${isEN()?"Audit trail":"سجل التدقيق"}</h3></div>
+    ${audits.length?audits.slice(0,20).map(a=>`<div style="display:flex;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--soft)">
+      <b class="num">${dmy(a.at)}</b><span class="pill fut">${esc(a.ref)}</span><span>${esc(a.text)}</span></div>`).join(""):`<div class="empty">${t("no_data")}</div>`}
+  </div>`;
+}
+
+/* ===== الصلاحيات ===== */
+const ROLES = ["مدير النظام","مدير مبيعات","مندوب","محاسب"];
+const DEF_VIEWS = {
+  "مدير النظام": SECTIONS.map(s=>s.k),
+  "مدير مبيعات": ["room","orders","customers","invoices","payments","followup","delivery","settle","contract","collect","sales","reports"],
+  "مندوب": ["room","orders","customers","followup"],
+  "محاسب": ["room","invoices","payments","journal","coa","reports"]
+};
+function viewPerms(){
+  const el = document.getElementById("vPerms");
+  const views = SETTINGS.views || DEF_VIEWS;
+  el.innerHTML = `
+  <div class="card"><div class="card-h"><h3>${isEN()?"Sections per role":"الأقسام لكل دور"}</h3><span class="sub">${isEN()?"This table decides what each role sees":"الجدول ده بيحدد كل دور بيشوف إيه"}</span></div>
+  <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Role":"الدور"}</th>${SECTIONS.map(s=>`<th style="font-size:10.5px">${isEN()?s.nEn:s.n}</th>`).join("")}</tr></thead><tbody>
+    ${ROLES.map(r=>`<tr><td><b>${esc(r)}</b></td>${SECTIONS.map(s=>{
+      const on = r==="مدير النظام" || (views[r]||[]).indexOf(s.k)>=0;
+      return `<td style="text-align:center">${r==="مدير النظام"?"✓":`<input type="checkbox" data-pv="${esc(r)}|${s.k}" ${on?"checked":""}>`}</td>`;
+    }).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <div class="foot"><span class="msg" id="pvMsg"></span><button class="btn pri" id="pvSave">${t("save")}</button></div></div>`;
+  document.getElementById("pvSave").onclick=()=>{
+    const views2 = {};
+    document.querySelectorAll("[data-pv]").forEach(cb=>{
+      const [r, k] = cb.dataset.pv.split("|");
+      views2[r] = views2[r] || [];
+      if(cb.checked && views2[r].indexOf(k)<0) views2[r].push(k);
+    });
+    views2["مدير النظام"] = SECTIONS.map(s=>s.k);
+    SETTINGS.views = views2; saveSettings(); toast(isEN()?"Saved":"اتحفظ","good");
+  };
+}
 
 </script>
 </body>
