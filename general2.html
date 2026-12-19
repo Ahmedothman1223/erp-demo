@@ -1352,6 +1352,7 @@ body.on-room{background:var(--x-cream)}
 #vSettings label,#vSettings .btn.sm,#vSettings .card-h h3,#vSettings .fld label{font-size:12.5px}
 #vSettings div:not(:has(*)),#vSettings span:not(:has(*)){font-size:12.5px}
 #vSettings [style*="font-size:11.5px"],#vSettings [style*="font-size:11px"]{font-size:12.5px !important}
+.x-side{display:flex;flex-direction:column;gap:10px;padding:6px 2px}
 
 </style>
 </head>
@@ -2896,7 +2897,7 @@ function xHero(o){
       ${o.chip?`<div class="x-chip ${o.chipDn?"dn":""}">${esc(o.chip)}</div>`:""}
       <div class="x-stats">${(o.stats||[]).map(s=>`<div class="x-stat"><b class="num">${s.v}</b><span>${esc(s.l)}</span></div>`).join("")}</div>
     </div>
-    <div><div class="x-chart"><svg class="xcv" viewBox="0 0 620 220" preserveAspectRatio="none"></svg><div class="xtip"></div></div></div>
+    <div>${o.side?o.side:`<div class="x-chart"><svg class="xcv" viewBox="0 0 620 220" preserveAspectRatio="none"></svg><div class="xtip"></div></div>`}</div>
   </section>`;
 }
 function xCard(title,sub,moreId,moreTxt,body){
@@ -3065,13 +3066,14 @@ function viewMyOrders(){
   const mine=ORDERS.filter(o=>(o.rep||me)===me);
   const openMine=mine.filter(o=>o.stage<5);
   const val=round2(openMine.reduce((s,o)=>s+orderTotals(o).total,0));
-  const dueMine=round2(mine.reduce((s,o)=>s+orderDue(o.no),0));
+  const openDue=round2(openMine.reduce((s,o)=>s+orderDue(o.no),0));
+  const paidMine=round2(val-openDue);
   const stages=SETTINGS.stages.map((s,i)=>({n:isEN()?s.nEn:s.n,c:mine.filter(o=>o.stage===i).length}));
   const rows=mine.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   el.innerHTML = xPage(XA("طلباتي","My orders"),XA(me+" · "+mine.length+" أوردر",me+" · "+mine.length+" orders"),"")
   + xHero({label:XA("قيمة طلباتي المفتوحة","My open orders value"),value:val,unit:XA("ج.م","EGP"),
-      chip:XA(openMine.length+" مفتوح · "+money(dueMine)+" مستحق",openMine.length+" open · "+money(dueMine)+" due"),
-      stats:[{v:`<span data-count="${mine.length}">0</span>`,l:XA("كل طلباتي","All mine")},{v:`<span data-count="${openMine.length}">0</span>`,l:XA("مفتوح","Open")},{v:`<span data-count="${Math.round(dueMine)}">0</span>`,l:XA("مستحق","Due")}]})
+      chip:XA(openMine.length+" طلب مفتوح · "+money(openDue)+" مستحق على المفتوح",openMine.length+" open · "+money(openDue)+" due on open"),
+      stats:[{v:`<span data-count="${openMine.length}">0</span>`,l:XA("مفتوح","Open")},{v:`<span data-count="${Math.round(openDue)}">0</span>`,l:XA("مستحق","Due")},{v:`<span data-count="${Math.round(paidMine)}">0</span>`,l:XA("مدفوع","Paid")}]})
   + `<div class="x-cols">`
   + xCard(XA("طلباتي الأخيرة","My latest"),"","","",
       xRows(rows.map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderTotals(o).total),st:isEN()?stageOf(o).nEn:stageOf(o).n}))))
@@ -3092,7 +3094,7 @@ function viewCustomers(){
   const rows=stats.slice().sort((a,b)=>b.s.sales-a.s.sales).slice(0,8);
   el.innerHTML = xPage(XA("العملاء","Customers"),XA(CUSTOMERS.length+" عميل · "+money(totalSales),CUSTOMERS.length+" customers · "+money(totalSales)),"")
   + xHero({label:XA("مبيعات كل العملاء","Sales to all customers"),value:totalSales,unit:XA("ج.م","EGP"),
-      chip:XA(money(totalDue)+" مستحق على العملاء",money(totalDue)+" receivable"),
+      chip:XA(money(totalDue)+" مستحق على العملاء",money(totalDue)+" receivable"),chipDn:totalDue>0,
       stats:[{v:`<span data-count="${CUSTOMERS.length}">0</span>`,l:XA("عميل","Customers")},{v:`<span data-count="${Math.round(totalDue)}">0</span>`,l:XA("مستحق","Receivable")},{v:`<span data-count="${stats.filter(x=>x.s.noInvCount>0).length}">0</span>`,l:XA("بلا فاتورة","No invoice")}]})
   + `<div class="x-cols">`
   + xCard(XA("أكبر ٨ عملاء","Top 8 customers"),"","","",
@@ -3100,7 +3102,7 @@ function viewCustomers(){
   + xRail(XA("محتاج تصرّفك","Needs you"),[
       xRailItem(stats.filter(x=>x.s.due>0).length,XA(stats.filter(x=>x.s.due>0).length+" عميل عليه مستحق",stats.filter(x=>x.s.due>0).length+" customers owe"),XA("إجمالي "+money(totalDue),"Total "+money(totalDue)),"bad"),
       xRailItem(stats.filter(x=>x.s.noInvCount>0).length,XA(stats.filter(x=>x.s.noInvCount>0).length+" عميل بلا فاتورة",stats.filter(x=>x.s.noInvCount>0).length+" without invoice"),XA("أوردرات مفتوحة بدون فاتورة","Open orders, no invoice"),"warn"),
-      xRailItem(0,XA("آخر أوردر "+dmy(stats.map(x=>x.s.last).sort().pop()),"Last order "+dmy(stats.map(x=>x.s.last).sort().pop())),XA("أحدث نشاط","Most recent activity"),"ok")
+      xRailItem(0,XA("آخر أوردر "+dmy(stats.map(x=>x.s.last).sort().pop()),"Last order "+dmy(stats.map(x=>x.s.last).sort().pop())),XA("أحدث نشاط","Most recent activity"),"none")
     ])
   + `</div>`;
   xDrawBars(el.querySelector(".xcv"),top.map(x=>nm(x.c).slice(0,8)),top.map(x=>x.s.sales),{highlight:0,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
@@ -3142,7 +3144,7 @@ function viewInvoices(){
       xRailItem(0,XA(INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" فاتورة مسددة",INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" paid"),XA("خلصت","Settled"),"ok")
     ])
   + `</div>`;
-  xDrawBars(el.querySelector(".xcv"),rows.map(i=>i.no.slice(-3)),rows.map(i=>invoiceDue(i)),{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
+  xDrawBars(el.querySelector(".xcv"),rows.map(i=>"…"+i.no.slice(-4)),rows.map(i=>invoiceDue(i)),{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
   xCountUpAll(el);
   el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>{
     const inv=rows[i], o=orderByNo(inv.order)||{};
@@ -3168,12 +3170,12 @@ function viewInvoices(){
 /* ================= شاشات ٦–١٨ ================= */
 function xScreen(el,cfg){
   el.innerHTML = xPage(cfg.title,cfg.sub,cfg.actions||"")
-    + (cfg.hero?xHero(cfg.hero):"")
+    + (cfg.hero?xHero(Object.assign({},cfg.hero,{side:cfg.heroSide})):"")
     + `<div class="x-cols ${cfg.rail?"":"one"}">`
     + xCard(cfg.listTitle,cfg.listSub||"","","",xRows(cfg.rows))
     + (cfg.rail?xRail(cfg.railTitle||XA("محتاج تصرّفك","Needs you"),cfg.rail):"")
     + `</div>`;
-  if(cfg.chart) xDrawBars(el.querySelector(".xcv"),cfg.chart.labels,cfg.chart.values,cfg.chart.opt||{});
+  if(cfg.chart&&el.querySelector(".xcv")) xDrawBars(el.querySelector(".xcv"),cfg.chart.labels,cfg.chart.values,cfg.chart.opt||{});
   xCountUpAll(el);
   el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>cfg.onRow(i));
   if(cfg.after) cfg.after(el);
@@ -3256,8 +3258,8 @@ function viewFollowup(){
   xScreen(el,{
     title:XA("المتابعة","Follow-ups"), sub:XA(all.length+" متابعة · "+due.length+" مستحقة الآن",all.length+" follow-ups · "+due.length+" due now"),
     hero:{label:XA("متابعات مستحقة الآن","Due now"),value:due.length,unit:"",
-      chip:XA(up.length+" قادمة · "+done.length+" منتهية",up.length+" upcoming · "+done.length+" done"),chipDn:due.length>0,
-      stats:[{v:`<span data-count="${up.length}">0</span>`,l:XA("قادمة","Upcoming")},{v:`<span data-count="${done.length}">0</span>`,l:XA("منتهية","Done")},{v:`<span data-count="${new Set(all.map(x=>x.o.no)).size}">0</span>`,l:XA("أوردر","Orders")}]},
+      chip:XA(due.length+" مستحقة الآن · "+up.length+" قادمة",due.length+" due now · "+up.length+" upcoming"),chipDn:due.length>0,
+      stats:[{v:`<span data-count="${due.length}">0</span>`,l:XA("مستحقة","Due")},{v:`<span data-count="${up.length}">0</span>`,l:XA("قادمة","Upcoming")},{v:`<span data-count="${done.length}">0</span>`,l:XA("منتهية","Done")}]},
     chart:{labels:[XA("مستحقة","Due"),XA("قادمة","Upcoming"),XA("منتهية","Done")],values:[due.length,up.length,done.length],opt:{highlight:0,fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("متابعة","follow-ups")}},
     listTitle:XA("متابعات مفتوحة","Open follow-ups"),
     rows:rows.map(x=>({no:x.o.no,cu:x.f.text,am:dmy(x.f.due),st:nm(custById(x.o.cust))})),
@@ -3313,7 +3315,7 @@ function viewCollect(){
     hero:{label:XA("المتأخر","Overdue"),value:overAmt,unit:XA("ج.م","EGP"),
       chip:XA(over.length+" فاتورة فاتت ميعادها",over.length+" past due"),chipDn:over.length>0,
       stats:[{v:`<span data-count="${openAmt}">0</span>`,l:XA("مفتوح","Open")},{v:`<span data-count="${collected}">0</span>`,l:XA("محصّل","Collected")},{v:`<span data-count="${over.length}">0</span>`,l:XA("متأخر","Overdue")}]},
-    chart:{labels:withDue.map(i=>i.no.slice(-3)),values:withDue.map(i=>invoiceDue(i)),opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    chart:{labels:withDue.map(i=>"…"+i.no.slice(-4)),values:withDue.map(i=>invoiceDue(i)),opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
     listTitle:XA("قائمة التحصيل","Collection worklist"),
     rows:withDue.slice(0,8).map(i=>{const o=orderByNo(i.order);return {no:i.no,cu:o?nm(custById(o.cust)):"—",am:money(invoiceDue(i)),st:dmy(i.due)}}),
     rail:[xRailItem(over.length,XA(over.length+" فاتورة متأخرة",over.length+" overdue"),XA("إجمالي "+money(overAmt),"Total "+money(overAmt)),"bad")],
