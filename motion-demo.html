@@ -1333,6 +1333,19 @@ body{background:var(--cream)}
 }
 @media(max-width:620px){ .apphead .brand > div{display:none} }
 @media(max-width:620px){ .apphead .brand > span:not(.lg){display:none} }
+@media(max-width:620px){
+  .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .card table{min-width:max-content}
+}
+@media(max-width:380px){ .apphead .pill.role{display:none} }
+@media(max-width:620px){
+  .card table{min-width:0;table-layout:fixed;width:100%}
+  .card th,.card td{white-space:normal;word-break:break-word;padding:9px 6px}
+}
+@media(max-width:620px){
+  .card table{min-width:max-content;table-layout:auto;width:auto}
+  .card th,.card td{white-space:nowrap;word-break:normal;padding:9px 10px}
+}
 
 </style>
 </head>
