@@ -6250,7 +6250,7 @@ function hrEmpTab(){
   const editable = hrCanEdit();
   const live = EMPLOYEES.filter(e=>e.status!=="مؤرشف");
   const arch = EMPLOYEES.filter(e=>e.status==="مؤرشف");
-  const noMgr = live.filter(e=>!e.managerId);
+  const noMgr = live.filter(e=>!e.managerId && e.id!=="E-00");
   const shown = HR_FILTER==="nomgr" ? noMgr : HR_FILTER==="arch" ? arch : live.concat(HR_FILTER==="all"?arch:[]);
   const row = (e, isArch) => `<tr data-emp="${e.id}" class="${isArch?"archrow":""}">
     <td class="name"><b>${esc(nm(e))}</b><span>${esc(e.id)} · ${esc(e.branch||"")}</span></td>
