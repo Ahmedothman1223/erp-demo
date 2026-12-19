@@ -6823,16 +6823,28 @@ function leaveRulesSheet(){
     saveSettings(); closeSheet(); toast(isEN()?"Rules saved":"القواعد اتحفظت","good"); viewHr();
   };
 }
+function unpaidDeductions(){
+  const m = TODAY.slice(0,7);
+  return EMPLOYEES.filter(e=>e.status!=="منتهي").map(e=>{
+    const days = LEAVES.filter(l=>l.emp===e.id && l.status==="معتمد" && leaveTypeOf(l.type).paid===0 && String(l.from).slice(0,7)===m)
+      .reduce((s,l)=>s+l.days,0);
+    return {e, days, amount: round2(e.salary/30*days)};
+  }).filter(x=>x.days>0);
+}
 function hrPostPayroll(){
   if(!guard("إضافة قيد")) return;
   const active = EMPLOYEES.filter(e=>e.status!=="منتهي");
-  const total = round2(active.reduce((s,e)=>s+e.salary,0));
-  const jid = postEntry("رواتب شهر " + TODAY.slice(0,7) + " — " + active.length + " موظف", "رواتب", "PAY-" + TODAY.slice(0,7), [
+  const gross = round2(active.reduce((s,e)=>s+e.salary,0));
+  const ded = unpaidDeductions();
+  const dedTotal = round2(ded.reduce((s,x)=>s+x.amount,0));
+  const total = round2(gross - dedTotal);
+  const desc = "رواتب شهر " + TODAY.slice(0,7) + " — " + active.length + " موظف" + (dedTotal ? " · خصم إجازة بدون راتب " + fmt(dedTotal) : "");
+  const jid = postEntry(desc, "رواتب", "PAY-" + TODAY.slice(0,7), [
     {a:"5100", d:total, c:0},
     {a:"2200", d:0, c:total}
   ]);
   if(!jid){ toast(postEntry.lastError||"error","bad"); return; }
-  toast((isEN()?"Payroll posted ":"الرواتب اترحّلت ")+jid,"good");
+  toast((isEN()?"Payroll posted ":"الرواتب اترحّلت ")+jid + (dedTotal ? (isEN()?" · unpaid leave deducted ":" · خصم إجازة بدون راتب ")+fmt(dedTotal) : ""),"good");
   viewHr();
 }
 
