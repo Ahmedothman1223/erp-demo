@@ -5348,6 +5348,14 @@ function viewSettings(){
           <div class="field"><label>${isEN()?"Tax ID":"الرقم الضريبي"}</label><input id="cTax" value="${esc(SETTINGS.taxId)}"></div>
           <div class="field"><label>FRA ${isEN()?"license":"ترخيص"}</label><input id="cFra" value="${esc(SETTINGS.fraLicense)}"></div>
           <button class="btn pri" id="cApply" style="margin-top:12px">${t("save")}</button>
+          <div class="jhead" style="margin-top:18px"><div><h2 style="font-size:14px">${isEN()?"Client profile — one file per customer":"ملف العميل — ملف واحد لكل عميل"}</h2>
+            <p>${isEN()?"Everything customisable (name, tax, licence, interest, fees, term, roles, sections, leave rules, holidays) exports to one JSON. Send it to a new customer and import it there.":"كل حاجة قابلة للتخصيص (الاسم، الضريبة، الترخيص، الفايدة، الرسوم، المدة، الأدوار، الأقسام، قواعد الإجازات، الأعياد) بتتصدّر في ملف JSON واحد. تبعته للعميل الجديد وتستورده عنده."}</p></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn" id="cfgExport">${isEN()?"Export config":"صدّر الإعدادات"}</button>
+            <button class="btn" id="cfgImportBtn">${isEN()?"Import config":"استورد الإعدادات"}</button>
+            <input type="file" id="cfgImport" accept="application/json,.json" style="display:none">
+          </div>
+          <div class="note" id="cfgMsg" style="margin-top:8px">${isEN()?"Config version":"نسخة الإعدادات"}: <b>${esc(SETTINGS.cfgVersion||"—")}</b></div>
         </div>
         <div class="notice info">${isEN()?"These details print on the contract, the schedule and the disbursement order.":"البيانات دي بتطبع على العقد وجدول السداد وأمر الصرف."}</div>
       </div>
@@ -5379,6 +5387,10 @@ function viewSettings(){
     SETTINGS.monthlyReportDay = Number(document.getElementById("sRep").value)||5;
     saveSettings(); toast(isEN()?"Saved":"اتحفظ","good"); renderAll();
   };
+  const ex = document.getElementById("cfgExport");
+  if(ex) ex.onclick = exportConfig;
+  const ib = document.getElementById("cfgImportBtn"), fi = document.getElementById("cfgImport");
+  if(ib && fi){ ib.onclick = ()=>fi.click(); fi.onchange = ()=>importConfig(fi); }
   document.getElementById("cApply").onclick = ()=>{
     SETTINGS.company = document.getElementById("cName2").value;
     SETTINGS.taxId = document.getElementById("cTax").value;
@@ -5465,6 +5477,40 @@ function gate(){
   const sr = document.getElementById("sideRole"); if(sr) sr.textContent = roleName(SETTINGS.role);
 }
 
+/* ================= إعدادات العميل: تصدير / استيراد ================= */
+const CFG_KEYS = ["company","taxId","fraLicense","rate","admin","months","stamp","commPct","commissionBasis","dbrCap","minAge","maxAge","exceptionCap","lateRate","lateBasis","complaintSlaDays","monthlyReportDay","graceDays","settlePct","theme","hrTitles","leaveTypes","holidays","leaveRules","views","perms","cfgVersion"];
+function exportConfig(){
+  const out = {app:"fahmy-erp", exported:TODAY, version:"1.0"};
+  CFG_KEYS.forEach(k=>{ if(SETTINGS[k] !== undefined) out[k] = SETTINGS[k]; });
+  const blob = new Blob([JSON.stringify(out,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fahmy-config-" + TODAY + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  SETTINGS.cfgVersion = TODAY; saveSettings();
+  const m = document.getElementById("cfgMsg"); if(m) m.innerHTML = (isEN()?"Config version":"نسخة الإعدادات")+": <b>"+TODAY+"</b>";
+  toast(isEN()?"Config exported":"الإعدادات اتصدّرت","good");
+}
+function importConfig(input){
+  const file = input && input.files && input.files[0];
+  const msg = document.getElementById("cfgMsg");
+  if(!file){ if(msg) msg.textContent = isEN()?"Pick a config file":"اختار ملف الإعدادات"; return; }
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    let data = null;
+    try{ data = JSON.parse(String(rd.result)); }catch(e){ if(msg) msg.textContent = isEN()?"File is not valid JSON":"الملف مش JSON صحيح"; return; }
+    if(!data || data.app !== "fahmy-erp"){ if(msg) msg.textContent = isEN()?"This is not a Fahmy config file":"ده مش ملف إعدادات فهمي"; return; }
+    let n = 0;
+    CFG_KEYS.forEach(k=>{ if(data[k] !== undefined){ SETTINGS[k] = data[k]; n++; } });
+    if(!Array.isArray(SETTINGS.leaveTypes) || !SETTINGS.leaveTypes.length) SETTINGS.leaveTypes = DEF_LEAVE_TYPES.slice();
+    if(!Array.isArray(SETTINGS.holidays) || !SETTINGS.holidays.length) SETTINGS.holidays = DEF_HOLIDAYS.slice();
+    SETTINGS.cfgVersion = data.exported || TODAY;
+    saveSettings(); toast((isEN()?"Imported ":"اتستورد ")+n+(isEN()?" settings":" إعداد"),"good");
+    renderAll();
+  };
+  rd.readAsText(file);
+}
 /* ================= تقرير اليوم — طباعة / PDF ================= */
 function openTodayReport(){
   const page = document.getElementById("docPage");
