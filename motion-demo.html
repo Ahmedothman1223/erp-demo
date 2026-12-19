@@ -1278,6 +1278,43 @@ body{background:var(--cream)}
   .nav-ind,.glow{transition:none !important}
 }
 
+/* ===== تصحيحات المقروئية (موبايل) ===== */
+.apphead h1, #pageTitle{color:#FFF6EC !important}
+.apphead #pageSub{color:#C7B8A6 !important}
+@media(max-width:620px){
+  body{font-size:16px}
+  .apphead h1{font-size:26px;line-height:1.35}
+  .apphead #pageSub{font-size:13px}
+  .kpi span{font-size:13px}
+  .kpi b{font-size:24px}
+  .kpi i{font-size:12.5px}
+  th,td{font-size:13px}
+  .fchip{font-size:13px}
+  .sub,.muted{font-size:12.5px}
+  .apphead .brand b{font-size:15px}
+  .apphead .brand small{font-size:12px}
+}
+@media(max-width:620px){
+  .btn.sm{font-size:13px}
+  .pill{font-size:12px}
+  .side .brand small{font-size:12px}
+  .side .brand b{font-size:15px}
+  .side nav a,.side .nv{font-size:13.5px}
+  .nav-ind{height:auto}
+  .fchip{font-size:13px}
+  td .pill,td span[class*=pill]{font-size:12px}
+  .ch .sub,.card-h .sub{font-size:12.5px}
+  .empty,.note{font-size:13px}
+  .fld label{font-size:13px}
+  input,select,textarea{font-size:16px}
+}
+@media(max-width:620px){
+  .brand small{font-size:12px !important}
+  th{font-size:12.5px !important}
+  td{font-size:13px}
+}
+@media(max-width:620px){ .sbrand small{font-size:12px !important} }
+
 </style>
 </head>
 <body>
@@ -1286,24 +1323,7 @@ body{background:var(--cream)}
   <nav id="sideNav">
     <span class="nav-ind" id="navInd"></span>
     <button class="nv" data-nav="room"><i>▦</i><span>لوحة العمليات</span></button>
-    <button class="nv" data-nav="myorders"><i>★</i><span>طلباتي</span></button>
     <button class="nv" data-nav="orders"><i>▤</i><span>الأوردرات</span></button>
-    <button class="nv" data-nav="customers"><i>◍</i><span>العملاء</span></button>
-    <button class="nv" data-nav="invoices"><i>▧</i><span>الفواتير</span></button>
-    <button class="nv" data-nav="payments"><i>◈</i><span>الدفعات</span></button>
-    <button class="nv" data-nav="followup"><i>◇</i><span>المتابعة</span></button>
-    <button class="nv" data-nav="delivery"><i>⬒</i><span>أوامر التسليم</span></button>
-    <button class="nv" data-nav="settle"><i>⊟</i><span>التسويات والإغلاق</span></button>
-    <button class="nv" data-nav="contract"><i>✎</i><span>العقود والتوقيع</span></button>
-    <button class="nv" data-nav="collect"><i>⧗</i><span>التحصيل والمتأخرات</span></button>
-    <button class="nv" data-nav="sales"><i>◔</i><span>المبيعات</span></button>
-    <button class="nv" data-nav="hr"><i>☷</i><span>الموارد البشرية</span></button>
-    <button class="nv" data-nav="journal"><i>≡</i><span>اليومية</span></button>
-    <button class="nv" data-nav="coa"><i>◫</i><span>دليل الحسابات</span></button>
-    <button class="nv" data-nav="reports"><i>◱</i><span>التقارير</span></button>
-    <button class="nv" data-nav="compliance"><i>⚖</i><span>الامتثال والسياسات</span></button>
-    <button class="nv" data-nav="perms"><i>⚙</i><span>الصلاحيات</span></button>
-    <button class="nv" data-nav="settings"><i>⚒</i><span>الإعدادات</span></button>
   </nav>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -1317,7 +1337,7 @@ body{background:var(--cream)}
         <div class="brand"><span class="lg">م</span><span>نظام إدارة المبيعات والعمليات<small id="brandCompany">شركة النور للتوزيع</small></span></div>
         <div class="ah-acts">
           <button class="btn sm" id="langBtn">EN</button>
-          <span class="pill fut role">مدير النظام</span>
+          <span class="pill role" style="background:rgba(255,122,24,.18);color:#FFC59A">نموذج حركة</span>
         </div>
       </div>
       <div class="ah-title">
