@@ -4096,6 +4096,43 @@ let FDATA = FILES;
 try{ const raw = localStorage.getItem("fahmy_files"); if(raw) FDATA = JSON.parse(raw); }catch(e){}
 function saveFiles(){ try{ localStorage.setItem("fahmy_files", JSON.stringify(FDATA)); }catch(e){} }
 function saveCustomers(){ try{ localStorage.setItem("fahmy_custs", JSON.stringify(CUSTOMERS)); }catch(e){} }
+/* ===== سحب طلبات الـQR من Supabase ===== */
+const SB_URL = "https://hamrordnblcdsqjnonrl.supabase.co";
+const SB_KEY = "sb_publishable_lxpjfzxQseAhF9vPCMvp6Q_MsA9LSCj";
+let SB_STATE = "idle";  /* idle | offline | ok | error */
+function sbHeaders(){ return {apikey:SB_KEY, Authorization:"Bearer "+SB_KEY, "Content-Type":"application/json"}; }
+async function pullIntake(){
+  if(!navigator.onLine){ SB_STATE = "offline"; return 0; }
+  try{
+    const r = await fetch(SB_URL + "/rest/v1/rpc/pull_intake", {method:"POST", headers:sbHeaders(), body:"{}"});
+    if(!r.ok){ SB_STATE = "error"; return 0; }
+    const rows = await r.json();
+    const ids = [];
+    let made = 0;
+    rows.forEach(row=>{
+      ids.push(row.id);
+      if(FDATA.some(f=>f.intakeId === row.id)) return;
+      const rep = REPS.find(x=>x.id === row.rep_id);
+      const custId = "C-QR-" + String(row.id).slice(0,6);
+      if(!CUSTOMERS.some(c=>c.id===custId)){
+        CUSTOMERS.push({id:custId, name:row.full_name, nameEn:row.full_name, nat:row.national_id||"", phone:row.phone||"",
+          income:Number(row.income)||0, obligations:Number(row.obligations)||0, score:620, employer:"—",
+          age:Number(row.age)||30, branch:rep?rep.branch:"", rep:rep?rep.name:"—"});
+      }
+      const price = Number(row.amount)||0, down = Number(row.down_payment)||0;
+      const f = {no:nextFileNo(), cust:custId, prod:PRODUCTS[0].id, amount:round2(price-down>0?price-down:price),
+        months:Number(row.months)||36, stage:0, createdAt:(row.created_at||TODAY).slice(0,10),
+        price:price, down:down, intakeId:row.id, source:"qr", qrDocs:row.docs||{}, docs:{}, audit:[], promises:[], complaints:[], events:[]};
+      FDATA.unshift(f);
+      audit(f, "طلب من QR — " + (rep?nm(rep):row.rep_id) + " · بانتظار مراجعة المبيعات");
+      made++;
+    });
+    saveCustomers(); saveFiles();
+    if(ids.length) fetch(SB_URL + "/rest/v1/rpc/claim_intake", {method:"POST", headers:sbHeaders(), body:JSON.stringify({p_ids:ids})}).catch(()=>{});
+    SB_STATE = "ok";
+    return made;
+  }catch(e){ SB_STATE = "error"; return 0; }
+}
 function nextFileNo(){
   let max = 0;
   FDATA.forEach(f=>{ const m = /^FL-\d{4}-(\d+)$/.exec(f.no||""); if(m) max = Math.max(max, Number(m[1])); });
@@ -5763,6 +5800,7 @@ function viewSales(){
   const rank = [...reps].sort((a,b)=>repFunded(b)-repFunded(a));
   const el = document.getElementById("vSales");
   el.innerHTML = `
+  ${SB_STATE==="offline"?`<div class="notice info" style="margin-bottom:10px;font-size:11.5px">${isEN()?"Offline — new QR requests will be pulled when you are back online.":"أوفلاين — طلبات الـQR الجديدة هتتسحب أول ما النت يرجع."}</div>`:""}
   <div class="grid g4" style="margin-bottom:12px">
     ${kpi(isEN()?"Monthly target":"تارجت الشهر", money(tgt), isEN()?"team total":"إجمالي الفريق")}
     ${kpi(isEN()?"Achieved":"المحقق", money(got), pct+"% "+(isEN()?"of target":"من التارجت"), "var(--green)")}
@@ -5881,6 +5919,7 @@ function viewMyFiles(){
   const inCredit = fs.filter(f=>!f.rejected && f.stage>=1 && f.stage<=4).length;
   const done = fs.filter(f=>f.stage>=8).length;
   const rej = fs.filter(f=>f.rejected).length;
+  const pending = fs.filter(f=>f.stage<=0 && !f.rejected).length;
   const el = document.getElementById("vMyFiles");
   el.innerHTML = `
   <div class="myhead">
@@ -6953,6 +6992,8 @@ function closeWelcome(){
   saveSettings(); applyRoleUI(); applyLang(); renderWho();
   WELCOME.classList.remove("on");
   show(landingFor(SETTINGS.role));
+/* سحب طلبات الـQR أول ما السيستم يفتح — من غير ما يعطل حاجة لو النت واقف */
+pullIntake().then(n=>{ if(n>0){ toast("وصل " + n + " طلب جديد من الـQR — بانتظار مراجعة المبيعات","good"); if(CURRENT==="myfiles") viewMyFiles(); } }).catch(()=>{});
   toast("أهلاً" + (SETTINGS.userName ? " يا " + SETTINGS.userName : "") + " — اتفضل", "good");
 }
 function renderWho(){
@@ -6970,6 +7011,7 @@ if(wSkip) wSkip.onclick = ()=>{ SETTINGS.role = "مدير النظام"; closeWe
 /* ================= BOOT ================= */
 try{ seedDocs(); }catch(e){}
 applyTheme(SETTINGS.theme||"#F97316", false);
+try{ seedDocs(); }catch(e){}
 applyLang();
 renderWho();
 renderRoles(); gate();
