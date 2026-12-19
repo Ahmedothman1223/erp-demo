@@ -3228,6 +3228,18 @@ function xSeedFollowups(){
     o.followups=o.followups||[];
     o.followups.push({due, text: i%2? txt : XA("متابعة سداد المتبقي","Follow up on the balance"), done:false});
   });
+  /* فاتورة لكل أوردر مفيهوش فاتورة — عشان الأرقام تتطابق بين الشاشات */
+  let seq=206;
+  ORDERS.forEach(o=>{ if(!orderHasInvoice(o.no)){
+    const d=new Date(o.date); d.setDate(d.getDate()+30);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    INVOICES.push({no:"INV-2026-0"+seq++, order:o.no, date:o.date, due:ds, paid:0}); }});
+  saveInvoices();
+  /* الأوردر المفتوح/المغلق لازم يبقى مسدد */
+  ORDERS.filter(o=>o.stage>=stageIdx("closed")).forEach(o=>{ const due=orderDue(o.no);
+    if(due>0.005){ const inv=invoicesOf(o.no)[0]; if(inv){
+      PAYMENTS.push({no:"PAY-04"+String(PAYMENTS.length+1).padStart(2,"0"), invoice:inv.no, date:TODAY, amount:due, method:"تحويل بنكي", ref:XA("تسوية إغلاق","Closing settlement")});
+      savePayments(); } }});
   const conf=ORDERS.filter(o=>o.stage>=stageIdx("confirm")&&!o.signedAt).slice(0,4);
   conf.forEach((o,i)=>{const d=new Date(o.date); d.setDate(d.getDate()+2+i);
     o.signedAt=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");});
