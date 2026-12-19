@@ -643,7 +643,9 @@ main.shell>*{min-width:0}
 :root{
   --c-cream:#F7F1E6; --c-cream2:#FBF7EF; --c-line:#EADFCB; --c-line2:#F0E7D8;
   --c-navy:#0E2740; --c-navy2:#17405F; --c-ink:#10233C; --c-ink2:#4A5C72; --c-mute:#7A8A9C;
-  --c-orange:#F97316; --c-orange2:#FB923C; --c-mono:ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+  --c-orange:#F97316; --c-orange2:#FB923C; --c-orange-dk:#C2410C; --c-orange-soft:#FFF3E6; --c-orange-line:#FDDCC0;
+  --c-orange-a14:rgba(249,115,22,.14); --c-orange-a24:rgba(249,115,22,.24); --c-orange-a26:rgba(249,115,22,.26); --c-orange-a28:rgba(249,115,22,.28);
+  --c-orange-a3:rgba(249,115,22,.3); --c-orange-a32:rgba(249,115,22,.32); --c-orange-a34:rgba(249,115,22,.34); --c-orange-a38:rgba(249,115,22,.38); --c-mono:ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
 }
 body.on-room,body.on-journal{background:var(--c-cream)}
 
@@ -655,8 +657,8 @@ body.on-room,body.on-journal{background:var(--c-cream)}
 .side .grp{display:block;width:30px;height:1px;overflow:hidden;padding:0;margin:6px auto 5px;background:rgba(255,255,255,.1);text-indent:-999px}
 .nv{flex-direction:column;gap:2px;padding:5px 2px;border-radius:14px;font-size:9px;line-height:1.15;text-align:center;justify-content:center;position:relative;color:#9FB2C6}
 .nv i{width:34px;height:34px;border-radius:12px;font-size:14px;background:transparent;margin:0}
-.nv.on{background:rgba(249,115,22,.14);box-shadow:inset 0 0 0 1px rgba(249,115,22,.3);color:#fff}
-.nv.on i{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.32)}
+.nv.on{background:var(--c-orange-a14);box-shadow:inset 0 0 0 1px var(--c-orange-a3);color:#fff}
+.nv.on i{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));color:#fff;box-shadow:0 8px 18px var(--c-orange-a32)}
 .nv span{display:block;line-height:1.2;letter-spacing:0;font-weight:800}
 .nv .ncount{position:absolute;top:4px;inset-inline-end:6px;margin:0;font-size:9px;padding:0 5px;background:var(--c-orange);color:#fff}
 .nv .ncount.red{background:#DC2626;color:#fff}
@@ -685,7 +687,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
     border-bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;z-index:58;box-shadow:0 -8px 24px rgba(16,35,60,.08)}
   .mnav button{border:0;background:transparent;color:var(--c-mute);border-radius:14px;padding:6px 9px;flex-direction:column;gap:3px;font-size:10px;min-width:58px;justify-content:center}
   .mnav button i{font-size:16px}
-  .mnav button.on{background:#FFF3E6;color:var(--c-orange);border:0}
+  .mnav button.on{background:var(--c-orange-soft);color:var(--c-orange);border:0}
   .wrap{padding-bottom:96px}
   .side.open{width:246px;align-items:stretch}
   .side.open .sbrand{justify-content:flex-start;padding:4px 6px 14px}
@@ -708,7 +710,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
   color:#EAF1F8;position:relative;overflow:hidden
 }
 #vRoom .room:after{content:"";position:absolute;inset-inline-end:-60px;top:-70px;width:280px;height:280px;border-radius:50%;
-  background:radial-gradient(circle,rgba(249,115,22,.38),transparent 62%);pointer-events:none}
+  background:radial-gradient(circle,var(--c-orange-a38),transparent 62%);pointer-events:none}
 #vRoom .room-h{align-items:flex-start;margin-bottom:16px}
 #vRoom .chipline{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:#A9C0D6;margin-bottom:6px}
 #vRoom .chipline b{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.16)}
@@ -724,7 +726,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
 #vRoom .cbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;
   padding:11px 16px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 #vRoom .cbtn:active{transform:scale(.98)}
-#vRoom .cbtn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;box-shadow:0 10px 22px rgba(249,115,22,.34)}
+#vRoom .cbtn.pri{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;box-shadow:0 10px 22px var(--c-orange-a34)}
 
 /* كروت المؤشرات */
 #vRoom .tiles{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
@@ -732,7 +734,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
   box-shadow:0 2px 4px rgba(16,35,60,.03),0 10px 24px rgba(16,35,60,.05);color:var(--c-ink)}
 #vRoom .tile:hover{transform:translateY(-2px);border-color:#E0D2B8;background:#fff}
 #vRoom .tile .k{color:var(--c-ink2);font-size:12px}
-#vRoom .tile .k i{background:#FFF3E6;color:var(--c-orange);width:26px;height:26px;border-radius:9px;font-size:12px;font-weight:900}
+#vRoom .tile .k i{background:var(--c-orange-soft);color:var(--c-orange);width:26px;height:26px;border-radius:9px;font-size:12px;font-weight:900}
 #vRoom .tile .v{color:var(--c-navy);font-family:var(--c-mono);font-size:26px;letter-spacing:-1px}
 #vRoom .tile .v small{font-family:inherit;color:var(--c-mute);font-size:12px}
 #vRoom .tile .d{font-size:11px;padding:3px 9px;border-radius:999px;margin-top:8px}
@@ -745,7 +747,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
 #vRoom .panel .feed{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 #vRoom .more{margin-top:auto;border:0;border-top:1px solid var(--c-line2);background:transparent;color:var(--c-orange);
   font-weight:800;font-size:12.5px;padding:12px 2px 2px;cursor:pointer;text-align:start;font-family:inherit}
-#vRoom .more:hover{color:#C2410C}
+#vRoom .more:hover{color:var(--c-orange-dk)}
 #vRoom .panel h3{color:var(--c-navy);font-size:13.5px;margin-bottom:12px}
 #vRoom .panel h3 span{color:var(--c-mute)}
 #vRoom .qrow{background:var(--c-cream2);border:1px solid var(--c-line2);border-radius:16px;padding:11px 12px;color:var(--c-ink)}
@@ -779,7 +781,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
 #vRoom .card{background:#fff;border:1px solid var(--c-line);border-radius:20px;box-shadow:0 2px 4px rgba(16,35,60,.03),0 10px 24px rgba(16,35,60,.05);padding:18px}
 #vRoom .card-h h3{color:var(--c-navy);font-size:14px}
 #vRoom .card-h .sub{color:var(--c-mute)}
-#vRoom .chart .bcol .bar{background:linear-gradient(180deg,#FDBA74,#F97316)}
+#vRoom .chart .bcol .bar{background:linear-gradient(180deg,#FDBA74,var(--c-orange))}
 #vRoom .chart .bcol .bv,#vRoom .chart .bcol .bl{color:var(--c-mute)}
 
 /* ============================================================
@@ -800,12 +802,12 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
 #vJournal .jbar i{height:100%}
 #vJournal .fchip{border:1px solid var(--c-line);background:#fff;color:var(--c-ink2);border-radius:999px;padding:7px 13px;font-size:12px}
 #vJournal .fchip:hover{border-color:#E0D2B8}
-#vJournal .fchip.on{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.26)}
+#vJournal .fchip.on{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;color:#fff;box-shadow:0 8px 18px var(--c-orange-a26)}
 #vJournal .jsearch{background:var(--c-cream2);border:1px solid var(--c-line);border-radius:999px}
 #vJournal .jsearch input{color:var(--c-ink)}
 #vJournal .jsearch span{color:var(--c-mute)}
 #vJournal .btn{border:1px solid var(--c-line);background:#fff;color:var(--c-ink);border-radius:13px;padding:9px 14px;font-size:12.5px}
-#vJournal .btn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(249,115,22,.28)}
+#vJournal .btn.pri{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;color:#fff;box-shadow:0 10px 22px var(--c-orange-a28)}
 #vJournal .ent{border:1px solid var(--c-line2);border-radius:18px;margin-bottom:9px;background:#fff}
 #vJournal .ent.open{border-color:#E4D6BE;box-shadow:0 8px 20px rgba(16,35,60,.07)}
 #vJournal .ent-h{background:#fff;padding:13px 14px;border-radius:18px;grid-template-columns:1fr auto auto auto}
@@ -814,7 +816,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
 #vJournal .ent .desc{color:var(--c-navy);font-size:13.5px}
 #vJournal .ent .meta{color:var(--c-mute)}
 #vJournal .ent .amt{color:var(--c-navy);font-family:var(--c-mono);font-size:13.5px;min-width:104px;text-align:end}
-#vJournal .ent .tag{background:#FFF3E6;color:#B45309;font-size:10.5px;padding:4px 9px}
+#vJournal .ent .tag{background:var(--c-orange-soft);color:#B45309;font-size:10.5px;padding:4px 9px}
 #vJournal .ent .chev{background:var(--c-cream2);color:var(--c-ink2)}
 #vJournal .ent .lines{background:var(--c-cream2);padding:8px 12px 12px;border-top:1px solid var(--c-line2)}
 #vJournal .ln{border-bottom:1px dashed #E7DCC8}
@@ -883,7 +885,7 @@ main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c
   --r:18px;
   --shadow:0 1px 2px rgba(16,35,60,.04),0 8px 20px rgba(16,35,60,.05);
   --shadow-lg:0 2px 4px rgba(16,35,60,.05),0 16px 36px rgba(16,35,60,.08);
-  --brand:#F97316; --brand2:#FDBA74;
+  --brand:var(--c-orange); --brand2:#FDBA74;
 }
 body{background:var(--c-cream);color:var(--c-ink)}
 h1,h2,h3,h4{color:var(--c-navy)}
@@ -904,18 +906,18 @@ h1,h2,h3,h4{color:var(--c-navy)}
 .tbl .num{font-family:var(--c-mono)}
 
 /* أزرار الجداول: أساس برتقالي هادي بدل ما الصفحة تبقى كلها برتقالي */
-.tbl .btn.pri{background:#FFF3E6;border-color:#FDDCC0;color:#C2410C;box-shadow:none}
-.tbl .btn.pri:hover{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff}
+.tbl .btn.pri{background:var(--c-orange-soft);border-color:var(--c-orange-line);color:var(--c-orange-dk);box-shadow:none}
+.tbl .btn.pri:hover{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;color:#fff}
 
 /* أزرار وفلاتر */
 .btn{border:1px solid var(--c-line);background:#fff;color:var(--c-ink);border-radius:13px}
 .btn:hover{background:var(--c-cream2);border-color:#E0D2B8}
-.btn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.26)}
-.btn.pri:hover{background:linear-gradient(150deg,#F97316,#EA6A0C)}
+.btn.pri{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;color:#fff;box-shadow:0 8px 18px var(--c-orange-a26)}
+.btn.pri:hover{background:linear-gradient(150deg,var(--c-orange),#EA6A0C)}
 .btn.ghost{background:var(--c-cream2);border-color:var(--c-line);color:var(--c-ink2)}
 .fchip{border:1px solid var(--c-line);background:#fff;color:var(--c-ink2)}
 .fchip:hover{border-color:#E0D2B8}
-.fchip.on{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(249,115,22,.24)}
+.fchip.on{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));border-color:transparent;color:#fff;box-shadow:0 6px 14px var(--c-orange-a24)}
 .empty{background:var(--c-cream2);border:1px dashed var(--c-line);color:var(--c-mute);border-radius:16px}
 .muted{color:var(--c-mute)}
 
@@ -926,7 +928,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
 
 /* خلفيات رمادية باردة → كريمي */
 .note,.postbar,.sched-h,.sr.h,.fin div,.need .row,.bk,.roles .c.n,.side-card,.jstat,.ent .chev,.tabpane{background:var(--c-cream2)}
-.ent .tag{background:#FFF3E6;color:#B45309}
+.ent .tag{background:var(--c-orange-soft);color:#B45309}
 .ent{border-color:var(--c-line2)}
 .ent.open{border-color:#E4D6BE}
 .ent-h:hover{background:var(--c-cream2)}
@@ -942,7 +944,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
 .stop:after{background:#EADFCB}
 .stop.done .knob{background:#0F7A57;border-color:#0F7A57}
 .stop.done:after{background:#0F7A57}
-.stop.now .knob{background:var(--c-orange);border-color:var(--c-orange);box-shadow:0 0 0 6px rgba(249,115,22,.14)}
+.stop.now .knob{background:var(--c-orange);border-color:var(--c-orange);box-shadow:0 0 0 6px var(--c-orange-a14)}
 .stop .lb{color:var(--c-mute)}
 .stop.now .lb{color:var(--c-orange)}
 .fh{border-bottom:1px solid var(--c-line)}
@@ -974,7 +976,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
 .mask,.sheet2{background:rgba(14,39,64,.5)}
 
 /* الشريط العلوي */
-.top .brand .lg{box-shadow:0 8px 18px rgba(249,115,22,.3)}
+.top .brand .lg{box-shadow:0 8px 18px var(--c-orange-a3)}
 .top .chip{background:var(--c-cream2)}
 .top .langs button.on{background:var(--c-navy)}
 
@@ -991,13 +993,13 @@ h1,h2,h3,h4{color:var(--c-navy)}
 }
 
 /* ===== الشريط العلوي: شارة الدور ===== */
-.rolechip{display:inline-flex;align-items:center;gap:6px;background:#FFF3E6;border:1px solid #FDDCC0;color:#C2410C;border-radius:999px;padding:5px 11px;font-weight:800;font-size:11.5px;white-space:nowrap}
+.rolechip{display:inline-flex;align-items:center;gap:6px;background:var(--c-orange-soft);border:1px solid var(--c-orange-line);color:var(--c-orange-dk);border-radius:999px;padding:5px 11px;font-weight:800;font-size:11.5px;white-space:nowrap}
 .rolechip i{font-style:normal;font-size:9px;opacity:.8}
 @media(max-width:720px){ .rolechip{padding:4px 9px;font-size:10.5px} .rolepick{display:none} }
 
 /* ===== ملفاتي (مندوب المبيعات) ===== */
 .myhead{display:flex;gap:12px;align-items:center;background:linear-gradient(150deg,#12314F,#0E2740);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
-.myhead .av{width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,#FB923C,#F97316);display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 auto}
+.myhead .av{width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 auto}
 .myhead h2{font-size:17px;margin:0;color:#fff}
 .myhead small{color:#A9C0D6;font-size:11.5px;font-weight:700}
 .myhead .sp{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -1016,7 +1018,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
 .secwrap{overflow:auto;border:1px solid #EFE3D2;border-radius:12px;background:#fff}
 .tbl.secx th.c,.tbl.secx td.c{text-align:center;white-space:nowrap;font-size:11px}
 .tbl.secx .c.y{color:#0F766E;font-weight:900}
-.tbl.secx .c.n{color:#C2410C;font-weight:900}
+.tbl.secx .c.n{color:var(--c-orange-dk);font-weight:900}
 .tbl.secx span.c{cursor:pointer;display:inline-block;min-width:18px}
 
 /* ===== قائمة ملفات المندوب (كروت مش جدول) ===== */
@@ -1043,11 +1045,72 @@ button.rolechip:hover{background:#FDE7D3}
 .rolelist .rli b{font-size:13.5px;color:#10233C}
 .rolelist .rli span{font-size:11px;color:#6B7A90;font-weight:700}
 .rolelist .rli i{margin-inline-start:auto;color:#0F766E;font-style:normal;font-weight:900}
-.rolelist .rli.on{border-color:#F97316;background:#FFF6ED;box-shadow:inset 0 0 0 1px rgba(249,115,22,.35)}
+.rolelist .rli.on{border-color:var(--c-orange);background:#FFF6ED;box-shadow:inset 0 0 0 1px var(--c-orange-a35)}
 @media(max-width:720px){ button.rolechip{padding:5px 10px;font-size:11px} }
+
+/* ===== شاشة البداية ===== */
+.welcome{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(1200px 600px at 50% -10%, #17405F, #0E2740 60%);overflow:auto}
+.welcome.on{display:flex}
+.wcard{width:100%;max-width:460px;background:#FBF7EF;border:1px solid #EADFCB;border-radius:22px;padding:22px 20px 18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center}
+.wfig{display:flex;justify-content:center;margin-bottom:6px}
+.wfig svg{filter:drop-shadow(0 10px 22px rgba(14,39,64,.25))}
+.wcard h1{font-size:19px;margin:6px 0 4px;color:#10233C}
+.wcard p{font-size:12.5px;color:#4A5C72;margin:0 0 14px;line-height:1.7}
+.wlbl{display:block;text-align:start;font-size:11.5px;font-weight:800;color:#4A5C72;margin:12px 0 6px}
+.wcard input#wName{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid #EADFCB;background:#fff;color:#10233C}
+.wcard input#wName:focus{outline:none;border-color:var(--c-orange);box-shadow:0 0 0 3px var(--c-orange-a14)}
+.wthemes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.wsw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(14,39,64,.18);cursor:pointer;position:relative}
+.wsw.on{outline:2px solid #0E2740;outline-offset:2px}
+.wcustom{display:flex;align-items:center;gap:8px;justify-content:center;font-size:11.5px;color:#4A5C72;font-weight:700;flex-wrap:wrap}
+.wcustom input[type=color]{width:44px;height:30px;border:1px solid #EADFCB;border-radius:8px;background:#fff;padding:2px}
+.wcontrast{font-size:11px;font-weight:800}
+.wroles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wrl{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #EFE3D2;border-radius:12px;padding:9px 10px;font-family:inherit;cursor:pointer;text-align:start}
+.wrl b{font-size:12px;color:#10233C}
+.wrl span{font-size:10px;color:#7A8A9C;font-weight:700;margin-inline-start:auto}
+.wrl.on{border-color:var(--c-orange);background:var(--c-orange-soft);box-shadow:inset 0 0 0 1px var(--c-orange-a34)}
+.wcard .btn.pri{width:100%;margin-top:16px;justify-content:center;font-size:14px;padding:12px}
+.wskip{background:none;border:0;color:#7A8A9C;font-family:inherit;font-size:11.5px;font-weight:700;margin-top:10px;cursor:pointer;text-decoration:underline}
+.whoami{font-size:11.5px;font-weight:800;color:#0E2740;background:#F1E7D8;border-radius:999px;padding:5px 11px;white-space:nowrap}
+@media(max-width:720px){ .whoami{display:none} .wcard{padding:18px 14px 14px} .wroles{grid-template-columns:1fr} }
+
+.swatch{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.1);vertical-align:-2px}
+
+/* مبدّل واحد للأدوار: الشارة بتفتح القائمة — القائمة المنسدلة القديمة مخفية */
+.rolepick{display:none!important}
 
 </style></head>
 <body>
+
+<div class="welcome" id="welcome">
+  <div class="wcard">
+    <div class="wfig" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="96" height="96">
+        <circle cx="60" cy="60" r="58" fill="#0E2740"/>
+        <circle cx="60" cy="52" r="24" fill="#F7F1E6"/>
+        <path d="M36 46c0-14 11-22 24-22s24 8 24 22c-6-4-14-6-24-6s-18 2-24 6z" fill="#0E2740"/>
+        <path d="M24 108c4-20 18-30 36-30s32 10 36 30z" fill="#F7F1E6"/>
+        <circle cx="52" cy="52" r="3" fill="#0E2740"/><circle cx="68" cy="52" r="3" fill="#0E2740"/>
+        <path d="M54 62c3 3 9 3 12 0" stroke="#0E2740" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <rect x="46" y="92" width="28" height="4" rx="2" fill="#F97316"/>
+      </svg>
+    </div>
+    <h1 id="wTitle">أهلاً بيك في نظام فهمي للتمويل</h1>
+    <p id="wSub">اكتب اسمك، اختار لون التطبيق، وحدد دورك — كله بيتحفظ وبيعيش بعد الـreload.</p>
+    <label class="wlbl" for="wName" id="wNameLbl">اسمك</label>
+    <input id="wName" placeholder="مثال: أحمد" autocomplete="name">
+    <label class="wlbl" id="wColorLbl">لون التطبيق</label>
+    <div class="wthemes" id="wThemes"></div>
+    <div class="wcustom"><span id="wCustomLbl">لون تاني</span><input id="wCustom" type="color" value="#f97316"><span id="wContrast" class="wcontrast"></span></div>
+    <label class="wlbl" id="wRoleLbl">دورك في النظام</label>
+    <div class="wroles" id="wRoles"></div>
+    <button class="btn pri" id="wStart">يلا نبدأ</button>
+    <button class="wskip" id="wSkip" type="button">دخول كمدير النظام</button>
+  </div>
+</div>
 
 <aside class="side" id="side">
   <div class="sbrand"><div class="lg">ف</div><div><b data-i18n="app">نظام فهمي للتمويل</b><small data-i18n="tag">نظام إدارة التمويل الاستهلاكي</small></div></div>
@@ -1088,6 +1151,7 @@ button.rolechip:hover{background:#FDE7D3}
       <span class="chip live"><b></b><span data-i18n="live">مباشر</span></span>
       <span class="chip hide-s" id="dateChip">السبت ١٩ ديسمبر</span>
       <div class="langs"><button id="langAr" class="on">ع</button><button id="langEn">EN</button></div>
+      <span class="whoami" id="whoami"></span>
       <button type="button" class="rolechip" id="roleChip" title="الدور الحالي — اضغط لتغيير الدور"><i>◉</i><b id="roleChipName">مدير النظام</b><em>▾</em></button>
       <div class="rolepick"><span data-i18n="role">الدور</span> <select id="roleSel"></select></div>
     </div>
@@ -1506,6 +1570,16 @@ const SECTIONS = [
   {k:"perms", n:"الصلاحيات", nEn:"Permissions"},
   {k:"settings", n:"الإعدادات", nEn:"Settings"}
 ];
+/* ===== ألوان التطبيق — متغير واحد بيغيّر الـ١٨ شاشة ===== */
+const THEMES = [
+  {hex:"#F97316", n:"برتقالي فهمي", nEn:"Fahmy orange"},
+  {hex:"#0F7A57", n:"أخضر", nEn:"Green"},
+  {hex:"#1D4ED8", n:"أزرق", nEn:"Blue"},
+  {hex:"#9F1239", n:"نبيتي", nEn:"Maroon"},
+  {hex:"#6D28D9", n:"بنفسجي", nEn:"Purple"},
+  {hex:"#0E7490", n:"تركواز", nEn:"Teal"},
+  {hex:"#B45309", n:"عسلي", nEn:"Honey"}
+];
 const ALL_SECTIONS = SECTIONS.map(x=>x.k);
 const DEF_VIEWS = {
   "مدير النظام": ALL_SECTIONS.slice(),
@@ -1525,6 +1599,7 @@ let SETTINGS = {
   lateRate:18, lateBasis:365, complaintSlaDays:14, monthlyReportDay:5, graceDays:3, settlePct:2,
   company:"فهمي للتمويل", taxId:"٥٤٢-١١٧-٩٠٣", fraLicense:"FRA-2026-٠٠٨٤",
   perms:JSON.parse(JSON.stringify(DEF_PERMS)), views:JSON.parse(JSON.stringify(DEF_VIEWS)), role:"مدير النظام", repId:"R-01",
+  userName:"", theme:"#F97316", onboarded:false,
   closedThrough:"", periodLog:[]
 };
 /* دمج إعدادات قديمة محفوظة من غير ما نكسر الحقول الجديدة */
@@ -2622,6 +2697,10 @@ function viewSettings(){
       <div class="jhead"><div><h2 style="font-size:15px">${isEN()?"Action permissions — 6 roles":"صلاحيات الإجراءات — 6 أدوار"}</h2><p>${isEN()?"Click any cell to grant or revoke.":"اضغط أي خلية تفتح أو تقفل الصلاحية."}</p></div></div>
       <div class="roles" id="roles"></div>
       <div class="note">${isEN()?"Current role:":"الدور الحالي:"} <b id="curRoleLbl">${roleName(SETTINGS.role)}</b></div>
+      <div class="note" style="margin-top:8px">${isEN()?"Name and colour:":"الاسم واللون:"}
+        <b>${esc(SETTINGS.userName||"—")}</b> · <span class="swatch" style="background:${SETTINGS.theme||'#F97316'}"></span>
+        <button class="btn sm" id="reopenWelcome" style="margin-inline-start:8px">${isEN()?"Change name or colour":"غيّر الاسم أو اللون"}</button>
+      </div>
       <div class="jhead" style="margin-top:18px"><div><h2 style="font-size:15px">${isEN()?"Sections per role — this table is the source":"الأقسام لكل دور — الجدول ده هو المصدر"}</h2>
         <p>${isEN()?"Every cell you close here disappears from that role's menu, and the top-bar role switch shows exactly this.":"كل خلية تقفلها هنا بيختفي القسم من قائمة الدور ده، ومفتاح الدور في الشريط العلوي بيعرض اللي في الجدول بالظبط."}</p></div></div>
       <div class="secwrap" id="roleSections"></div>
@@ -2647,6 +2726,7 @@ function viewSettings(){
     SETTINGS.fraLicense = document.getElementById("cFra").value;
     saveSettings(); toast(isEN()?"Saved":"اتحفظ","good");
   };
+  const rw = document.getElementById("reopenWelcome"); if(rw) rw.onclick = ()=>openWelcome();
   renderRoles(); renderRoleSections();
 }
 function applySettings(){
@@ -4210,6 +4290,31 @@ document.getElementById("langAr").onclick = ()=>setLang("ar");
 document.getElementById("langEn").onclick = ()=>setLang("en");
 
 const roleSel = document.getElementById("roleSel");
+/* ================= الألوان: توكن واحد للـ١٨ شاشة ================= */
+function _rgb(hex){ const h = hex.replace("#",""); return {r:parseInt(h.slice(0,2),16), g:parseInt(h.slice(2,4),16), b:parseInt(h.slice(4,6),16)}; }
+function _hex(c){ const p = n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0"); return "#"+p(c.r)+p(c.g)+p(c.b); }
+function mixHex(a, b, t){ const x=_rgb(a), y=_rgb(b); return _hex({r:x.r+(y.r-x.r)*t, g:x.g+(y.g-x.g)*t, b:x.b+(y.b-x.b)*t}); }
+function contrastOnWhite(hex){ const c=_rgb(hex); const lin=v=>{v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4);}; const L=0.2126*lin(c.r)+0.7152*lin(c.g)+0.0722*lin(c.b); return Math.round(((1.05)/(L+0.05))*100)/100; }
+function applyTheme(hex, persist){
+  if(!/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
+  hex = hex.toLowerCase();
+  const r = document.documentElement.style;
+  const light = mixHex(hex, "#FFFFFF", .18);
+  r.setProperty("--c-orange", hex);
+  r.setProperty("--c-orange2", light);
+  r.setProperty("--c-orange-dk", mixHex(hex, "#7C2D12", .35));
+  r.setProperty("--c-orange-soft", mixHex(hex, "#FFFFFF", .9));
+  r.setProperty("--c-orange-line", mixHex(hex, "#FFFFFF", .7));
+  const c = _rgb(hex);
+  [["a14",.14],["a24",.24],["a26",.26],["a28",.28],["a3",.3],["a32",.32],["a34",.34],["a38",.38]].forEach(([n,a])=>{
+    r.setProperty("--c-orange-"+n, "rgba("+c.r+","+c.g+","+c.b+","+a+")");
+  });
+  r.setProperty("--brand", hex);
+  r.setProperty("--brand2", light);
+  SETTINGS.theme = hex;
+  if(persist !== false) saveSettings();
+  return true;
+}
 function secName(k){ const x = SECTIONS.find(s=>s.k===k); return x ? (isEN()?x.nEn:x.n) : k; }
 function applyRoleUI(){
   Object.keys(TABS).forEach(k=>{ const b = document.getElementById(TABS[k]); if(b) b.style.display = roleAllows(k) ? "" : "none"; });
@@ -4247,15 +4352,70 @@ if(roleChipBtn) roleChipBtn.onclick = ()=>{
   document.querySelectorAll(".rolelist [data-role]").forEach(b=>b.onclick=()=>{ closeSheet(); setRole(b.dataset.role); });
 };
 
+/* ================= شاشة البداية ================= */
+const WELCOME = document.getElementById("welcome");
+function welcomeContrast(hex){
+  const cr = contrastOnWhite(hex);
+  const el = document.getElementById("wContrast");
+  if(!el) return true;
+  const ok = cr >= 2.4;
+  el.textContent = ok ? ("النص الأبيض عليه مقروء — "+cr+":1") : ("لون فاتح جدًا — النص الأبيض هيبان صعب ("+cr+":1)");
+  el.style.color = ok ? "#0F766E" : "#B42318";
+  return ok;
+}
+function renderWelcome(){
+  const th = document.getElementById("wThemes");
+  if(th) th.innerHTML = THEMES.map(t=>`<button type="button" class="wsw ${t.hex===SETTINGS.theme?"on":""}" data-hex="${t.hex}" title="${isEN()?t.nEn:t.n}" style="background:${t.hex}"></button>`).join("");
+  document.querySelectorAll(".wsw").forEach(b=>b.onclick=()=>{
+    applyTheme(b.dataset.hex, false);
+    document.querySelectorAll(".wsw").forEach(x=>x.classList.toggle("on", x.dataset.hex===b.dataset.hex));
+    const cu = document.getElementById("wCustom"); if(cu) cu.value = b.dataset.hex;
+    welcomeContrast(b.dataset.hex);
+  });
+  const rl = document.getElementById("wRoles");
+  if(rl) rl.innerHTML = ROLES.map(r=>`<button type="button" class="wrl ${r===SETTINGS.role?"on":""}" data-wrole="${r}"><b>${roleName(r)}</b><span>${(SETTINGS.views[r]||[]).length} ${isEN()?"sections":"قسم"}</span></button>`).join("");
+  document.querySelectorAll("[data-wrole]").forEach(b=>b.onclick=()=>{
+    SETTINGS.role = b.dataset.wrole;
+    document.querySelectorAll("[data-wrole]").forEach(x=>x.classList.toggle("on", x.dataset.wrole===b.dataset.wrole));
+  });
+  const nm = document.getElementById("wName"); if(nm) nm.value = SETTINGS.userName || "";
+  const cu = document.getElementById("wCustom");
+  if(cu){ cu.value = SETTINGS.theme || "#F97316"; cu.oninput = ()=>{ applyTheme(cu.value, false); welcomeContrast(cu.value); }; }
+  welcomeContrast(SETTINGS.theme || "#F97316");
+}
+function openWelcome(){ if(!WELCOME) return; WELCOME.classList.add("on"); renderWelcome(); const nm=document.getElementById("wName"); if(nm) setTimeout(()=>nm.focus(), 120); }
+function closeWelcome(){
+  const nm = document.getElementById("wName");
+  SETTINGS.userName = nm ? nm.value.trim() : (SETTINGS.userName||"");
+  SETTINGS.onboarded = true;
+  saveSettings(); applyRoleUI(); applyLang(); renderWho();
+  WELCOME.classList.remove("on");
+  show(landingFor(SETTINGS.role));
+  toast("أهلاً" + (SETTINGS.userName ? " يا " + SETTINGS.userName : "") + " — اتفضل", "good");
+}
+function renderWho(){
+  const w = document.getElementById("whoami");
+  if(!w) return;
+  w.textContent = SETTINGS.userName ? ((isEN()?"Hi ":"أهلاً يا ") + SETTINGS.userName) : "";
+  w.style.display = SETTINGS.userName ? "" : "none";
+}
+const wStart = document.getElementById("wStart");
+if(wStart) wStart.onclick = ()=>closeWelcome();
+const wSkip = document.getElementById("wSkip");
+if(wSkip) wSkip.onclick = ()=>{ SETTINGS.role = "مدير النظام"; closeWelcome(); };
+
 /* ================= BOOT ================= */
+applyTheme(SETTINGS.theme||"#F97316", false);
 applyLang();
+renderWho();
 renderRoles(); gate();
 applyRoleUI();
 show(landingFor(SETTINGS.role));
+if(!SETTINGS.onboarded) openWelcome();
 renderJournal(); renderReports();
 /* خطاف الاختبار (t3.mjs) — بيستدعي الدوال من غير UI */
 window.ERP = {ACC:COA, ENTRIES:()=>ENTRIES, jTotals, trialBalance, eTot, buildSchedule, SCHED:{rows:[]}, fmt, money, renderJournal, renderSchedule:()=>{}, FDATA:()=>FDATA, fileBy, collect, actActivate, actDisburse, actDecision, actSign, lateFee, docsComplete, verifyJournal, entryProblem, postEntry, lateOutstanding, accrueLateYield, collectLateYield, closePeriod, reverseEntry, toC, round2};
-window.ERP2 = {SETTINGS, can, applySettings, renderReports, AGING:agingRows(), RULES, rule, t, setLang, show, setRole, roleAllows, landingFor, SECTIONS, DEF_VIEWS, ROLES};
+window.ERP2 = {SETTINGS, can, applySettings, renderReports, AGING:agingRows(), RULES, rule, t, setLang, show, setRole, roleAllows, landingFor, SECTIONS, DEF_VIEWS, ROLES, THEMES, applyTheme, contrastOnWhite, mixHex, openWelcome, renderWho};
 
 </script>
 </body></html>
