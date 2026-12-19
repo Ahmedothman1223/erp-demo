@@ -6262,24 +6262,6 @@ function empSheet(id){
     saveEmployees(); closeSheet(); viewHr(); toast(isEN()?"Saved":"اتحفظ","good");
   };
 }
-function hrEmpTab(){
-  return `<div style="overflow:auto"><table class="tbl"><thead><tr>
-    <th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Department":"القسم"}</th><th>${isEN()?"Job":"الوظيفة"}</th>
-    <th>${isEN()?"Hired":"التعيين"}</th><th>${isEN()?"Contract":"العقد"}</th><th>${isEN()?"Status":"الحالة"}</th>
-    <th class="r">${isEN()?"Salary":"الراتب"}</th><th class="r">${isEN()?"Leave balance":"رصيد الإجازة"}</th></tr></thead><tbody>
-  ${EMPLOYEES.map(e=>`<tr>
-    <td class="name"><b>${esc(nm(e))}</b><span>${esc(e.id)} · ${esc(e.branch)}</span></td>
-    <td>${esc(e.dept)}</td><td>${esc(e.title)}</td>
-    <td class="num" style="white-space:nowrap">${dmy(e.hired)}</td>
-    <td>${esc(e.contract)}</td>
-    <td><span class="pill ${e.status==="نشط"?"ok":e.status==="إجازة"?"next":"fut"}">${e.status}</span></td>
-    <td class="num r">${fmt(e.salary)}</td>
-    <td class="num r">${hrLeaveBalance(e.id)} ${isEN()?"d":"يوم"}</td></tr>`).join("")}
-  </tbody></table></div>
-  <div style="display:flex;gap:8px;justify-content:flex-start;padding:10px 4px">
-    <button class="btn pri" id="hrPayroll">${isEN()?"Post payroll entry":"ترحيل الرواتب"}</button>
-  </div>`;
-}
 function hrAttTab(){
   const rows = EMPLOYEES.map((e,i)=>({e, a: hrAtt(i, TODAY), s: hrSummary(i)}));
   const t = dmy(TODAY);
