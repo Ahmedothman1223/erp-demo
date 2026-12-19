@@ -636,6 +636,356 @@ main.shell>*{min-width:0}
 .plist{margin-top:4px}
 .prow{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--soft);font-size:13px;font-weight:700}
 
+/* ============================================================
+   اتجاه ج — هوية "تطبيق مصرفي مصري" (غرفة القيادة + اليومية)
+   طبقة فوق base/style2 — مقيّدة بـ on-room / on-journal فقط
+   ============================================================ */
+:root{
+  --c-cream:#F7F1E6; --c-cream2:#FBF7EF; --c-line:#EADFCB; --c-line2:#F0E7D8;
+  --c-navy:#0E2740; --c-navy2:#17405F; --c-ink:#10233C; --c-ink2:#4A5C72; --c-mute:#7A8A9C;
+  --c-orange:#F97316; --c-orange2:#FB923C; --c-mono:ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+}
+body.on-room,body.on-journal{background:var(--c-cream)}
+
+/* ---------- الإطار: شريط جانبي نحيف ---------- */
+.side{width:92px;padding:14px 8px 10px;background:var(--c-navy);border-inline-end:1px solid rgba(255,255,255,.06);align-items:center}
+.side .sbrand{padding:0 0 8px;justify-content:center}
+.side .sbrand .lg{width:44px;height:44px;border-radius:16px;font-size:20px}
+.side .sbrand b,.side .sbrand small{display:none}
+.side .grp{display:block;width:30px;height:1px;overflow:hidden;padding:0;margin:6px auto 5px;background:rgba(255,255,255,.1);text-indent:-999px}
+.nv{flex-direction:column;gap:2px;padding:5px 2px;border-radius:14px;font-size:9px;line-height:1.15;text-align:center;justify-content:center;position:relative;color:#9FB2C6}
+.nv i{width:34px;height:34px;border-radius:12px;font-size:14px;background:transparent;margin:0}
+.nv.on{background:rgba(249,115,22,.14);box-shadow:inset 0 0 0 1px rgba(249,115,22,.3);color:#fff}
+.nv.on i{background:linear-gradient(150deg,var(--c-orange2),var(--c-orange));color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.32)}
+.nv span{display:block;line-height:1.2;letter-spacing:0;font-weight:800}
+.nv .ncount{position:absolute;top:4px;inset-inline-end:6px;margin:0;font-size:9px;padding:0 5px;background:var(--c-orange);color:#fff}
+.nv .ncount.red{background:#DC2626;color:#fff}
+.side .sfoot{width:100%;justify-content:center;padding:10px 0 0;margin-top:auto}
+.side .sfoot .av{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.1)}
+.side .sfoot div{display:none}
+@media(min-width:981px){main.shell{margin-inline-start:92px}}
+
+/* ---------- الشريط العلوي: أبيض ---------- */
+main.shell .top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--c-line);color:var(--c-ink);backdrop-filter:saturate(140%) blur(12px)}
+.top .search{background:var(--c-cream2);border:1px solid var(--c-line);border-radius:14px}
+.top .search input{color:var(--c-ink)}
+.top .search span{color:var(--c-mute)}
+.top .chip{background:#fff;border:1px solid var(--c-line);color:var(--c-ink2)}
+.top .chip.live b{background:#16A34A;box-shadow:0 0 0 4px rgba(22,163,74,.14)}
+.top .langs{background:var(--c-cream2);border:1px solid var(--c-line)}
+.top .langs button{color:var(--c-ink2)}
+.top .langs button.on{background:var(--c-navy);color:#fff}
+.top .rolepick{color:var(--c-mute)}
+.top .rolepick select{background:#fff;border:1px solid var(--c-line);color:var(--c-ink)}
+.top .burger{background:var(--c-cream2);color:var(--c-ink);border:1px solid var(--c-line)}
+
+/* ---------- الشريط السفلي على الموبايل ---------- */
+@media(max-width:980px){
+  .mnav{position:fixed;inset-inline:0;bottom:0;top:auto;background:#fff;border-top:1px solid var(--c-line);
+    border-bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;z-index:58;box-shadow:0 -8px 24px rgba(16,35,60,.08)}
+  .mnav button{border:0;background:transparent;color:var(--c-mute);border-radius:14px;padding:6px 9px;flex-direction:column;gap:3px;font-size:10px;min-width:58px;justify-content:center}
+  .mnav button i{font-size:16px}
+  .mnav button.on{background:#FFF3E6;color:var(--c-orange);border:0}
+  .wrap{padding-bottom:96px}
+  .side.open{width:246px;align-items:stretch}
+  .side.open .sbrand{justify-content:flex-start;padding:4px 6px 14px}
+  .side.open .sbrand b,.side.open .sbrand small{display:block}
+  .side.open .grp{display:block;width:auto;height:auto;background:none;text-indent:0;padding:12px 10px 4px;margin:0}
+  .side.open .nv{flex-direction:row;gap:10px;padding:9px 10px;font-size:12.5px;text-align:start;justify-content:flex-start}
+  .side.open .nv i{width:26px;height:26px;border-radius:8px;font-size:12px}
+  .side.open .sfoot{justify-content:flex-start;padding:10px 8px 2px}
+  .side.open .sfoot div{display:block}
+}
+
+/* ============================================================
+   غرفة القيادة
+   ============================================================ */
+#vRoom{max-width:1180px}
+#vRoom .room{
+  min-height:0;display:block;
+  background:linear-gradient(135deg,#0E2740 0%,#15395A 55%,#1C4A70 100%);
+  border-radius:26px;padding:22px 22px 20px;box-shadow:0 18px 40px rgba(14,39,64,.22);
+  color:#EAF1F8;position:relative;overflow:hidden
+}
+#vRoom .room:after{content:"";position:absolute;inset-inline-end:-60px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,.38),transparent 62%);pointer-events:none}
+#vRoom .room-h{align-items:flex-start;margin-bottom:16px}
+#vRoom .chipline{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:#A9C0D6;margin-bottom:6px}
+#vRoom .chipline b{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.16)}
+#vRoom .room-h h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.7px;color:#fff}
+#vRoom .room-h p{margin:4px 0 0;color:#A9C0D6;font-size:12.5px;max-width:52ch}
+#vRoom .room-h .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#EAF1F8;border-radius:999px}
+#vRoom .cbalance{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:2px 0 16px}
+#vRoom .cbalance>span{font-size:12px;font-weight:800;color:#A9C0D6;width:100%;margin-bottom:2px}
+#vRoom .cbalance b{font-family:var(--c-mono);font-size:40px;font-weight:800;letter-spacing:-1.6px;color:#fff;line-height:1}
+#vRoom .cbalance small{font-size:14px;font-weight:800;color:#C6D6E5}
+#vRoom .cbalance i{font-style:normal;font-size:11.5px;font-weight:700;color:#9FB6CC;display:block;width:100%;margin-top:6px}
+#vRoom .cacts{display:flex;gap:9px;flex-wrap:wrap}
+#vRoom .cbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;
+  padding:11px 16px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+#vRoom .cbtn:active{transform:scale(.98)}
+#vRoom .cbtn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;box-shadow:0 10px 22px rgba(249,115,22,.34)}
+
+/* كروت المؤشرات */
+#vRoom .tiles{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+#vRoom .tile{background:#fff;border:1px solid var(--c-line);border-radius:20px;padding:15px 16px;
+  box-shadow:0 2px 4px rgba(16,35,60,.03),0 10px 24px rgba(16,35,60,.05);color:var(--c-ink)}
+#vRoom .tile:hover{transform:translateY(-2px);border-color:#E0D2B8;background:#fff}
+#vRoom .tile .k{color:var(--c-ink2);font-size:12px}
+#vRoom .tile .k i{background:#FFF3E6;color:var(--c-orange);width:26px;height:26px;border-radius:9px;font-size:12px;font-weight:900}
+#vRoom .tile .v{color:var(--c-navy);font-family:var(--c-mono);font-size:26px;letter-spacing:-1px}
+#vRoom .tile .v small{font-family:inherit;color:var(--c-mute);font-size:12px}
+#vRoom .tile .d{font-size:11px;padding:3px 9px;border-radius:999px;margin-top:8px}
+#vRoom .d.up{background:#E7F6EF;color:#0F7A57}
+#vRoom .d.down{background:#FFF1E6;color:#B45309}
+
+/* بانلات: طابور القرارات + التغذية */
+#vRoom .room-grid{grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}
+#vRoom .panel{background:#fff;border:1px solid var(--c-line);border-radius:20px;padding:16px;display:flex;flex-direction:column;box-shadow:0 2px 4px rgba(16,35,60,.03),0 10px 24px rgba(16,35,60,.05)}
+#vRoom .panel .feed{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+#vRoom .more{margin-top:auto;border:0;border-top:1px solid var(--c-line2);background:transparent;color:var(--c-orange);
+  font-weight:800;font-size:12.5px;padding:12px 2px 2px;cursor:pointer;text-align:start;font-family:inherit}
+#vRoom .more:hover{color:#C2410C}
+#vRoom .panel h3{color:var(--c-navy);font-size:13.5px;margin-bottom:12px}
+#vRoom .panel h3 span{color:var(--c-mute)}
+#vRoom .qrow{background:var(--c-cream2);border:1px solid var(--c-line2);border-radius:16px;padding:11px 12px;color:var(--c-ink)}
+#vRoom .qrow>div{min-width:0}
+#vRoom .qrow b,#vRoom .qrow span{overflow-wrap:anywhere}
+#vRoom .qrow:hover{background:#fff;border-color:#E4D6BE;transform:translateX(-2px)}
+#vRoom .qrow .st{width:30px;height:30px;border-radius:11px}
+#vRoom .qrow .st.r{background:#FBE9E7;color:#B42318}
+#vRoom .qrow .st.a{background:#FDF3E3;color:#B45309}
+#vRoom .qrow .st.g{background:#E7F6EF;color:#0F7A57}
+#vRoom .qrow b{color:var(--c-navy);font-size:13px}
+#vRoom .qrow b .id{color:var(--c-mute);font-family:var(--c-mono);font-size:11px}
+#vRoom .qrow span{color:var(--c-ink2);font-size:11.5px}
+#vRoom .qrow .amt{color:var(--c-navy);font-family:var(--c-mono);font-size:13px}
+#vRoom .qrow .go{border:1px solid var(--c-orange);background:#fff;color:var(--c-orange);border-radius:11px;padding:7px 12px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer}
+#vRoom .qrow .go:hover{background:var(--c-orange);color:#fff}
+#vRoom .feed{gap:0}
+#vRoom .fitem{border-bottom:1px dashed var(--c-line2)}
+#vRoom .fitem p{color:var(--c-ink);font-size:12.5px}
+#vRoom .fitem span{color:var(--c-mute)}
+
+/* شريط المراحل */
+#vRoom .strip{grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+#vRoom .stage-card{background:#fff;border:1px solid var(--c-line);border-radius:16px;padding:12px;box-shadow:0 2px 4px rgba(16,35,60,.03)}
+#vRoom .stage-card b{color:var(--c-ink2);font-size:11.5px}
+#vRoom .stage-card .c{color:var(--c-navy);font-family:var(--c-mono);font-size:20px}
+#vRoom .stage-card .bar{background:#F1E9DA}
+#vRoom .stage-card .bar i{background:linear-gradient(90deg,var(--c-orange2),var(--c-orange))}
+
+/* كروت الرسوم */
+#vRoom .card{background:#fff;border:1px solid var(--c-line);border-radius:20px;box-shadow:0 2px 4px rgba(16,35,60,.03),0 10px 24px rgba(16,35,60,.05);padding:18px}
+#vRoom .card-h h3{color:var(--c-navy);font-size:14px}
+#vRoom .card-h .sub{color:var(--c-mute)}
+#vRoom .chart .bcol .bar{background:linear-gradient(180deg,#FDBA74,#F97316)}
+#vRoom .chart .bcol .bv,#vRoom .chart .bcol .bl{color:var(--c-mute)}
+
+/* ============================================================
+   اليومية
+   ============================================================ */
+#vJournal{max-width:1240px}
+#vJournal .jgrid{gap:14px}
+#vJournal .jcard{background:#fff;border:1px solid var(--c-line);border-radius:22px;box-shadow:0 2px 4px rgba(16,35,60,.03),0 12px 30px rgba(16,35,60,.06);padding:18px 18px 16px}
+#vJournal .jhead{margin-bottom:14px}
+#vJournal #newEntry{margin-inline-start:auto}
+#vJournal .jhead h2{color:var(--c-navy);font-size:19px}
+#vJournal .jhead p{color:var(--c-mute);font-size:12px}
+#vJournal .jstats{gap:9px}
+#vJournal .jstat{background:var(--c-cream2);border:1px solid var(--c-line2);border-radius:16px;padding:11px 12px}
+#vJournal .jstat span{color:var(--c-mute);font-size:10.5px}
+#vJournal .jstat b{color:var(--c-navy);font-family:var(--c-mono);font-size:16px;display:block;margin-top:2px}
+#vJournal .jbar{height:8px;border-radius:99px;background:var(--c-cream2);overflow:hidden;display:flex;margin:4px 0 12px}
+#vJournal .jbar i{height:100%}
+#vJournal .fchip{border:1px solid var(--c-line);background:#fff;color:var(--c-ink2);border-radius:999px;padding:7px 13px;font-size:12px}
+#vJournal .fchip:hover{border-color:#E0D2B8}
+#vJournal .fchip.on{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.26)}
+#vJournal .jsearch{background:var(--c-cream2);border:1px solid var(--c-line);border-radius:999px}
+#vJournal .jsearch input{color:var(--c-ink)}
+#vJournal .jsearch span{color:var(--c-mute)}
+#vJournal .btn{border:1px solid var(--c-line);background:#fff;color:var(--c-ink);border-radius:13px;padding:9px 14px;font-size:12.5px}
+#vJournal .btn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(249,115,22,.28)}
+#vJournal .ent{border:1px solid var(--c-line2);border-radius:18px;margin-bottom:9px;background:#fff}
+#vJournal .ent.open{border-color:#E4D6BE;box-shadow:0 8px 20px rgba(16,35,60,.07)}
+#vJournal .ent-h{background:#fff;padding:13px 14px;border-radius:18px;grid-template-columns:1fr auto auto auto}
+#vJournal .ent-h:hover{background:var(--c-cream2)}
+#vJournal .ent .no{color:var(--c-mute);font-family:var(--c-mono);font-size:11px}
+#vJournal .ent .desc{color:var(--c-navy);font-size:13.5px}
+#vJournal .ent .meta{color:var(--c-mute)}
+#vJournal .ent .amt{color:var(--c-navy);font-family:var(--c-mono);font-size:13.5px;min-width:104px;text-align:end}
+#vJournal .ent .tag{background:#FFF3E6;color:#B45309;font-size:10.5px;padding:4px 9px}
+#vJournal .ent .chev{background:var(--c-cream2);color:var(--c-ink2)}
+#vJournal .ent .lines{background:var(--c-cream2);padding:8px 12px 12px;border-top:1px solid var(--c-line2)}
+#vJournal .ln{border-bottom:1px dashed #E7DCC8}
+#vJournal .ln .d,#vJournal .ln .c{font-family:var(--c-mono)}
+#vJournal .ln.tot{border-top:2px solid #E7DCC8}
+#vJournal .tb .r{font-size:12px;border-bottom:1px dashed var(--c-line2)}
+#vJournal .tb .h{color:var(--c-mute);border-bottom:1px solid var(--c-line)}
+#vJournal .tb .d,#vJournal .tb .c{font-family:var(--c-mono);color:var(--c-navy)}
+#vJournal .tb .t{border-top:2px solid var(--c-line);color:var(--c-navy)}
+#vJournal .okline{border-radius:14px}
+#vJournal .empty{background:var(--c-cream2);border:1px dashed var(--c-line);color:var(--c-mute)}
+
+@media(max-width:980px){
+  #vRoom .room-grid{grid-template-columns:1fr}
+  #vRoom .tiles{grid-template-columns:1fr 1fr}
+  #vRoom .strip{grid-template-columns:repeat(2,1fr)}
+  #vRoom .room{padding:18px 16px;border-radius:22px}
+  #vRoom .room-h h1{font-size:22px}
+  #vRoom .cbalance b{font-size:34px}
+  #vJournal .jgrid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  #vJournal #newEntry{margin-inline-start:0;width:100%;padding:13px 16px;font-size:13.5px}
+  #vJournal .ent-h{grid-template-columns:1fr auto;grid-template-areas:"info info" "tag amt";gap:6px 10px}
+  #vJournal .ent-h>div:first-child{grid-area:info}
+  #vJournal .ent .tag{grid-area:tag;justify-self:start}
+  #vJournal .ent .amt{grid-area:amt;justify-self:end}
+  #vJournal .ent .chev{display:none}
+  #vRoom .qrow{grid-template-columns:auto 1fr auto;grid-template-areas:"st name go" ". amt amt";row-gap:6px}
+  #vRoom .qrow .st{grid-area:st}
+  #vRoom .qrow>div:nth-child(2){grid-area:name}
+  #vRoom .qrow .amt{grid-area:amt;justify-self:start;font-size:12.5px}
+  #vRoom .qrow .go{grid-area:go}
+}
+#vRoom .psel,#periodBar .psel{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--c-ink);
+  background:#fff;border:1px solid var(--c-line);border-radius:12px;padding:7px 9px;cursor:pointer}
+#periodBar .perpick{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:520px){
+  #vRoom .room{padding:15px 13px;border-radius:20px}
+  #vRoom .room-h{margin-bottom:10px}
+  #vRoom .chipline{font-size:10.5px;margin-bottom:3px}
+  #vRoom .room-h h1{font-size:19px}
+  #vRoom .room-h p{display:none}
+  #vRoom .room-h .chip{font-size:10.5px;padding:4px 9px;border-radius:999px}
+  #vRoom .cbalance{margin:0 0 12px}
+  #vRoom .cbalance>span{font-size:11px;margin-bottom:1px}
+  #vRoom .cbalance b{font-size:31px}
+  #vRoom .cbalance small{font-size:12px}
+  #vRoom .cbalance i{font-size:10.5px;margin-top:4px}
+  #vRoom .cbtn{padding:11px 8px;font-size:12px;border-radius:12px}
+  #vRoom .cacts{width:100%}
+  #vRoom .cbtn{flex:1;justify-content:center;padding:12px 10px;font-size:12.5px}
+  #vRoom .cbalance b{font-size:32px}
+  #vRoom .tile{padding:13px}
+  #vRoom .tile .v{font-size:21px}
+  #vJournal .jstats{grid-template-columns:1fr 1fr}
+  #vJournal .jhead h2{font-size:17px}
+}
+
+
+/* ============================================================
+   طبقة الاتجاه ج العامة — الـ18 شاشة
+   ============================================================ */
+:root{
+  --soft:#EFE6D6; --bg:#F7F1E6; --card:#fff; --ink:#10233C; --ink2:#4A5C72; --muted:#7A8A9C;
+  --r:18px;
+  --shadow:0 1px 2px rgba(16,35,60,.04),0 8px 20px rgba(16,35,60,.05);
+  --shadow-lg:0 2px 4px rgba(16,35,60,.05),0 16px 36px rgba(16,35,60,.08);
+  --brand:#F97316; --brand2:#FDBA74;
+}
+body{background:var(--c-cream);color:var(--c-ink)}
+h1,h2,h3,h4{color:var(--c-navy)}
+.num{font-family:var(--c-mono);font-variant-numeric:tabular-nums}
+
+/* بطاقات */
+.card,.side-card,.rk,.kpi,.jcard,.panel,.pod,.file,.sched{background:#fff;border:1px solid var(--c-line);border-radius:20px;box-shadow:var(--shadow)}
+.card{padding:18px}
+.card-h h3{color:var(--c-navy)}
+.card-h .sub,.kpi span,.rk span,.side-card h4{color:var(--c-mute)}
+.kpi b,.rk b{color:var(--c-navy);font-family:var(--c-mono)}
+.kpi i,.rk i{color:var(--c-mute)}
+
+/* جداول */
+.tbl th{background:var(--c-cream2);color:var(--c-ink2);border-bottom:1px solid var(--c-line)}
+.tbl td{border-bottom:1px solid var(--c-line2)}
+.tbl tbody tr:hover td{background:var(--c-cream2)}
+.tbl .num{font-family:var(--c-mono)}
+
+/* أزرار وفلاتر */
+.btn{border:1px solid var(--c-line);background:#fff;color:var(--c-ink);border-radius:13px}
+.btn:hover{background:var(--c-cream2);border-color:#E0D2B8}
+.btn.pri{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(249,115,22,.26)}
+.btn.pri:hover{background:linear-gradient(150deg,#F97316,#EA6A0C)}
+.btn.ghost{background:var(--c-cream2);border-color:var(--c-line);color:var(--c-ink2)}
+.fchip{border:1px solid var(--c-line);background:#fff;color:var(--c-ink2)}
+.fchip:hover{border-color:#E0D2B8}
+.fchip.on{background:linear-gradient(150deg,#FB923C,#F97316);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(249,115,22,.24)}
+.empty{background:var(--c-cream2);border:1px dashed var(--c-line);color:var(--c-mute);border-radius:16px}
+.muted{color:var(--c-mute)}
+
+/* حقول */
+.field input,.fld input,.fld select,.fld textarea,.mhead input,.mrow select,.mrow input,.jsearch,.field input:focus{background:var(--c-cream2);border:1px solid var(--c-line);color:var(--c-ink)}
+.field input,.fld input,.mrow input{font-family:var(--c-mono)}
+.jsearch input{background:transparent;color:var(--c-ink)}
+
+/* خلفيات رمادية باردة → كريمي */
+.note,.postbar,.sched-h,.sr.h,.fin div,.need .row,.bk,.roles .c.n,.side-card,.jstat,.ent .chev,.tabpane{background:var(--c-cream2)}
+.ent .tag{background:#FFF3E6;color:#B45309}
+.ent{border-color:var(--c-line2)}
+.ent.open{border-color:#E4D6BE}
+.ent-h:hover{background:var(--c-cream2)}
+.ln,.tb .r,.ag .r,.ag .h,.field,.why div,.sr{border-bottom:1px dashed var(--c-line2)}
+.tb .h,.ag .h{color:var(--c-mute);border-bottom:1px solid var(--c-line)}
+.tb .d,.tb .c,.ag .v,.sr .v,.ln .d,.ln .c{font-family:var(--c-mono)}
+.ln .d{color:#0F7A57} .ln .c{color:#B45309}
+.okline{background:var(--green-bg);color:var(--green)}
+
+/* رحلة الملف */
+.spine-wrap{background:var(--c-cream2);border-bottom:1px solid var(--c-line)}
+.stop .knob{border-color:var(--c-line);background:#fff;color:var(--c-mute)}
+.stop:after{background:#EADFCB}
+.stop.done .knob{background:#0F7A57;border-color:#0F7A57}
+.stop.done:after{background:#0F7A57}
+.stop.now .knob{background:var(--c-orange);border-color:var(--c-orange);box-shadow:0 0 0 6px rgba(249,115,22,.14)}
+.stop .lb{color:var(--c-mute)}
+.stop.now .lb{color:var(--c-orange)}
+.fh{border-bottom:1px solid var(--c-line)}
+.fh .av{background:linear-gradient(140deg,#0E2740,#17405F)}
+.fside{background:var(--c-cream2);border-inline-start:1px solid var(--c-line)}
+.fin div{border:1px solid var(--c-line2)}
+.sched-h{border-bottom:1px solid var(--c-line)}
+.sr.h{border-bottom:1px solid var(--c-line)}
+
+/* بطاقات صغيرة */
+.bk{border:1px solid var(--c-line2)}
+.bk.warn{background:#FFF7ED;border-color:#FDE3C6}
+.bk.bad{background:#FEF2F2;border-color:#FBD5D5}
+.jstat{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--c-line2);border-radius:16px;padding:10px 12px}
+.jstat span{color:var(--c-mute);font-size:10.5px;margin:0}
+.jstat b{color:var(--c-navy);font-family:var(--c-mono);font-size:16px}
+.pod{border:1px solid var(--c-line2)}
+.pod.p1{background:linear-gradient(180deg,#FFFDF6,#fff);border-color:#F3C56B}
+.pod .rk{background:var(--c-navy)}
+.pod .bar,.mini{background:#F1E9DA}
+.pod .bar i{background:var(--c-orange)}
+.sw i{background:#E4D8C4}
+.sw input:checked + i{background:var(--c-orange)}
+.notice{border-radius:14px}
+.notice.info{border-color:#CFDCFA}
+
+/* مودالات */
+.modal,.sheet{background:#fff;border-radius:22px}
+.mask,.sheet2{background:rgba(14,39,64,.5)}
+
+/* الشريط العلوي */
+.top .brand .lg{box-shadow:0 8px 18px rgba(249,115,22,.3)}
+.top .chip{background:var(--c-cream2)}
+.top .langs button.on{background:var(--c-navy)}
+
+/* الموبايل */
+@media(max-width:520px){
+  .kpi b{font-size:16.5px;letter-spacing:-.4px}
+  .kpi{padding:12px}
+  .rkpis{gap:8px}
+}
+@media(max-width:980px){
+  .card{padding:14px}
+  .kpi{padding:13px}
+  .rkpis,.g4{gap:9px}
+}
+
 </style></head>
 <body>
 
@@ -703,7 +1053,7 @@ main.shell>*{min-width:0}
         <div class="jcard">
           <div class="jhead">
             <div><h2>اليومية — القيد المزدوج</h2><p>كل حركة ليها طرفين. القيد مش بيترحّل غير لما المدين يساوي الدائن بالقرش.</p></div>
-            <button class="btn pri" id="newEntry" style="margin-inline-start:auto">+ قيد جديد</button>
+            <button class="btn pri" id="newEntry">+ قيد جديد</button>
           </div>
           <div class="jstats">
             <div class="jstat"><span>عدد القيود</span><b class="num" id="jCount">0</b></div>
@@ -712,7 +1062,7 @@ main.shell>*{min-width:0}
             <div class="jstat"><span>الفرق</span><b class="num" id="jDiff">0</b></div>
           </div>
           <div id="periodBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:13px"></div>
-          <div class="jbar"><i id="jbarD" style="background:#0F766E;width:50%"></i><i id="jbarC" style="background:#F59E0B;width:50%"></i></div>
+          <div class="jbar"><i id="jbarD" style="background:#0E2740;width:50%"></i><i id="jbarC" style="background:#F97316;width:50%"></i></div>
           <div class="jfilter" id="jFilter">
             <button class="fchip on" data-cat="all">الكل</button>
             <button class="fchip" data-cat="صرف">صرف</button>
@@ -1021,11 +1371,31 @@ function renderPeriodBar(){
   const el = document.getElementById("periodBar"); if(!el) return;
   const ct = SETTINGS.closedThrough, bad = verifyJournal();
   const prevM = isoLocal(new Date(new Date(TODAY+"T00:00:00").getFullYear(), new Date(TODAY+"T00:00:00").getMonth()-1, 1)).slice(0,7);
+  const yPrev = Number(prevM.slice(0,4)), mPrev = Number(prevM.slice(5,7));
+  const years = [...new Set(ENTRIES.map(e=>Number(String(e.date).slice(0,4))).concat([yPrev]))]
+    .filter(y=>y>=2000 && y<=new Date(TODAY+"T00:00:00").getFullYear()).sort((a,b)=>b-a);
   el.innerHTML = `<span class="pill ${ct?"ok":"info"}">${ct?(isEN()?"Closed through ":"مقفول لحد ")+dmy(ct):(isEN()?"No closed period":"مفيش فترة مقفولة")}</span>
-    <input type="month" id="pcMonth" value="${prevM}" max="${prevM}" style="padding:5px 8px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit">
+    <span class="perpick">
+      <select id="pcMonthSel" class="psel" aria-label="${isEN()?"Month":"الشهر"}"></select>
+      <select id="pcYearSel" class="psel" aria-label="${isEN()?"Year":"السنة"}">${years.map(y=>`<option value="${y}" ${y===yPrev?"selected":""}>${y}</option>`).join("")}</select>
+    </span>
+    <input type="hidden" id="pcMonth" value="${prevM}">
     <button class="btn sm" id="pcClose">${isEN()?"Close period":"اقفل الفترة"}</button>
     ${ct?`<button class="btn sm" id="pcOpen">${isEN()?"Reopen last month":"افتح آخر شهر"}</button>`:""}
     <span class="pill ${bad.length?"bad":"ok"}" title="${bad.length?esc(bad.join(", ")):""}">${bad.length?(isEN()?"⚠ Entries changed outside the system: ":"⚠ قيود اتعدّلت برّه النظام: ")+bad.length:(isEN()?"✓ Journal integrity OK":"✓ سلامة سلسلة القيود")}</span>`;
+  const ms = document.getElementById("pcMonthSel"), ys = document.getElementById("pcYearSel"), hid = document.getElementById("pcMonth");
+  if(ms && ys && hid){
+    const fillMonths = ()=>{
+      const y = Number(ys.value); const maxM = (y===yPrev) ? mPrev : 12;
+      const cur = Number(String(hid.value||prevM).slice(5,7)) || mPrev;
+      const sel = Math.min(cur, maxM);
+      ms.innerHTML = MONTHS_AR.slice(0,maxM).map((m,i)=>`<option value="${String(i+1).padStart(2,"0")}" ${i+1===sel?"selected":""}>${isEN()?MONTHS_EN[i]:m}</option>`).join("");
+      hid.value = y + "-" + ms.value;
+    };
+    ys.onchange = fillMonths;
+    ms.onchange = ()=>{ hid.value = ys.value + "-" + ms.value; };
+    fillMonths();
+  }
   const bc = document.getElementById("pcClose"), bo = document.getElementById("pcOpen");
   if(bc) bc.onclick = ()=>{ const ym = document.getElementById("pcMonth").value;
     confirmSheet(isEN()?"Close period?":"تقفل الفترة؟", isEN()?"No entry can be posted dated on or before the end of that month. Corrections go through reversal entries dated in an open period.":"مفيش قيد هيتسجل بتاريخ في الشهر ده أو قبله. التصحيح بيتم بقيد عكسي بتاريخ في فترة مفتوحة.",
@@ -1557,42 +1927,59 @@ function viewDash(){
   el.innerHTML = `
   <div class="room">
     <div class="room-h">
-      <div><h1>${isEN()?"Command room":"غرفة القيادة"}</h1><p>${isEN()?"Everything happening now — numbers read from the journal, not typed in":"كل اللي بيحصل في الشركة دلوقتي — الأرقام مقروءة من اليومية، مش مكتوبة بإيد"}</p></div>
+      <div>
+        <div class="chipline"><b></b>${isEN()?"Live":"مباشر"} · ${dmy(TODAY)}</div>
+        <h1>${isEN()?"Command room":"غرفة القيادة"}</h1>
+        <p>${isEN()?"Everything happening now — numbers read from the journal, not typed in":"كل اللي بيحصل في الشركة دلوقتي — الأرقام مقروءة من اليومية، مش مكتوبة بإيد"}</p>
+      </div>
       <div style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap">
         <span class="chip">${q.length} ${isEN()?"decisions waiting":"قرار مستني"}</span>
         <span class="chip">${atRiskFiles().length} ${isEN()?"files at risk":"ملف في الخطر"}</span>
       </div>
     </div>
-    <div class="tiles">
-      <div class="tile"><div class="k"><i>↓</i>${t("k_collect_today")}</div><div class="v"><span class="num" data-count="${collectedToday()}">0</span><small>${t("egypt")}</small></div><div class="d up">${isEN()?"from journal":"من اليومية"} · ${entriesOn(TODAY,"تحصيل").length} ${isEN()?"entries":"قيود"}</div></div>
-      <div class="tile"><div class="k"><i>!</i>${t("k_at_risk")}</div><div class="v"><span class="num" data-count="${atRiskFiles().length}">0</span><small>${t("file")}</small></div><div class="d down">${isEN()?"over 60 days overdue":"متأخر أكتر من ٦٠ يوم"}</div></div>
-      <div class="tile"><div class="k"><i>✓</i>${t("k_disbursed_today")}</div><div class="v"><span class="num" data-count="${disbursedTodayCount()}">0</span><small>${t("file")}</small></div><div class="d up">${isEN()?"posted to journal":"مرحّلة في اليومية"}</div></div>
-      <div class="tile"><div class="k"><i>≈</i>${t("k_net_cash")}</div><div class="v"><span class="num" data-count="${Math.abs(cashToday())}">0</span><small>${t("egypt")}</small></div><div class="d ${cashToday()>=0?"up":"down"}">${cashToday()>=0?"▲":"▼"} ${isEN()?"account 1000 today":"حساب ١٠٠٠ النهاردة"}</div></div>
+    <div class="cbalance">
+      <span>${isEN()?"Net cash flow today":"صافي التدفق النقدي — النهاردة"}</span>
+      <b class="num" data-count="${Math.abs(cashToday())}">0</b><small>${t("egypt")}</small>
+      <i>${isEN()?"Account 1000 · cash at bank":"حساب ١٠٠٠ — النقدية بالبنك"} · ${ENTRIES.filter(e=>e.date===TODAY).length} ${isEN()?"entries posted":"قيد مرحّل النهاردة"}</i>
     </div>
-    <div class="room-grid">
-      <div class="panel">
-        <h3>${t("queue")}<span>${q.length}</span></h3>
-        <div class="queue">
-          ${q.map(({f,why,kind})=>`<div class="qrow" data-file="${f.no}">
-            <div class="st ${kind==="risk"?"r":kind==="ok"?"g":"a"}">${kind==="risk"?"!":kind==="ok"?"✓":"?"}</div>
-            <div><b>${nm(fCustomer(f))} — <span class="id">${f.no}</span></b><span>${why}</span></div>
-            <div class="amt num">${fmt(f.amount)} ${t("egypt")}</div>
-            <button class="go">${kind==="ok"?t("follow"):t("review")}</button>
-          </div>`).join("") || `<div class="empty">${t("no_data")}</div>`}
-        </div>
-      </div>
-      <div class="panel">
-        <h3>${t("feed")}<span>${isEN()?"live":"لحظي"}</span></h3>
-        <div class="feed">${feed.map(e=>`<div class="fitem"><span class="dot" style="background:${e.cat==="تحصيل"?"#5BE0AE":e.cat==="صرف"?"#FFB27A":e.cat==="تفعيل"?"#8FB4FF":"#C9D5E3"}"></span><p>${esc(e.desc)}</p><span>${dmy(e.date)}</span></div>`).join("")}</div>
-      </div>
+    <div class="cacts">
+      <button class="cbtn pri" data-goto="collect">${isEN()?"Collect an installment":"تحصيل قسط"}</button>
+      <button class="cbtn" data-newentry="1">${isEN()?"New journal entry":"قيد جديد"}</button>
+      <button class="cbtn" data-goto="reports">${isEN()?"Today's report":"تقرير اليوم"}</button>
     </div>
-    <div class="strip">${STATIONS.slice(0,5).map((s,i)=>`<div class="stage-card"><b>${isEN()?s.kEn:s.k}</b><div class="c num">${counts[i]}</div><div class="bar"><i style="width:${Math.min(100,counts[i]*20)}%"></i></div></div>`).join("")}</div>
   </div>
+  <div class="tiles">
+    <div class="tile"><div class="k"><i>↓</i>${t("k_collect_today")}</div><div class="v"><span class="num" data-count="${collectedToday()}">0</span><small>${t("egypt")}</small></div><div class="d up">${isEN()?"from journal":"من اليومية"} · ${entriesOn(TODAY,"تحصيل").length} ${isEN()?"entries":"قيود"}</div></div>
+    <div class="tile"><div class="k"><i>!</i>${t("k_at_risk")}</div><div class="v"><span class="num" data-count="${atRiskFiles().length}">0</span><small>${t("file")}</small></div><div class="d down">${isEN()?"over 60 days overdue":"متأخر أكتر من ٦٠ يوم"}</div></div>
+    <div class="tile"><div class="k"><i>✓</i>${t("k_disbursed_today")}</div><div class="v"><span class="num" data-count="${disbursedTodayCount()}">0</span><small>${t("file")}</small></div><div class="d up">${isEN()?"posted to journal":"مرحّلة في اليومية"}</div></div>
+    <div class="tile"><div class="k"><i>≈</i>${t("k_portfolio")}</div><div class="v"><span class="num" data-count="${portfolio()}">0</span><small>${t("egypt")}</small></div><div class="d up">${isEN()?"account 1100 · ":"حساب ١١٠٠ · "}${FDATA.filter(f=>f.stage>=9).length} ${isEN()?"files":"ملف"}</div></div>
+  </div>
+  <div class="room-grid">
+    <div class="panel">
+      <h3>${t("queue")}<span>${q.length}</span></h3>
+      <div class="queue">
+        ${q.map(({f,why,kind})=>`<div class="qrow" data-file="${f.no}">
+          <div class="st ${kind==="risk"?"r":kind==="ok"?"g":"a"}">${kind==="risk"?"!":kind==="ok"?"✓":"?"}</div>
+          <div><b>${nm(fCustomer(f))} — <span class="id">${f.no}</span></b><span>${why}</span></div>
+          <div class="amt num">${fmt(f.amount)} ${t("egypt")}</div>
+          <button class="go">${kind==="ok"?t("follow"):t("review")}</button>
+        </div>`).join("") || `<div class="empty">${t("no_data")}</div>`}
+      </div>
+    </div>
+    <div class="panel">
+      <h3>${t("feed")}<span>${isEN()?"live":"لحظي"}</span></h3>
+      <div class="feed">${feed.map(e=>`<div class="fitem"><span class="dot" style="background:${e.cat==="تحصيل"?"#16A34A":e.cat==="صرف"?"#F97316":e.cat==="تفعيل"?"#2563EB":"#94A3B8"}"></span><p>${esc(e.desc)}</p><span>${dmy(e.date)}</span></div>`).join("")}</div>
+      <button class="more" data-goto="journal">${isEN()?"All entries in the journal":"كل القيود في اليومية"} ←</button>
+    </div>
+  </div>
+  <div class="strip">${STATIONS.slice(0,5).map((s,i)=>`<div class="stage-card"><b>${isEN()?s.kEn:s.k}</b><div class="c num">${counts[i]}</div><div class="bar"><i style="width:${Math.min(100,counts[i]*20)}%"></i></div></div>`).join("")}</div>
   <div class="grid g2" style="margin-top:12px">
     <div class="card"><div class="card-h"><h3>${t("chart_week")}</h3><span class="sub">${isEN()?"posted collections":"تحصيلات مرحّلة"}</span></div>${barChart(days)}</div>
     <div class="card"><div class="card-h"><h3>${t("chart_stage")}</h3><span class="sub">${FDATA.length} ${isEN()?"files":"ملف"}</span></div>${donut(counts)}</div>
   </div>`;
   countUp();
+  el.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
+  const cne = el.querySelector("[data-newentry]"); if(cne) cne.onclick = ()=>document.getElementById("newEntry").click();
   document.querySelectorAll("#vRoom .qrow[data-file]").forEach(r=>{
     r.style.cursor = "pointer";
     r.onclick = ()=>openFile(r.dataset.file);
@@ -3448,6 +3835,7 @@ function show(which){
     const b = document.getElementById(TABS[k]); if(b) b.classList.toggle("on", k===which);
   });
   document.body.classList.toggle("on-room", which==="room");
+  document.body.classList.toggle("on-journal", which==="journal");
   document.getElementById("side").classList.remove("open");
   document.getElementById("scrim").classList.remove("on");
   window.scrollTo(0,0);
@@ -3507,6 +3895,8 @@ function renderMnav(){
   const box = document.getElementById("mnav"); if(!box) return;
   box.innerHTML = MNAV.map(m=>`<button data-m="${m.k}" class="${CURRENT===m.k?"on":""}"><i>${m.i}</i>${isEN()?m.e:m.a}</button>`).join("");
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>show(b.dataset.m));
+  const act = box.querySelector("button.on");
+  if(act && act.scrollIntoView) act.scrollIntoView({inline:"center", block:"nearest"});
 }
 document.getElementById("mnav").addEventListener("scroll",()=>{});
 document.getElementById("burger").onclick = ()=>{ document.getElementById("side").classList.add("open"); document.getElementById("scrim").classList.add("on"); };
