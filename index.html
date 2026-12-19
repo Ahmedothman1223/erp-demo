@@ -1260,33 +1260,33 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
       <div class="jgrid">
         <div class="jcard">
           <div class="jhead">
-            <div><h2>اليومية — القيد المزدوج</h2><p>كل حركة ليها طرفين. القيد مش بيترحّل غير لما المدين يساوي الدائن بالقرش.</p></div>
-            <button class="btn pri" id="newEntry">+ قيد جديد</button>
+            <div><h2 data-i18n="j_title">اليومية — القيد المزدوج</h2><p data-i18n="j_sub">كل حركة ليها طرفين. القيد مش بيترحّل غير لما المدين يساوي الدائن بالقرش.</p></div>
+            <button class="btn pri" id="newEntry" data-i18n="j_new">+ قيد جديد</button>
           </div>
           <div class="jstats">
-            <div class="jstat"><span>عدد القيود</span><b class="num" id="jCount">0</b></div>
-            <div class="jstat"><span>إجمالي المدين</span><b class="num" id="jDr">0</b></div>
-            <div class="jstat"><span>إجمالي الدائن</span><b class="num" id="jCr">0</b></div>
-            <div class="jstat"><span>الفرق</span><b class="num" id="jDiff">0</b></div>
+            <div class="jstat"><span data-i18n="j_count">عدد القيود</span><b class="num" id="jCount">0</b></div>
+            <div class="jstat"><span data-i18n="j_dr">إجمالي المدين</span><b class="num" id="jDr">0</b></div>
+            <div class="jstat"><span data-i18n="j_cr">إجمالي الدائن</span><b class="num" id="jCr">0</b></div>
+            <div class="jstat"><span data-i18n="j_diff">الفرق</span><b class="num" id="jDiff">0</b></div>
           </div>
           <div id="periodBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:13px"></div>
           <div class="jbar"><i id="jbarD" style="background:#0E2740;width:50%"></i><i id="jbarC" style="background:#F97316;width:50%"></i></div>
           <div class="jfilter" id="jFilter">
-            <button class="fchip on" data-cat="all">الكل</button>
-            <button class="fchip" data-cat="صرف">صرف</button>
-            <button class="fchip" data-cat="تحصيل">تحصيل</button>
-            <button class="fchip" data-cat="تفعيل">تفعيل</button>
-            <button class="fchip" data-cat="مصروف">مصروفات</button>
-            <button class="fchip" data-cat="افتتاحي">افتتاحي</button>
-            <button class="fchip" data-cat="عمولات">عمولات</button>
-            <button class="fchip" data-cat="عائد تأخير">عائد تأخير</button>
-            <button class="fchip" data-cat="رواتب">رواتب</button>
-            <div class="jsearch"><span>⌕</span><input id="jq" placeholder="دوّر بوصف أو رقم قيد"></div>
+            <button class="fchip on" data-cat="all" data-i18n="jcat_all">الكل</button>
+            <button class="fchip" data-cat="صرف" data-i18n="jcat_disb">صرف</button>
+            <button class="fchip" data-cat="تحصيل" data-i18n="jcat_collect">تحصيل</button>
+            <button class="fchip" data-cat="تفعيل" data-i18n="jcat_act">تفعيل</button>
+            <button class="fchip" data-cat="مصروف" data-i18n="jcat_exp">مصروفات</button>
+            <button class="fchip" data-cat="افتتاحي" data-i18n="jcat_open">افتتاحي</button>
+            <button class="fchip" data-cat="عمولات" data-i18n="jcat_comm">عمولات</button>
+            <button class="fchip" data-cat="عائد تأخير" data-i18n="jcat_late">عائد تأخير</button>
+            <button class="fchip" data-cat="رواتب" data-i18n="jcat_sal">رواتب</button>
+            <div class="jsearch"><span>⌕</span><input id="jq" placeholder="دوّر بوصف أو رقم قيد" data-i18n-ph="j_search_ph"></div>
           </div>
           <div id="entries"></div>
         </div>
         <div class="jcard">
-          <div class="jhead"><div><h2 style="font-size:16px">ميزان المراجعة</h2><p>أرصدة الحسابات من اليومية — لحظي</p></div></div>
+          <div class="jhead"><div><h2 style="font-size:16px" data-i18n="j_tb">ميزان المراجعة</h2><p data-i18n="j_tb_sub">أرصدة الحسابات من اليومية — لحظي</p></div></div>
           <div class="tb" id="tb"></div>
           <div class="okline" id="tbOk">✓ الميزان متوازن — المدين = الدائن</div>
         </div>
@@ -1299,12 +1299,12 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
       <div class="rkpis" id="rkpis"></div>
       <div class="sgrid">
         <div class="jcard">
-          <div class="jhead"><div><h2 style="font-size:16px">أعمار الديون</h2><p>الأقساط المتأخرة على المحفظة</p></div></div>
+          <div class="jhead"><div><h2 style="font-size:16px" data-i18n="r_aging">أعمار الديون</h2><p data-i18n="r_aging_sub">الأقساط المتأخرة على المحفظة</p></div></div>
           <div class="ag" id="aging"></div>
           <div class="buckets" id="buckets"></div>
         </div>
         <div class="jcard">
-          <div class="jhead"><div><h2 style="font-size:16px">من اليومية مباشرة</h2><p>الأرقام دي بتتقرأ من القيود، مش محسوبة لوحدها</p></div></div>
+          <div class="jhead"><div><h2 style="font-size:16px" data-i18n="r_fromj">من اليومية مباشرة</h2><p data-i18n="r_fromj_sub">الأرقام دي بتتقرأ من القيود، مش محسوبة لوحدها</p></div></div>
           <div class="tb" id="repTB"></div>
         </div>
       </div>
@@ -3657,6 +3657,19 @@ const T = {
   nav_perms:"الصلاحيات|Permissions",
   nav_hr:"الموارد البشرية|HR",
   grp_team:"الفريق|Team", nav_journey:"ملف كرحلة|File journey",
+  j_title:"اليومية — القيد المزدوج|Journal — double entry",
+  j_sub:"كل حركة ليها طرفين. القيد مش بيترحّل غير لما المدين يساوي الدائن بالقرش.|Every movement has two sides. An entry posts only when debits equal credits to the piastre.",
+  j_new:"+ قيد جديد|+ New entry",
+  j_count:"عدد القيود|Entries",
+  j_dr:"إجمالي المدين|Total debit",
+  j_cr:"إجمالي الدائن|Total credit",
+  j_diff:"الفرق|Difference",
+  jcat_all:"الكل|All", jcat_disb:"صرف|Disbursement", jcat_collect:"تحصيل|Collection", jcat_act:"تفعيل|Activation",
+  jcat_exp:"مصروفات|Expenses", jcat_open:"افتتاحي|Opening", jcat_comm:"عمولات|Commissions", jcat_late:"عائد تأخير|Late yield", jcat_sal:"رواتب|Payroll",
+  j_search_ph:"دوّر بوصف أو رقم قيد|Search by description or entry no",
+  j_tb:"ميزان المراجعة|Trial balance", j_tb_sub:"أرصدة الحسابات من اليومية — لحظي|Account balances from the journal — live",
+  r_aging:"أعمار الديون|Aging", r_aging_sub:"الأقساط المتأخرة على المحفظة|Overdue installments across the book",
+  r_fromj:"من اليومية مباشرة|Straight from the journal", r_fromj_sub:"الأرقام دي بتتقرأ من القيود، مش محسوبة لوحدها|These numbers are read from entries, not computed separately",
   nav_collect:"التحصيل والمتأخرات|Collections & arrears", nav_journal:"اليومية|Journal",
   nav_coa:"دليل الحسابات|Chart of accounts", nav_reports:"التقارير|Reports", nav_settings:"الإعدادات|Settings",
   nav_compliance:"الامتثال واللوائح|Compliance & rules",
@@ -4807,7 +4820,7 @@ function viewJourney(){
           <div><span>${isEN()?"Installments":"عدد الأقساط"}</span><b class="num" id="finCount">${f.months} ${isEN()?"inst.":"قسط"}</b></div>
         </div>
         <p class="fin-note">${isEN()?"Last installment absorbs the rounding difference. Numbers come from the generated schedule, not hand maths.":"القسط الأخير يمتص فرق التقريب. الأرقام من جدول السداد المولّد — مش حساب يدوي."}</p>
-        ${(f.stage>=3 && canSeeCredit)?`<div class="card" style="padding:12px;margin-bottom:12px"><div class="card-h"><h3 style="font-size:12.5px">${t("schedule")}</h3><span class="sub">${tot.count} ${isEN()?"installments":"قسط"} · ${fmt(tot.inst)} / ${isEN()?"month":"شهر"}</span><div class="sp"><button class="btn sm" id="schedAll">${SHOW_ALL?"اقفل الجدول":"اعرض الـ"+f.months}</button><button class="btn sm" data-doc2="contract">${isEN()?"Contract":"العقد"}</button><button class="btn sm" data-doc2="schedule">${isEN()?"Schedule PDF":"جدول السداد"}</button></div></div>
+        ${(f.stage>=3 && canSeeCredit)?`<div class="card" style="padding:12px;margin-bottom:12px"><div class="card-h"><h3 style="font-size:12.5px">${t("schedule")}</h3><span class="sub">${tot.count} ${isEN()?"installments":"قسط"} · ${fmt(tot.inst)} / ${isEN()?"month":"شهر"}</span><div class="sp"><button class="btn sm" id="schedAll">${SHOW_ALL?(isEN()?"Collapse":"اقفل الجدول"):(isEN()?"Show all "+f.months:"اعرض الـ"+f.months)}</button><button class="btn sm" data-doc2="contract">${isEN()?"Contract":"العقد"}</button><button class="btn sm" data-doc2="schedule">${isEN()?"Schedule PDF":"جدول السداد"}</button></div></div>
           <div style="overflow:auto" id="schedRows"><table class="tbl"><thead><tr><th>#</th><th>${t("col_due")}</th><th class="r">${t("col_inst")}</th><th class="r">${isEN()?"Principal":"من الأصل"}</th><th class="r">${isEN()?"Interest":"فايدة"}</th><th>${t("col_status")}</th></tr></thead><tbody>
           ${fSched(f).slice(0, SHOW_ALL?fSched(f).length:8).map(r=>`<tr><td class="num">${r.k}</td><td>${dmy(r.due)}</td><td class="num r">${fmt(r.inst)}</td><td class="num r">${fmt(r.p)}</td><td class="num r">${fmt(r.ic)}</td>
             <td><span class="pill ${r.status==="paid"?"paid":r.status==="resched"?"fut":r.due<TODAY?"bad":"fut"}">${r.status==="paid"?"مدفوع":r.status==="resched"?"مجدد":r.due<TODAY?"متأخر":"قادم"}</span>${r.status==="paid"&&f.paid&&f.paid[r.k]?`<div class="muted" style="font-size:10px;margin-top:2px">${esc((isEN()?payMethod(f.paid[r.k].method||"bank").nEn:payMethod(f.paid[r.k].method||"bank").n))} · ${dmy(f.paid[r.k].date)}</div>`:""}</td></tr>`).join("")}
