@@ -4677,7 +4677,7 @@ function viewDash(){
     <div class="cacts">
       <button class="cbtn pri" data-goto="collect">${isEN()?"Collect an installment":"تحصيل قسط"}</button>
       <button class="cbtn" data-newentry="1">${isEN()?"New journal entry":"قيد جديد"}</button>
-      <button class="cbtn" data-goto="reports">${isEN()?"Today's report":"تقرير اليوم"}</button>
+      <button class="cbtn" id="todayReport">${isEN()?"Today's report":"تقرير اليوم"}</button>
     </div>
   </div>
   <div class="tiles">
@@ -4711,6 +4711,7 @@ function viewDash(){
   </div>`;
   countUp();
   el.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
+  const tr=document.getElementById("todayReport"); if(tr) tr.onclick=openTodayReport;
   const cne = el.querySelector("[data-newentry]"); if(cne) cne.onclick = ()=>document.getElementById("newEntry").click();
   document.querySelectorAll("#vRoom .qrow[data-file]").forEach(r=>{
     r.style.cursor = "pointer";
@@ -5462,6 +5463,41 @@ function gate(){
   const sr = document.getElementById("sideRole"); if(sr) sr.textContent = roleName(SETTINGS.role);
 }
 
+/* ================= تقرير اليوم — طباعة / PDF ================= */
+function openTodayReport(){
+  const page = document.getElementById("docPage");
+  const coll = entriesOn(TODAY,"تحصيل");
+  const disb = entriesOn(TODAY,"صرف");
+  const all = entriesOn(TODAY);
+  const colTotal = round2(coll.reduce((s,e)=>s+eTot(e).d,0));
+  const disbTotal = round2(disb.reduce((s,e)=>s+eTot(e).d,0));
+  const newFiles = FDATA.filter(f=>f.created===TODAY).length;
+  const jt = jTotals();
+  const rows = all.slice().reverse().map(e=>`<tr><td class="num">${e.id}</td><td>${esc(e.desc)}</td><td>${esc(e.cat)}</td><td class="num">${fmt(eTot(e).d)}</td><td class="num">${fmt(eTot(e).c)}</td></tr>`).join("");
+  page.innerHTML = `
+  ${docHeader(isEN()?"Daily report":"تقرير اليوم")}
+  <h1>${isEN()?"Daily report":"تقرير اليوم"}</h1>
+  <div style="font-size:11px;color:#6B7A90;margin-bottom:10px">${dmy(TODAY)} · ${esc(SETTINGS.company)} · ${isEN()?"generated from the journal":"متولد من اليومية"}</div>
+  <div class="meta">
+    <div><span>${isEN()?"Collections today":"تحصيلات النهاردة"}</span><b class="num">${money(colTotal)}</b><small>${coll.length} ${isEN()?"entries":"قيود"}</small></div>
+    <div><span>${isEN()?"Disbursed today":"صرف النهاردة"}</span><b class="num">${money(disbTotal)}</b><small>${disb.length} ${isEN()?"entries":"قيود"}</small></div>
+    <div><span>${isEN()?"New files today":"ملفات جديدة النهاردة"}</span><b class="num">${newFiles}</b></div>
+    <div><span>${isEN()?"Net cash movement":"صافي حركة الخزنة"}</span><b class="num">${money(cashToday())}</b></div>
+  </div>
+  <h2>${isEN()?"Entries posted today":"قيود النهاردة"}</h2>
+  <table><thead><tr><th>${isEN()?"Entry":"القيد"}</th><th>${isEN()?"Description":"الوصف"}</th><th>${isEN()?"Type":"النوع"}</th><th>${isEN()?"Debit":"مدين"}</th><th>${isEN()?"Credit":"دائن"}</th></tr></thead>
+  <tbody>${rows || `<tr><td colspan="5">${isEN()?"No entries today":"مفيش قيود النهاردة"}</td></tr>`}</tbody>
+  <tfoot><tr><td colspan="3"><b>${isEN()?"Total":"الإجمالي"}</b></td><td class="num"><b>${fmt(round2(all.reduce((s,e)=>s+eTot(e).d,0)))}</b></td><td class="num"><b>${fmt(round2(all.reduce((s,e)=>s+eTot(e).c,0)))}</b></td></tr></tfoot></table>
+  <h2>${isEN()?"Journal position":"موقف اليومية"}</h2>
+  <div class="meta">
+    <div><span>${isEN()?"Entries":"عدد القيود"}</span><b class="num">${jt.n}</b></div>
+    <div><span>${isEN()?"Total debit":"إجمالي المدين"}</span><b class="num">${fmt(jt.d)}</b></div>
+    <div><span>${isEN()?"Total credit":"إجمالي الدائن"}</span><b class="num">${fmt(jt.c)}</b></div>
+    <div><span>${isEN()?"Difference":"الفرق"}</span><b class="num">${fmt(round2(jt.d-jt.c))}</b></div>
+  </div>
+  <div class="fine">${isEN()?"Built on the reference: Labour and consumer-finance rules are settings with documented defaults.":"مبني على المرجع: كل قاعدة ليها إعداد وقيمة افتراضية موثقة."} · ${esc(SETTINGS.company)} · ${dmy(TODAY)}</div>`;
+  document.getElementById("docMask").classList.add("on");
+}
 /* ================= COMPLIANCE ================= */
 function viewCompliance(){
   const el = document.getElementById("vCompliance");
