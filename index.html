@@ -5097,8 +5097,10 @@ function collectSheet(f, k){
     <div class="notice info" style="font-size:11.5px">${isEN()?"The date and method are recorded on the installment, in the collection log and in the journal entry description.":"التاريخ ووسيلة الدفع بيتسجلوا على القسط وفي سجل التحصيل وفي وصف قيد اليومية."}</div>
     <div class="foot"><span class="msg" id="colMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="colSave">${isEN()?"Post collection":"سجّل التحصيل"}</button></div>`);
   document.getElementById("colSave").onclick = ()=>{
-    const date = document.getElementById("colDate").value || TODAY;
+    const dateRaw = document.getElementById("colDate").value;
+    const date = dateRaw || TODAY;
     const method = document.getElementById("colMethod").value;
+    if(!dateRaw){ document.getElementById("colMsg").textContent = isEN()?"Pick the collection date":"اختار تاريخ التحصيل"; return; }
     if(!method){ document.getElementById("colMsg").textContent = isEN()?"Pick a payment method":"اختار وسيلة الدفع"; return; }
     if(date > TODAY){ document.getElementById("colMsg").textContent = isEN()?"Date is in the future":"التاريخ في المستقبل"; return; }
     const id = collect(f, k, null, {date, method});
@@ -5564,7 +5566,12 @@ function promiseSheet(f, k){
   <div class="fld"><label>${isEN()?"Note":"ملاحظة"}</label><input id="pNote" placeholder="${isEN()?"What was agreed":"اتفق على إيه"}"></div>
   <div class="foot"><span class="msg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="pSave">${t("save")}</button></div>`);
   document.getElementById("pSave").onclick = ()=>{
-    addPromise(f, document.getElementById("pDate").value, document.getElementById("pAmt").value, document.getElementById("pCh").value, document.getElementById("pNote").value);
+    const msg = document.querySelector("#sheet .foot .msg");
+    const d = document.getElementById("pDate").value, amt = Number(document.getElementById("pAmt").value);
+    if(!d){ msg.textContent = isEN()?"Pick the promise date":"اختار تاريخ الوعد"; return; }
+    if(d < TODAY){ msg.textContent = isEN()?"Date is in the past":"التاريخ في الماضي"; return; }
+    if(!isFinite(amt) || amt <= 0){ msg.textContent = isEN()?"Amount must be more than zero":"المبلغ لازم يكون أكبر من صفر"; return; }
+    addPromise(f, d, amt, document.getElementById("pCh").value, document.getElementById("pNote").value);
     closeSheet(); toast(isEN()?"Promise recorded":"الوعد اتسجل","good"); viewCollect();
   };
 }
@@ -5577,9 +5584,16 @@ function reschedSheet(f){
   <div class="notice" style="margin-top:8px">${isEN()?"ScheduleChangeNotice: any schedule change needs a customer notice within 15 days.":"بند ScheduleChangeNotice: أي تعديل في جدول السداد محتاج إخطار العميل خلال ١٥ يوم."}</div>
   <div class="foot"><span class="msg" id="rMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="rSave">${t("save")}</button></div>`);
   document.getElementById("rSave").onclick = ()=>{
-    const ok = reschedule(f, Number(document.getElementById("rMonths").value)||6, document.getElementById("rReason").value, document.getElementById("rNotice").checked);
+    const msg = document.getElementById("rMsg");
+    const mRaw = document.getElementById("rMonths").value, m = Number(mRaw);
+    const reason = (document.getElementById("rReason").value||"").trim();
+    const notice = document.getElementById("rNotice").checked;
+    if(mRaw === "" || !isFinite(m) || m < 1 || m > 60){ msg.textContent = isEN()?"Months must be between 1 and 60":"عدد الشهور لازم بين 1 و60"; return; }
+    if(reason.length < 3){ msg.textContent = isEN()?"Write the reason for the change":"اكتب سبب التعديل"; return; }
+    if(!notice){ msg.textContent = isEN()?"The customer must be notified first (ScheduleChangeNotice)":"لازم إخطار العميل الأول (بند ScheduleChangeNotice)"; return; }
+    const ok = reschedule(f, Math.round(m), reason, notice);
     if(ok){ closeSheet(); toast(isEN()?"Rescheduled":"اتجدول","good"); viewCollect(); }
-    else document.getElementById("rMsg").textContent = t("gate_perm");
+    else msg.textContent = isEN()?"Not rescheduled — check the file state":"مش اتجدول — راجع حالة الملف";
   };
 }
 function escSheet(f){
@@ -5601,7 +5615,10 @@ function complaintSheet(f){
   <div class="notice">${isEN()?"Final response within ":"الرد النهائي خلال "}${SETTINGS.complaintSlaDays} ${isEN()?"days":"يوم"}</div>
   <div class="foot"><span class="msg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="cpSave">${t("save")}</button></div>`);
   document.getElementById("cpSave").onclick = ()=>{
-    addComplaint(f, document.getElementById("cpCh").value, document.getElementById("cpTxt").value);
+    const msg = document.querySelector("#sheet .foot .msg");
+    const txt = (document.getElementById("cpTxt").value||"").trim();
+    if(txt.length < 5){ msg.textContent = isEN()?"Write what the customer is complaining about":"اكتب العميل بيشكو من إيه"; return; }
+    addComplaint(f, document.getElementById("cpCh").value, txt);
     closeSheet(); toast(isEN()?"Complaint logged":"الشكوى اتسجلت","good"); viewJourney();
   };
 }
