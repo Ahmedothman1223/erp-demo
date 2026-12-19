@@ -3520,9 +3520,9 @@ function viewCompliance(){
     hero:{label:XA("سجلات التدقيق","Audit records"),value:audits.length,unit:"",
       chip:XA(ORDERS.length+" أوردر متتبَّع",ORDERS.length+" orders tracked"),
       stats:[{v:`<span data-count="${policies.length}">0</span>`,l:XA("سياسة","Policies")},{v:`<span data-count="${ORDERS.filter(o=>o.signedAt).length}">0</span>`,l:XA("عقد موقّع","Signed")},{v:`<span data-count="${ORDERS.length}">0</span>`,l:XA("أوردر","Orders")}]},
-    chart:(()=>{const ml=[];const base=new Date(TODAY);for(let i=5;i>=0;i--){const d=new Date(base.getFullYear(),base.getMonth()-i,1);
-      ml.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:MONTHS_X[d.getMonth()]});}
-      return {labels:ml.map(x=>x.label),values:ml.map(x=>audits.filter(a=>String(a.at).slice(0,7)===x.key).length),opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("سجل","records")}};})(),
+    heroSide:(()=>{const byType={};audits.forEach(a=>{const k=a.text.indexOf("إنشاء")>=0?"c":a.text.indexOf("توقيع")>=0?"s":"u";byType[k]=(byType[k]||0)+1;});
+      const items=[["c",XA("إنشاء أوردر","Order created")],["s",XA("توقيع عقد","Contract signed")],["u",XA("تحديث مرحلة","Stage update")]];
+      return `<div class="x-side">${items.map(([k,l])=>`<div class="x-item"><span class="x-dot" style="background:${byType[k]?"#FF7A18":"#B9AF9F"}"></span><div><b>${byType[k]||0} · ${l}</b><span>${XA("من إجمالي "+audits.length+" سجل","of "+audits.length+" records")}</span></div></div>`).join("")}</div>`;})(),
     listTitle:XA("السياسات","Policies"),
     rows:policies.map(p=>({no:p.n,cu:p.d,am:"",st:""})),
     rail:audits.slice(0,4).map(a=>xRailItem(1,a.ref,a.text,"warn")),
