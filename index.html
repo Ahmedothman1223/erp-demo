@@ -3954,6 +3954,50 @@ const SECTIONS = [
 /* ===== ألوان التطبيق — متغير واحد بيغيّر الـ١٨ شاشة ===== */
 /* مسميات الوظائف — من الإعدادات، مش hardcoded في الفورم */
 const DEF_HR_TITLES = ["مندوب مبيعات","مشرف مبيعات","مدير منطقة","محلل ائتمان","مدير ائتمان","مسؤول تفعيل","محاسب","موارد بشرية","مدير نظام"];
+/* ===== الإجازات — الأنواع والأرصدة (قانون العمل 14/2025) ===== */
+/* المصدر: م.124 إجازة سنوية 21 يوم لمن قضى سنة، و30 يوم لمن قضى 10 سنوات — تُحسب نسبيًا لأقل من سنة */
+const DEF_LEAVE_TYPES = [
+  {k:"annual",  n:"سنوية",            nEn:"Annual",        paid:1, tracked:1, needsDoc:0, maxDays:0,   src:"م.124 — 21 يوم/سنة، 30 يوم بعد 10 سنوات خدمة"},
+  {k:"sick",    n:"مرضية",            nEn:"Sick",          paid:1, tracked:1, needsDoc:1, maxDays:180, src:"م.130 — 180 يوم في السنة (75% من الأجر بعد 45 يوم)"},
+  {k:"casual",  n:"عارضة",            nEn:"Casual",        paid:1, tracked:1, needsDoc:0, maxDays:7,   src:"م.128 — 7 أيام في السنة"},
+  {k:"unpaid",  n:"بدون راتب",        nEn:"Unpaid",        paid:0, tracked:0, needsDoc:0, maxDays:30,  src:"م.133 — بموافقة صاحب العمل"},
+  {k:"permission", n:"إذن خروج",      nEn:"Permission",    paid:1, tracked:0, needsDoc:0, maxDays:0,   src:"م.127 — ساعات محددة، مش أيام"},
+  {k:"maternity",  n:"وضع",           nEn:"Maternity",     paid:1, tracked:0, needsDoc:1, maxDays:90,  src:"م.134 — 90 يوم"},
+  {k:"marriage",   n:"زواج",          nEn:"Marriage",      paid:1, tracked:0, needsDoc:1, maxDays:3,   src:"م.126 — 3 أيام مرة واحدة"},
+  {k:"hajj",       n:"حج",            nEn:"Hajj",          paid:1, tracked:0, needsDoc:1, maxDays:30,  src:"م.126 — 30 يوم مرة واحدة في الخدمة"},
+  {k:"birth",      n:"مولود",         nEn:"Newborn",       paid:1, tracked:0, needsDoc:1, maxDays:3,   src:"م.126 — 3 أيام"},
+  {k:"death",      n:"وفاة قريب",     nEn:"Bereavement",   paid:1, tracked:0, needsDoc:0, maxDays:3,   src:"م.126 — 3 أيام"}
+];
+/* الأعياد الرسمية — الثابتة بمسمياتها، والمتحركة (هجرية/قبطية) تقديرية وتحتاج تأكيد الإعلان الرسمي */
+const DEF_HOLIDAYS = [
+  {date:"2026-01-07", n:"عيد الميلاد المجيد", nEn:"Coptic Christmas", fixed:1},
+  {date:"2026-01-25", n:"عيد الشرطة وثورة 25 يناير", nEn:"Police Day & Jan 25", fixed:1},
+  {date:"2026-03-20", n:"عيد الفطر (تقديري)", nEn:"Eid al-Fitr (est.)", fixed:0, approx:1},
+  {date:"2026-03-21", n:"عيد الفطر (تقديري)", nEn:"Eid al-Fitr (est.)", fixed:0, approx:1},
+  {date:"2026-03-22", n:"عيد الفطر (تقديري)", nEn:"Eid al-Fitr (est.)", fixed:0, approx:1},
+  {date:"2026-04-13", n:"شم النسيم", nEn:"Sham el-Nessim", fixed:0},
+  {date:"2026-04-25", n:"عيد تحرير سيناء", nEn:"Sinai Liberation Day", fixed:1},
+  {date:"2026-05-01", n:"عيد العمال", nEn:"Labour Day", fixed:1},
+  {date:"2026-05-27", n:"عيد الأضحى (تقديري)", nEn:"Eid al-Adha (est.)", fixed:0, approx:1},
+  {date:"2026-05-28", n:"عيد الأضحى (تقديري)", nEn:"Eid al-Adha (est.)", fixed:0, approx:1},
+  {date:"2026-06-16", n:"رأس السنة الهجرية (تقديري)", nEn:"Islamic New Year (est.)", fixed:0, approx:1},
+  {date:"2026-06-30", n:"ثورة 30 يونيو", nEn:"June 30 Revolution", fixed:1},
+  {date:"2026-07-23", n:"ثورة 23 يوليو", nEn:"July 23 Revolution", fixed:1},
+  {date:"2026-08-25", n:"المولد النبوي (تقديري)", nEn:"Prophet's Birthday (est.)", fixed:0, approx:1},
+  {date:"2026-10-06", n:"عيد القوات المسلحة", nEn:"Armed Forces Day", fixed:1},
+  {date:"2027-01-07", n:"عيد الميلاد المجيد", nEn:"Coptic Christmas", fixed:1},
+  {date:"2027-01-25", n:"عيد الشرطة وثورة 25 يناير", nEn:"Police Day & Jan 25", fixed:1},
+  {date:"2027-03-10", n:"عيد الفطر (تقديري)", nEn:"Eid al-Fitr (est.)", fixed:0, approx:1},
+  {date:"2027-03-11", n:"عيد الفطر (تقديري)", nEn:"Eid al-Fitr (est.)", fixed:0, approx:1},
+  {date:"2027-04-25", n:"عيد تحرير سيناء", nEn:"Sinai Liberation Day", fixed:1},
+  {date:"2027-05-01", n:"عيد العمال", nEn:"Labour Day", fixed:1},
+  {date:"2027-05-03", n:"شم النسيم", nEn:"Sham el-Nessim", fixed:0},
+  {date:"2027-05-17", n:"عيد الأضحى (تقديري)", nEn:"Eid al-Adha (est.)", fixed:0, approx:1},
+  {date:"2027-06-30", n:"ثورة 30 يونيو", nEn:"June 30 Revolution", fixed:1},
+  {date:"2027-07-23", n:"ثورة 23 يوليو", nEn:"July 23 Revolution", fixed:1},
+  {date:"2027-10-06", n:"عيد القوات المسلحة", nEn:"Armed Forces Day", fixed:1}
+];
+const DEF_LEAVE_RULES = { annual21:21, annual30:30, serviceYearsFor30:10, sickFullDays:45, sickHalfPct:75, sickHalfDays:90, noticeDays:0, maxPerRequest:0 };
 const THEMES = [
   {hex:"#F97316", n:"برتقالي فهمي", nEn:"Fahmy orange"},
   {hex:"#0F7A57", n:"أخضر", nEn:"Green"},
@@ -3982,7 +4026,7 @@ let SETTINGS = {
   lateRate:18, lateBasis:365, complaintSlaDays:14, monthlyReportDay:5, graceDays:3, settlePct:2,
   company:"فهمي للتمويل", taxId:"٥٤٢-١١٧-٩٠٣", fraLicense:"FRA-2026-٠٠٨٤",
   perms:JSON.parse(JSON.stringify(DEF_PERMS)), views:JSON.parse(JSON.stringify(DEF_VIEWS)), role:"مدير النظام", repId:"R-01",
-  userName:"", theme:"#F97316", onboarded:false, hrTitles:DEF_HR_TITLES.slice(),
+  userName:"", theme:"#F97316", onboarded:false, hrTitles:DEF_HR_TITLES.slice(), leaveTypes:DEF_LEAVE_TYPES.slice(), holidays:DEF_HOLIDAYS.slice(), leaveRules:Object.assign({},DEF_LEAVE_RULES),
   closedThrough:"", periodLog:[]
 };
 /* دمج إعدادات قديمة محفوظة من غير ما نكسر الحقول الجديدة */
@@ -3991,6 +4035,9 @@ Object.keys(DEF_VIEWS).forEach(r=>{ if(!Array.isArray(SETTINGS.views[r])) SETTIN
 if(!SETTINGS.perms || !SETTINGS.perms["مندوب مبيعات"]) { SETTINGS.perms = SETTINGS.perms||{}; SETTINGS.perms["مندوب مبيعات"]=[0,0,0,0,0]; }
 if(ROLES.indexOf(SETTINGS.role)<0) SETTINGS.role = "مدير النظام";
 if(!SETTINGS.repId) SETTINGS.repId = "R-01";
+if(!Array.isArray(SETTINGS.leaveTypes)||!SETTINGS.leaveTypes.length) SETTINGS.leaveTypes = DEF_LEAVE_TYPES.slice();
+if(!Array.isArray(SETTINGS.holidays)||!SETTINGS.holidays.length) SETTINGS.holidays = DEF_HOLIDAYS.slice();
+if(!SETTINGS.leaveRules||typeof SETTINGS.leaveRules!=="object") SETTINGS.leaveRules = Object.assign({},DEF_LEAVE_RULES);
 try{ const raw = localStorage.getItem("fahmy_p1_settings"); if(raw) SETTINGS = Object.assign(SETTINGS, JSON.parse(raw)); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem("fahmy_p1_settings", JSON.stringify(SETTINGS)); }catch(e){} }
 function can(perm){ const i = PERMS.indexOf(perm); if(i<0) return true; return !!(SETTINGS.perms[SETTINGS.role]||[])[i]; }
@@ -6112,9 +6159,12 @@ const EMPLOYEES = [
 let LEAVES = [
   {id:"LV-01", emp:"E-12", type:"سنوية", from:"2026-12-14", to:"2026-12-20", days:7, status:"معتمد"},
   {id:"LV-02", emp:"E-05", type:"مرضية", from:"2026-12-17", to:"2026-12-18", days:2, status:"معتمد"},
-  {id:"LV-03", emp:"E-09", type:"سنوية", from:"2026-12-28", to:"2027-01-02", days:6, status:"بانتظار الاعتماد"},
-  {id:"LV-04", emp:"E-04", type:"عارضة", from:"2026-12-21", to:"2026-12-21", days:1, status:"بانتظار الاعتماد"}
+  {id:"LV-03", emp:"E-09", type:"سنوية", from:"2026-12-28", to:"2027-01-02", days:6, status:"بانتظار المدير"},
+  {id:"LV-04", emp:"E-04", type:"عارضة", from:"2026-12-21", to:"2026-12-21", days:1, status:"بانتظار المدير"}
 ];
+try{ const _lv = localStorage.getItem("fahmy_leaves"); if(_lv) LEAVES = JSON.parse(_lv); }catch(e){}
+function saveLeaves(){ try{ localStorage.setItem("fahmy_leaves", JSON.stringify(LEAVES)); }catch(e){} }
+function lvNextId(){ let n = 1; while(LEAVES.some(l=>l.id==="LV-"+String(n).padStart(2,"0"))) n++; return "LV-"+String(n).padStart(2,"0"); }
 let HR_FILTER = "live";
 let HR_TAB = "emp", PERM_ROLE = null;
 const HR_PERMS = ["إضافة قيد","اعتماد استثناء","تفعيل ملف","تحصيل","تعديل الإعدادات"];
@@ -6146,9 +6196,63 @@ function hrSummary(i){
   });
   return {present, late, absent, leave, hours: Math.round(hours*10)/10};
 }
-function hrLeaveBalance(empId){
-  const taken = LEAVES.filter(l=>l.emp===empId && l.status==="معتمد").reduce((s,l)=>s+l.days,0);
-  return Math.max(0, 21 - taken);
+/* ===== محرّك الإجازات: الخدمة، الاستحقاق، المستخدم، المعلّق، الرصيد ===== */
+function leaveTypes(){ return SETTINGS.leaveTypes || DEF_LEAVE_TYPES; }
+function leaveTypeOf(name){ return leaveTypes().find(t=>t.n===name || t.k===name) || {k:"other", n:name, nEn:name, paid:0, tracked:0, needsDoc:0, maxDays:0, src:"—"}; }
+function lvTypeName(name){ const t = leaveTypeOf(name); return isEN()? (t.nEn||t.n) : t.n; }
+function serviceYears(emp){
+  if(!emp || !emp.hired) return 0;
+  const a = new Date(emp.hired+"T00:00:00"), b = new Date(TODAY+"T00:00:00");
+  let y = b.getFullYear() - a.getFullYear();
+  const m = b.getMonth() - a.getMonth();
+  if(m < 0 || (m === 0 && b.getDate() < a.getDate())) y--;
+  return Math.max(0, y);
+}
+function serviceMonths(emp){
+  if(!emp || !emp.hired) return 0;
+  const a = new Date(emp.hired+"T00:00:00"), b = new Date(TODAY+"T00:00:00");
+  return Math.max(0, (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()) - (b.getDate()<a.getDate()?1:0));
+}
+function annualEntitlement(emp){
+  const R = SETTINGS.leaveRules || DEF_LEAVE_RULES;
+  const y = serviceYears(emp);
+  const base = y >= (R.serviceYearsFor30||10) ? (R.annual30||30) : (R.annual21||21);
+  if(y < 1){ const m = Math.min(12, serviceMonths(emp)); return Math.round(base * m / 12 * 10) / 10; }
+  return base;
+}
+function leaveEntitlement(emp, type){
+  const t = leaveTypeOf(type);
+  if(t.k === "annual") return annualEntitlement(emp);
+  if(t.k === "sick" || t.k === "casual") return t.maxDays || 0;
+  return t.maxDays || 0;
+}
+function leaveUsedThisYear(empId, type){
+  const y = TODAY.slice(0,4);
+  return LEAVES.filter(l=>l.emp===empId && l.status==="معتمد" && l.type===type && String(l.from).slice(0,4)===y).reduce((s,l)=>s+l.days,0);
+}
+function leavePendingThisYear(empId, type){
+  const y = TODAY.slice(0,4);
+  return LEAVES.filter(l=>l.emp===empId && l.status!=="مرفوض" && l.status!=="معتمد" && l.type===type && String(l.from).slice(0,4)===y).reduce((s,l)=>s+l.days,0);
+}
+function leaveBalanceFor(emp, type){
+  const t = leaveTypeOf(type||"سنوية");
+  const ent = leaveEntitlement(emp, t.n);
+  if(!t.tracked && t.k !== "annual" && !ent) return null;
+  const used = leaveUsedThisYear(emp.id, t.n), pend = leavePendingThisYear(emp.id, t.n);
+  return Math.round((ent - used - pend)*10)/10;
+}
+function hrLeaveBalance(empId){ const e = EMPLOYEES.find(x=>x.id===empId); return e ? Math.max(0, leaveBalanceFor(e, "سنوية")||0) : 0; }
+function holidayOf(iso){ return (SETTINGS.holidays||[]).find(h=>h.date===iso) || null; }
+function isHoliday(iso){ return !!holidayOf(iso); }
+function holidayList(year){
+  return (SETTINGS.holidays||[]).filter(h=>String(h.date).slice(0,4)===String(year)).sort((a,b)=>a.date<b.date?-1:1);
+}
+function leaveDaysBetween(from, to){
+  if(!from || !to || to < from) return 0;
+  return Math.round((new Date(to+"T00:00:00") - new Date(from+"T00:00:00"))/86400000) + 1;
+}
+function holidaysInside(from, to){
+  return (SETTINGS.holidays||[]).filter(h=>h.date>=from && h.date<=to);
 }
 function hrToday(){ return TODAY; }
 function viewHr(){
@@ -6158,7 +6262,7 @@ function viewHr(){
   const todayRows = EMPLOYEES.map((e,i)=>({e, a: hrAtt(i, TODAY)}));
   const presentN = todayRows.filter(x=>x.a.st==="present"||x.a.st==="late").length;
   const lateN = todayRows.filter(x=>x.a.st==="late").length;
-  const pending = LEAVES.filter(l=>l.status==="بانتظار الاعتماد").length;
+  const pending = LEAVES.filter(l=>l.status!=="معتمد" && l.status!=="مرفوض").length;
   el.innerHTML = `
   <div class="grid g4" style="margin-bottom:12px">
     ${kpi(isEN()?"Employees":"الموظفين", String(EMPLOYEES.length), active.length+" "+(isEN()?"active":"على رأس العمل"))}
@@ -6172,11 +6276,12 @@ function viewHr(){
         <button class="fchip ${HR_TAB==="emp"?"on":""}" data-hr="emp">${isEN()?"Employees":"الموظفين"}</button>
         <button class="fchip ${HR_TAB==="att"?"on":""}" data-hr="att">${isEN()?"Attendance":"الحضور"}</button>
         <button class="fchip ${HR_TAB==="leave"?"on":""}" data-hr="leave">${isEN()?"Leaves":"الإجازات"}</button>
+        <button class="fchip ${HR_TAB==="hol"?"on":""}" data-hr="hol">${isEN()?"Holidays":"الأعياد"}</button>
         <button class="fchip ${HR_TAB==="tree"?"on":""}" data-hr="tree">${isEN()?"Org chart":"الهيكل التنظيمي"}</button>
         <button class="fchip ${HR_TAB==="perm"?"on":""}" data-hr="perm">${isEN()?"Permissions":"الصلاحيات"}</button>
       </div>
     </div>
-    <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="att"?hrAttTab():HR_TAB==="tree"?hrTreeTab():HR_TAB==="leave"?hrLeaveTab():hrPermTab()}</div>
+    <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="att"?hrAttTab():HR_TAB==="tree"?hrTreeTab():HR_TAB==="leave"?hrLeaveTab():HR_TAB==="hol"?hrHolidayTab():hrPermTab()}</div>
   </div>`;
   el.querySelectorAll("[data-hr]").forEach(b=>b.onclick=()=>{ HR_TAB=b.dataset.hr; viewHr(); });
   el.querySelectorAll("[data-ttoggle]").forEach(b=>b.onclick=ev=>{
@@ -6201,7 +6306,17 @@ function viewHr(){
     });
   }
   if(HR_TAB==="leave"){ const n=document.getElementById("hrNewLeave"); if(n) n.onclick=leaveSheet;
-    el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const [id,act]=b.dataset.lv.split(":"); const l=LEAVES.find(x=>x.id===id); if(!l) return; l.status = act==="ok"?"معتمد":"مرفوض"; toast(act==="ok"?(isEN()?"Leave approved":"الإجازة اتاعتمدت"):(isEN()?"Leave rejected":"الإجازة اترفضت"), act==="ok"?"good":""); viewHr(); }); }
+    const hb=document.getElementById("hrHolidayBtn"); if(hb) hb.onclick=()=>{ HR_TAB="hol"; viewHr(); };
+    el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const [id,act]=b.dataset.lv.split(":"); const l=LEAVES.find(x=>x.id===id); if(!l) return;
+      if(act==="no"){ l.status="مرفوض"; l.decidedBy=SETTINGS.role; l.decidedAt=TODAY; }
+      else if(act==="mgr"){ l.status="بانتظار الموارد البشرية"; l.mgrAt=TODAY; }
+      else { l.status="معتمد"; l.hrAt=TODAY; }
+      saveLeaves();
+      toast(act==="no"?(isEN()?"Leave rejected":"الإجازة اترفضت"):act==="mgr"?(isEN()?"Manager approved — moved to HR":"موافقة المدير — راحت للموارد البشرية"):(isEN()?"Leave approved":"الإجازة اتاعتمدت"), act==="no"?"bad":"good"); viewHr(); });
+    const pb=document.getElementById("hrLvPrint"); if(pb) pb.onclick=()=>{ window.print(); };
+    const rb=document.getElementById("hrLvRules"); if(rb) rb.onclick=leaveRulesSheet;
+  }
+  if(HR_TAB==="hol"){ const b=document.getElementById("holSave"); if(b) b.onclick=holAdd; }
   if(HR_TAB==="perm"){ const s=document.getElementById("hrPermSave"); if(s) s.onclick=hrSavePerms;
     const pr=document.getElementById("permRole"); if(pr) pr.onchange=e=>{ PERM_ROLE = Object.keys(SETTINGS.perms).find(r=>roleName(r)===e.target.value) || e.target.value; viewHr(); }; }
 }
@@ -6378,20 +6493,95 @@ function hrAttTab(){
   </tbody></table></div>`;
 }
 function hrLeaveTab(){
-  return `<div style="display:flex;justify-content:flex-start;padding:8px 4px"><button class="btn pri" id="hrNewLeave">${isEN()?"+ Leave request":"+ طلب إجازة"}</button></div>
+  const live = EMPLOYEES.filter(e=>e.status!=="مؤرشف");
+  const bal = live.map(e=>{
+    const ent = annualEntitlement(e), used = leaveUsedThisYear(e.id,"سنوية"), pend = leavePendingThisYear(e.id,"سنوية");
+    return {e, ent, used, pend, left: Math.round((ent-used-pend)*10)/10, ys: serviceYears(e)};
+  });
+  const totEnt = Math.round(bal.reduce((a,b)=>a+b.ent,0)*10)/10;
+  const totUsed = bal.reduce((a,b)=>a+b.used,0);
+  const totLeft = Math.round(bal.reduce((a,b)=>a+b.left,0)*10)/10;
+  const pendM = LEAVES.filter(l=>l.status==="بانتظار المدير").length;
+  const pendH = LEAVES.filter(l=>l.status==="بانتظار الموارد البشرية").length;
+  const stPill = st => st==="معتمد"?"ok":st==="مرفوض"?"bad":"next";
+  const decReminder = TODAY.slice(5,7)==="12" ? `<div class="card" style="margin-bottom:10px;border-color:var(--amber)">
+    <div style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <b>${isEN()?"December: review next year's holiday calendar":"ديسمبر: راجع تقويم أعياد السنة الجديدة"}</b>
+      <span class="muted" style="font-size:12px">${isEN()?"Movable holidays (Eid, Hijri new year, Mawlid) need confirming before payroll and leave planning.":"الأعياد المتحركة (الفطر، الأضحى، رأس السنة الهجرية، المولد) محتاجة تأكيد قبل تخطيط الرواتب والإجازات."}</span>
+      <button class="btn sm" id="hrHolidayBtn">${isEN()?"Open calendar":"افتح التقويم"}</button>
+    </div></div>` : "";
+  return `${decReminder}
+  <div class="grid g3" style="margin-bottom:10px">
+    ${kpi(isEN()?"Annual entitlement":"الاستحقاق السنوي", totEnt.toFixed(1), isEN()?"days, all staff":"يوم لكل الموظفين")}
+    ${kpi(isEN()?"Used":"المستخدم", String(totUsed), isEN()?"approved days":"أيام معتمدة")}
+    ${kpi(isEN()?"Remaining":"المتبقي", totLeft.toFixed(1), isEN()?"after pending":"بعد المعلّق")}
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 4px;flex-wrap:wrap">
+    <button class="btn pri" id="hrNewLeave">${isEN()?"+ Leave request":"+ طلب إجازة"}</button>
+    <button class="btn" id="hrLvRules">${isEN()?"Leave rules":"قواعد الإجازات"}</button>
+    <span class="muted" style="font-size:12px;align-self:center">${isEN()?"Approval: direct manager, then HR":"الموافقة: المدير المباشر، ثم الموارد البشرية"} · ${pendM} ${isEN()?"at manager":"عند المدير"} · ${pendH} ${isEN()?"at HR":"عند HR"}</span>
+  </div>
+  <h4 style="margin:10px 4px 6px">${isEN()?"Requests":"الطلبات"}</h4>
   <div style="overflow:auto"><table class="tbl"><thead><tr>
     <th>${isEN()?"Request":"الطلب"}</th><th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Type":"النوع"}</th>
     <th>${isEN()?"From":"من"}</th><th>${isEN()?"To":"إلى"}</th><th class="r">${isEN()?"Days":"الأيام"}</th>
-    <th>${isEN()?"Status":"الحالة"}</th><th>${isEN()?"Balance":"الرصيد"}</th><th></th></tr></thead><tbody>
-  ${LEAVES.map(l=>{ const e = EMPLOYEES.find(x=>x.id===l.emp)||{name:"—"};
-    return `<tr><td class="num">${l.id}</td><td>${esc(nm(e))}</td><td>${esc(l.type)}</td>
+    <th>${isEN()?"Status":"الحالة"}</th><th class="r">${isEN()?"Balance":"الرصيد"}</th><th></th></tr></thead><tbody>
+  ${LEAVES.length?LEAVES.map(l=>{ const e = EMPLOYEES.find(x=>x.id===l.emp)||{name:"—"};
+    const t = leaveTypeOf(l.type);
+    const balNow = t.tracked ? leaveBalanceFor(e, l.type) : null;
+    const acts = l.status==="بانتظار المدير"
+      ? `<button class="btn sm" data-lv="${l.id}:mgr">${isEN()?"Manager approve":"موافقة المدير"}</button>`
+      : l.status==="بانتظار الموارد البشرية"
+      ? `<button class="btn sm pri" data-lv="${l.id}:hr">${isEN()?"HR approve":"اعتماد HR"}</button>`
+      : "";
+    return `<tr><td class="num">${l.id}</td><td>${esc(nm(e))}</td><td>${esc(lvTypeName(l.type))}${t.needsDoc?` <span class="pill fut" title="${isEN()?"medical document required":"مطلوب مستند طبي"}">${isEN()?"doc":"مستند"}</span>`:""}</td>
       <td class="num" style="white-space:nowrap">${dmy(l.from)}</td><td class="num" style="white-space:nowrap">${dmy(l.to)}</td>
       <td class="num r">${l.days}</td>
-      <td><span class="pill ${l.status==="معتمد"?"ok":l.status==="مرفوض"?"bad":"next"}">${l.status}</span></td>
-      <td class="num">${hrLeaveBalance(l.emp)}</td>
-      <td class="r">${l.status==="بانتظار الاعتماد"?`<button class="btn sm" data-lv="${l.id}:ok">${isEN()?"Approve":"اعتمد"}</button> <button class="btn sm" data-lv="${l.id}:no">${isEN()?"Reject":"ارفض"}</button>`:""}</td></tr>`;
+      <td><span class="pill ${stPill(l.status)}">${l.status}</span></td>
+      <td class="num r">${balNow===null?"—":balNow}</td>
+      <td class="r" style="white-space:nowrap">${acts}${l.status==="معتمد"||l.status==="مرفوض"?"":` <button class="btn sm" data-lv="${l.id}:no">${isEN()?"Reject":"ارفض"}</button>`}</td></tr>`;
+  }).join(""):`<tr><td colspan="9" class="muted" style="padding:14px">${isEN()?"No requests yet":"مفيش طلبات لسه"}</td></tr>`}
+  </tbody></table></div>
+  <h4 style="margin:14px 4px 6px">${isEN()?"Balances (annual, current year)":"الأرصدة (سنوية، السنة الحالية)"}</h4>
+  <div style="overflow:auto"><table class="tbl"><thead><tr>
+    <th>${isEN()?"Employee":"الموظف"}</th><th class="r">${isEN()?"Service":"الخدمة"}</th><th class="r">${isEN()?"Entitlement":"الاستحقاق"}</th>
+    <th class="r">${isEN()?"Used":"مستخدم"}</th><th class="r">${isEN()?"Pending":"معلّق"}</th><th class="r">${isEN()?"Balance":"الرصيد"}</th></tr></thead><tbody>
+  ${bal.map(r=>`<tr><td class="name"><b>${esc(nm(r.e))}</b><span>${esc(r.e.dept)}</span></td>
+    <td class="num r">${r.ys} ${isEN()?"y":"سنة"}</td><td class="num r">${r.ent}</td><td class="num r">${r.used}</td><td class="num r">${r.pend}</td>
+    <td class="num r"><span class="pill ${r.left>0?"ok":"bad"}">${r.left}</span></td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="muted" style="font-size:12px;padding:8px 4px">${isEN()?"Rules come from Settings: annual 21 days (30 after 10 years of service) per Labour Law 14/2025 art.124. Types and documents are editable there.":"القواعد من الإعدادات: سنوية 21 يوم (30 بعد 10 سنوات خدمة) حسب قانون العمل 14/2025 م.124. الأنواع والمستندات تتعدل من الإعدادات."}</div>`;
+}
+function hrHolidayTab(){
+  const years = [...new Set((SETTINGS.holidays||[]).map(h=>String(h.date).slice(0,4)))].sort();
+  const dec = TODAY.slice(5,7)==="12";
+  return `${dec?`<div class="card" style="margin-bottom:10px;border-color:var(--amber)"><div style="padding:10px 12px"><b>${isEN()?"Reminder: confirm next year's calendar before year end":"تنبيه: أكّد تقويم السنة الجديدة قبل نهاية السنة"}</b>
+    <div class="muted" style="font-size:12px;margin-top:4px">${isEN()?"Fixed holidays are certain. Movable ones are estimates until the official announcement.":"الأعياد الثابتة مؤكدة. المتحركة تقديرية لحد الإعلان الرسمي."}</div></div></div>`:""}
+  ${years.map(y=>{
+    const list = holidayList(y);
+    return `<h4 style="margin:10px 4px 6px">${y} <span class="muted" style="font-weight:400;font-size:12px">· ${list.length} ${isEN()?"holidays":"عيد"}</span></h4>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>${isEN()?"Date":"التاريخ"}</th><th>${isEN()?"Holiday":"العيد"}</th><th>${isEN()?"Type":"النوع"}</th></tr></thead><tbody>
+    ${list.map(h=>`<tr><td class="num" style="white-space:nowrap">${dmy(h.date)}</td><td>${esc(isEN()?(h.nEn||h.n):h.n)}</td>
+      <td><span class="pill ${h.approx?"next":"ok"}">${h.approx?(isEN()?"Estimate — needs confirmation":"تقديري — يحتاج تأكيد"):(isEN()?"Fixed":"ثابت")}</span></td></tr>`).join("")}
+    </tbody></table></div>`;
   }).join("")}
-  </tbody></table></div>`;
+  <div class="card" style="margin-top:12px"><div style="padding:10px 12px">
+    <b>${isEN()?"Add a holiday":"ضيف عيد"}</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input type="date" id="holDate" class="inp" style="max-width:170px">
+      <input type="text" id="holName" class="inp" placeholder="${isEN()?"Holiday name":"اسم العيد"}" style="max-width:220px">
+      <button class="btn pri" id="holSave">${t("save")}</button>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:6px">${isEN()?"Saved in Settings so payroll and leave days read the same calendar.":"محفوظ في الإعدادات، فحساب الرواتب والإجازات بيقرأ نفس التقويم."}</div>
+  </div></div>`;
+}
+function holAdd(){
+  const d = document.getElementById("holDate"), n = document.getElementById("holName");
+  const dv = d ? d.value : "", nv = n ? (n.value||"").trim() : "";
+  if(!dv || !nv){ toast(isEN()?"Enter a date and a name":"اكتب التاريخ والاسم","bad"); return; }
+  if((SETTINGS.holidays||[]).some(h=>h.date===dv)){ toast(isEN()?"This date is already a holiday":"التاريخ ده عيد مسجل بالفعل","bad"); return; }
+  SETTINGS.holidays = (SETTINGS.holidays||[]).concat([{date:dv, n:nv, nEn:nv, fixed:0}]).sort((a,b)=>a.date<b.date?-1:1);
+  saveSettings(); toast(isEN()?"Holiday added":"العيد اتضاف","good"); viewHr();
 }
 function hrPermTab(){
   const roles = Object.keys(SETTINGS.perms);
@@ -6422,20 +6612,83 @@ function hrSavePerms(){
   saveSettings(); toast(isEN()?"Permissions saved":"الصلاحيات اتحفظت","good"); viewHr();
 }
 function leaveSheet(){
+  const types = leaveTypes();
   openSheet(`<h3>${isEN()?"Leave request":"طلب إجازة"}</h3>
-  <div class="fld"><label>${isEN()?"Employee":"الموظف"}</label><select id="lvEmp">${EMPLOYEES.map(e=>`<option value="${e.id}">${esc(nm(e))} — ${esc(e.dept)}</option>`).join("")}</select></div>
-  <div class="fld"><label>${isEN()?"Type":"النوع"}</label><select id="lvType"><option>سنوية</option><option>مرضية</option><option>عارضة</option><option>بدون راتب</option></select></div>
+  <div class="fld"><label>${isEN()?"Employee":"الموظف"}</label><select id="lvEmp">${EMPLOYEES.filter(e=>e.status!=="مؤرشف").map(e=>`<option value="${e.id}">${esc(nm(e))} — ${esc(e.dept)}</option>`).join("")}</select></div>
+  <div class="fld"><label>${isEN()?"Type":"النوع"}</label><select id="lvType">${types.map(t=>`<option value="${esc(t.n)}">${esc(isEN()?(t.nEn||t.n):t.n)}${t.paid?"":" · "+isEN()?"unpaid":"بدون راتب"}</option>`).join("")}</select></div>
   <div class="fld"><label>${isEN()?"From":"من"}</label><input type="date" id="lvFrom" value="${TODAY}"></div>
   <div class="fld"><label>${isEN()?"To":"إلى"}</label><input type="date" id="lvTo" value="${TODAY}"></div>
+  <div class="fld"><label>${isEN()?"Reason":"السبب"}</label><input type="text" id="lvReason" placeholder="${isEN()?"Short reason":"سبب مختصر"}"></div>
+  <div class="fld" id="lvDocWrap" style="display:none"><label>${isEN()?"Medical document (required for sick leave over 3 days)":"المستند الطبي (مطلوب للمرضية أكتر من 3 أيام)"}</label><input type="file" id="lvDoc"></div>
+  <div class="muted" id="lvInfo" style="font-size:12px;padding:4px 2px"></div>
   <div class="foot"><span class="msg" id="lvMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="lvSave">${t("save")}</button></div>`);
-  document.getElementById("lvSave").onclick = ()=>{
-    const emp = document.getElementById("lvEmp").value, type = document.getElementById("lvType").value;
-    const from = document.getElementById("lvFrom").value, to = document.getElementById("lvTo").value;
-    if(!from || !to || to < from){ document.getElementById("lvMsg").textContent = isEN()?"Check the dates":"راجع التواريخ"; return; }
-    const days = daysBetween(from, to) + 1;
-    const id = "LV-" + String(LEAVES.length+1).padStart(2,"0");
-    LEAVES.unshift({id, emp, type, from, to, days, status:"بانتظار الاعتماد"});
-    closeSheet(); toast(isEN()?"Request submitted":"الطلب اتسجل","good"); HR_TAB="leave"; viewHr();
+  const g = id => document.getElementById(id);
+  const refresh = ()=>{
+    const emp = EMPLOYEES.find(e=>e.id===g("lvEmp").value) || EMPLOYEES[0];
+    const t = leaveTypeOf(g("lvType").value);
+    const from = g("lvFrom").value, to = g("lvTo").value;
+    const days = leaveDaysBetween(from,to);
+    g("lvDocWrap").style.display = (t.needsDoc || (t.k==="sick" && days>3)) ? "block" : "none";
+    const ent = leaveEntitlement(emp, t.n);
+    const balNow = t.tracked ? leaveBalanceFor(emp, t.n) : null;
+    const hol = (from && to && to>=from) ? holidaysInside(from,to) : [];
+    g("lvInfo").innerHTML = `${days>0?`${isEN()?"Days":"الأيام"}: <b>${days}</b>`:""}${balNow===null?"":` · ${isEN()?"Balance":"الرصيد"}: <b>${balNow}</b> / ${ent}`}${hol.length?` · ${isEN()?"holidays inside":"أعياد جوه الفترة"}: ${hol.map(h=>esc(isEN()?(h.nEn||h.n):h.n)).join(", ")}`:""}${emp&&emp.managerId?" · "+isEN()?"manager approval first":"موافقة المدير الأول":""}`;
+  };
+  ["lvEmp","lvType","lvFrom","lvTo"].forEach(id=>{ const el=g(id); el.onchange=refresh; el.oninput=refresh; });
+  refresh();
+  g("lvSave").onclick = ()=>{
+    const msg = g("lvMsg");
+    const emp = EMPLOYEES.find(e=>e.id===g("lvEmp").value);
+    const t = leaveTypeOf(g("lvType").value);
+    const from = g("lvFrom").value, to = g("lvTo").value, reason = (g("lvReason").value||"").trim();
+    if(!emp){ msg.textContent = isEN()?"Pick an employee":"اختار الموظف"; return; }
+    if(!from || !to){ msg.textContent = isEN()?"Both dates are required":"التاريخين مطلوبين"; return; }
+    if(to < from){ msg.textContent = isEN()?"End date is before start date":"تاريخ النهاية قبل البداية"; return; }
+    if(to < TODAY){ msg.textContent = isEN()?"Date is in the past":"التاريخ في الماضي"; return; }
+    const days = leaveDaysBetween(from,to);
+    if(days <= 0){ msg.textContent = isEN()?"Days must be more than zero":"الأيام لازم تكون أكبر من صفر"; return; }
+    if(t.maxDays && days > t.maxDays){ msg.textContent = (isEN()?"Max for this type is ":"أقصى مدة للنوع ده ")+t.maxDays+(isEN()?" days":" يوم"); return; }
+    const overlap = LEAVES.find(l=>l.emp===emp.id && l.status!=="مرفوض" && !(to < l.from || from > l.to));
+    if(overlap){ msg.textContent = (isEN()?"Overlaps with ":"متداخل مع ")+overlap.id; return; }
+    if(t.tracked){
+      const balNow = leaveBalanceFor(emp, t.n);
+      if(balNow !== null && days > balNow){ msg.textContent = (isEN()?"Not enough balance — available ":"الرصيد مش كافي — المتاح ")+balNow+(isEN()?" days":" يوم"); return; }
+    }
+    const doc = g("lvDoc");
+    const needsDoc = t.needsDoc || (t.k==="sick" && days>3);
+    if(needsDoc && (!doc || !doc.files || !doc.files.length)){ msg.textContent = isEN()?"Attach the medical document":"ارفق المستند الطبي"; return; }
+    const id = lvNextId();
+    const status = emp.managerId ? "بانتظار المدير" : "بانتظار الموارد البشرية";
+    LEAVES.unshift({id, emp:emp.id, type:t.n, from, to, days, status, reason, doc: needsDoc ? (doc.files[0]||{}).name || "مرفق" : "", created:TODAY});
+    saveLeaves(); closeSheet(); toast(isEN()?"Request submitted":"الطلب اتسجل","good"); HR_TAB="leave"; viewHr();
+  };
+}
+function leaveRulesSheet(){
+  const R = SETTINGS.leaveRules || DEF_LEAVE_RULES;
+  const types = leaveTypes();
+  openSheet(`<h3>${isEN()?"Leave rules":"قواعد الإجازات"}</h3>
+  <div class="muted" style="font-size:12px;padding:0 2px 8px">${isEN()?"Every number here is a setting with a documented default. Changing it changes balances immediately.":"كل رقم هنا إعداد له قيمة افتراضية موثقة. تغييره بيغيّر الأرصدة فورًا."}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="fld"><label>${isEN()?"Annual (under 10y)":"سنوية (أقل من 10 سنين)"}</label><input type="number" id="rl21" value="${R.annual21}" min="0"></div>
+    <div class="fld"><label>${isEN()?"Annual (10y+)":"سنوية (10 سنين+)"}</label><input type="number" id="rl30" value="${R.annual30}" min="0"></div>
+    <div class="fld"><label>${isEN()?"Years for 30":"سنين الخدمة لـ30"}</label><input type="number" id="rlY" value="${R.serviceYearsFor30}" min="1"></div>
+    <div class="fld"><label>${isEN()?"Sick full-pay days":"أيام المرضية بالأجر الكامل"}</label><input type="number" id="rlSick" value="${R.sickFullDays}" min="0"></div>
+  </div>
+  <div style="overflow:auto;margin:6px 0"><table class="tbl"><thead><tr><th>${isEN()?"Type":"النوع"}</th><th class="r">${isEN()?"Max days":"أقصى أيام"}</th><th>${isEN()?"Doc":"مستند"}</th><th>${isEN()?"Source":"المصدر"}</th></tr></thead><tbody>
+  ${types.map((t,i)=>`<tr><td>${esc(isEN()?(t.nEn||t.n):t.n)}</td>
+    <td class="num r"><input type="number" class="inp" style="max-width:90px" data-lvt="${i}" value="${t.maxDays||0}" min="0"></td>
+    <td><label class="sw"><input type="checkbox" data-lvd="${i}" ${t.needsDoc?"checked":""}><i></i></label></td>
+    <td class="muted" style="font-size:11px">${esc(t.src||"—")}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="foot"><span class="msg" id="rlMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="rlSave">${t("save")}</button></div>`);
+  document.getElementById("rlSave").onclick=()=>{
+    const num = id => { const v = Number(document.getElementById(id).value); return isFinite(v) && v>=0 ? v : null; };
+    const a21 = num("rl21"), a30 = num("rl30"), ys = num("rlY"), sk = num("rlSick");
+    if(a21===null || a30===null || !ys || sk===null){ document.getElementById("rlMsg").textContent = isEN()?"Numbers must be zero or more":"الأرقام لازم تكون صفر أو أكتر"; return; }
+    SETTINGS.leaveRules = Object.assign({}, SETTINGS.leaveRules, {annual21:a21, annual30:a30, serviceYearsFor30:ys, sickFullDays:sk});
+    document.querySelectorAll("[data-lvt]").forEach(inp=>{ const t = SETTINGS.leaveTypes[Number(inp.dataset.lvt)]; const v = Number(inp.value); if(t && isFinite(v) && v>=0) t.maxDays = v; });
+    document.querySelectorAll("[data-lvd]").forEach(cb=>{ const t = SETTINGS.leaveTypes[Number(cb.dataset.lvd)]; if(t) t.needsDoc = cb.checked?1:0; });
+    saveSettings(); closeSheet(); toast(isEN()?"Rules saved":"القواعد اتحفظت","good"); viewHr();
   };
 }
 function hrPostPayroll(){
