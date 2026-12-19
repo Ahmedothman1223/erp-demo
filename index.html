@@ -1034,6 +1034,18 @@ h1,h2,h3,h4{color:var(--c-navy)}
 .mfact{display:flex;justify-content:flex-start}
 @media(min-width:700px){ .mflist{grid-template-columns:1fr 1fr} }
 
+/* ===== شارة الدور كزرار + قائمة الأدوار ===== */
+button.rolechip{cursor:pointer;font-family:inherit}
+button.rolechip em{font-style:normal;font-size:9px;opacity:.7;margin-inline-start:2px}
+button.rolechip:hover{background:#FDE7D3}
+.rolelist{display:grid;gap:8px;margin-top:6px}
+.rolelist .rli{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#fff;border:1px solid #EFE3D2;border-radius:12px;padding:11px 12px;font-family:inherit;cursor:pointer}
+.rolelist .rli b{font-size:13.5px;color:#10233C}
+.rolelist .rli span{font-size:11px;color:#6B7A90;font-weight:700}
+.rolelist .rli i{margin-inline-start:auto;color:#0F766E;font-style:normal;font-weight:900}
+.rolelist .rli.on{border-color:#F97316;background:#FFF6ED;box-shadow:inset 0 0 0 1px rgba(249,115,22,.35)}
+@media(max-width:720px){ button.rolechip{padding:5px 10px;font-size:11px} }
+
 </style></head>
 <body>
 
@@ -1076,7 +1088,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
       <span class="chip live"><b></b><span data-i18n="live">مباشر</span></span>
       <span class="chip hide-s" id="dateChip">السبت ١٩ ديسمبر</span>
       <div class="langs"><button id="langAr" class="on">ع</button><button id="langEn">EN</button></div>
-      <span class="rolechip" id="roleChip" title="الدور الحالي — بيحدد الأقسام والأزرار المسموحة"><i>◉</i><b id="roleChipName">مدير النظام</b></span>
+      <button type="button" class="rolechip" id="roleChip" title="الدور الحالي — اضغط لتغيير الدور"><i>◉</i><b id="roleChipName">مدير النظام</b><em>▾</em></button>
       <div class="rolepick"><span data-i18n="role">الدور</span> <select id="roleSel"></select></div>
     </div>
   </div>
@@ -4225,6 +4237,15 @@ function setRole(r){
 roleSel.innerHTML = ROLES.map(r=>`<option value="${r}">${roleName(r)}</option>`).join("");
 roleSel.value = SETTINGS.role;
 roleSel.onchange = ()=>setRole(roleSel.value);
+/* شارة الدور: بتفتح قائمة الأدوار — مهمة على الموبايل لأن المبدّل مخفي */
+const roleChipBtn = document.getElementById("roleChip");
+if(roleChipBtn) roleChipBtn.onclick = ()=>{
+  openSheet(`<h3>${isEN()?"Switch role":"تغيير الدور"}</h3>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">${isEN()?"The role decides which sections and buttons appear.":"الدور بيحدد الأقسام والأزرار اللي بتظهر."}</p>
+    <div class="rolelist">${ROLES.map(r=>`<button class="rli ${r===SETTINGS.role?"on":""}" data-role="${r}">
+      <b>${roleName(r)}</b><span>${(SETTINGS.views[r]||[]).length} ${isEN()?"sections":"قسم"}</span>${r===SETTINGS.role?`<i>✓</i>`:""}</button>`).join("")}</div>`);
+  document.querySelectorAll(".rolelist [data-role]").forEach(b=>b.onclick=()=>{ closeSheet(); setRole(b.dataset.role); });
+};
 
 /* ================= BOOT ================= */
 applyLang();
