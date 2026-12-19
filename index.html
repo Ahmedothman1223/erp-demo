@@ -1152,6 +1152,9 @@ body[data-role="مندوب مبيعات"] .fside .side-card:first-child{display:
 .qrlink{font-family:ui-monospace,monospace;font-size:10.5px;color:#6B7A90;word-break:break-all;background:#FBF7EF;border:1px solid #EFE3D2;border-radius:8px;padding:7px 9px;margin-bottom:9px}
 .qrside small{display:block;margin-top:8px;font-size:10.5px;line-height:1.6}
 
+.archrow{opacity:.6}
+.archrow td.name b{text-decoration:line-through}
+
 </style></head>
 <body>
 
@@ -3931,6 +3934,8 @@ const SECTIONS = [
   {k:"settings", n:"الإعدادات", nEn:"Settings"}
 ];
 /* ===== ألوان التطبيق — متغير واحد بيغيّر الـ١٨ شاشة ===== */
+/* مسميات الوظائف — من الإعدادات، مش hardcoded في الفورم */
+const DEF_HR_TITLES = ["مندوب مبيعات","مشرف مبيعات","مدير منطقة","محلل ائتمان","مدير ائتمان","مسؤول تفعيل","محاسب","موارد بشرية","مدير نظام"];
 const THEMES = [
   {hex:"#F97316", n:"برتقالي فهمي", nEn:"Fahmy orange"},
   {hex:"#0F7A57", n:"أخضر", nEn:"Green"},
@@ -3959,7 +3964,7 @@ let SETTINGS = {
   lateRate:18, lateBasis:365, complaintSlaDays:14, monthlyReportDay:5, graceDays:3, settlePct:2,
   company:"فهمي للتمويل", taxId:"٥٤٢-١١٧-٩٠٣", fraLicense:"FRA-2026-٠٠٨٤",
   perms:JSON.parse(JSON.stringify(DEF_PERMS)), views:JSON.parse(JSON.stringify(DEF_VIEWS)), role:"مدير النظام", repId:"R-01",
-  userName:"", theme:"#F97316", onboarded:false,
+  userName:"", theme:"#F97316", onboarded:false, hrTitles:DEF_HR_TITLES.slice(),
   closedThrough:"", periodLog:[]
 };
 /* دمج إعدادات قديمة محفوظة من غير ما نكسر الحقول الجديدة */
@@ -4095,8 +4100,14 @@ const FILES = [
 let FDATA = FILES;
 try{ const raw = localStorage.getItem("fahmy_files"); if(raw) FDATA = JSON.parse(raw); }catch(e){}
 function saveFiles(){ try{ localStorage.setItem("fahmy_files", JSON.stringify(FDATA)); }catch(e){} }
+function saveEmployees(){ try{ localStorage.setItem("fahmy_emps", JSON.stringify(EMPLOYEES)); }catch(e){} }
+function loadEmployees(){
+  try{ const raw = localStorage.getItem("fahmy_emps"); if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length){ EMPLOYEES.length = 0; arr.forEach(e=>EMPLOYEES.push(e)); } } }catch(e){}
+}
 function saveCustomers(){ try{ localStorage.setItem("fahmy_custs", JSON.stringify(CUSTOMERS)); }catch(e){} }
 /* ===== سحب طلبات الـQR من Supabase ===== */
+/* لينك النسخة — ثابت لكل عميل، ومش بيتولد من مسار محلي */
+const APP_BASE = "https://ahmedothman1223.github.io/erp-demo/";
 const SB_URL = "https://hamrordnblcdsqjnonrl.supabase.co";
 const SB_KEY = "sb_publishable_lxpjfzxQseAhF9vPCMvp6Q_MsA9LSCj";
 let SB_STATE = "idle";  /* idle | offline | ok | error */
@@ -5968,7 +5979,8 @@ function viewMyFiles(){
     }).join("") : `<div class="empty">${isEN()?"No files yet — register the first customer.":"مفيش ملفات لسه — سجّل أول عميل."}</div>`}
     </div>
   </div>`;
-  const qrUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "intake.html?rep=" + encodeURIComponent(r.id);
+  const base = (location.protocol === "file:" || !/^https?:/.test(location.protocol)) ? APP_BASE : (location.origin + location.pathname.replace(/[^/]*$/, ""));
+  const qrUrl = base + "intake.html?rep=" + encodeURIComponent(r.id);
   const qb = document.getElementById("qrBox");
   if(qb){
     try{
@@ -6147,11 +6159,108 @@ function viewHr(){
     <div id="hrBody">${HR_TAB==="emp"?hrEmpTab():HR_TAB==="att"?hrAttTab():HR_TAB==="leave"?hrLeaveTab():hrPermTab()}</div>
   </div>`;
   el.querySelectorAll("[data-hr]").forEach(b=>b.onclick=()=>{ HR_TAB=b.dataset.hr; viewHr(); });
-  if(HR_TAB==="emp"){ const p=document.getElementById("hrPayroll"); if(p) p.onclick=hrPostPayroll; }
+  if(HR_TAB==="emp"){ const p=document.getElementById("hrPayroll"); if(p) p.onclick=hrPostPayroll;
+    const nw=document.getElementById("empNew"); if(nw) nw.onclick=()=>empSheet(null);
+    el.querySelectorAll("[data-empedit]").forEach(b=>b.onclick=()=>empSheet(b.dataset.empedit));
+    el.querySelectorAll("[data-emparc]").forEach(b=>b.onclick=()=>{
+      const e = empById(b.dataset.emparc); if(!e) return;
+      e.status="مؤرشف"; e.archivedAt=TODAY; saveEmployees(); viewHr();
+      toast(isEN()?"Archived — stays in the tree as former":"اتأرشف — بيفضل في الهيكل كسابق","good");
+    });
+    el.querySelectorAll("[data-empdel]").forEach(b=>b.onclick=()=>{
+      if(SETTINGS.role!=="مدير النظام"){ toast(isEN()?"Only admin can delete for good":"المسح النهائي لمدير النظام بس","bad"); return; }
+      const e = empById(b.dataset.empdel); if(!e) return;
+      if(!confirm(isEN()?"Delete for good?":"مسح نهائي؟")) return;
+      EMPLOYEES.splice(EMPLOYEES.indexOf(e),1); saveEmployees(); viewHr();
+    });
+  }
   if(HR_TAB==="leave"){ const n=document.getElementById("hrNewLeave"); if(n) n.onclick=leaveSheet;
     el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const [id,act]=b.dataset.lv.split(":"); const l=LEAVES.find(x=>x.id===id); if(!l) return; l.status = act==="ok"?"معتمد":"مرفوض"; toast(act==="ok"?(isEN()?"Leave approved":"الإجازة اتاعتمدت"):(isEN()?"Leave rejected":"الإجازة اترفضت"), act==="ok"?"good":""); viewHr(); }); }
   if(HR_TAB==="perm"){ const s=document.getElementById("hrPermSave"); if(s) s.onclick=hrSavePerms;
     const pr=document.getElementById("permRole"); if(pr) pr.onchange=e=>{ PERM_ROLE = Object.keys(SETTINGS.perms).find(r=>roleName(r)===e.target.value) || e.target.value; viewHr(); }; }
+}
+function hrCanEdit(){ return SETTINGS.role==="مدير النظام" || can("تعديل الإعدادات"); }
+function empById(id){ return EMPLOYEES.find(e=>e.id===id); }
+function empName(id){ const e = empById(id); return e ? nm(e) : "—"; }
+function empDescendants(id, seen){
+  seen = seen || {};
+  EMPLOYEES.filter(e=>e.managerId===id).forEach(e=>{ if(!seen[e.id]){ seen[e.id]=1; empDescendants(e.id, seen); } });
+  return Object.keys(seen);
+}
+function hrEmpTab(){
+  const editable = hrCanEdit();
+  const live = EMPLOYEES.filter(e=>e.status!=="مؤرشف");
+  const arch = EMPLOYEES.filter(e=>e.status==="مؤرشف");
+  const row = (e, isArch) => `<tr data-emp="${e.id}" class="${isArch?"archrow":""}">
+    <td class="name"><b>${esc(nm(e))}</b><span>${esc(e.id)} · ${esc(e.branch||"")}</span></td>
+    <td>${esc(e.title||"—")}</td>
+    <td>${esc(e.dept)}</td>
+    <td>${e.managerId?esc(empName(e.managerId)):`<span class="pill bad">${isEN()?"no manager":"من غير مدير"}</span>`}</td>
+    <td class="num" style="white-space:nowrap">${dmy(e.hired)}</td>
+    <td>${esc(e.contract)}</td>
+    <td><span class="pill ${isArch?"fut":e.status==="نشط"?"ok":e.status==="إجازة"?"next":"fut"}">${isArch?(isEN()?"former":"سابق"):e.status}</span></td>
+    <td class="num r">${fmt(e.salary)}</td>
+    <td class="num r">${hrLeaveBalance(e.id)}</td>
+    ${editable?`<td style="white-space:nowrap">
+      <button class="btn sm" data-empedit="${e.id}">${isEN()?"Edit":"تعديل"}</button>
+      ${isArch?`<button class="btn sm" data-empdel="${e.id}" title="${isEN()?"Permanent delete":"مسح نهائي"}">×</button>`:`<button class="btn sm" data-emparc="${e.id}">${isEN()?"Archive":"أرشفة"}</button>`}
+    </td>`:""}
+  </tr>`;
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px 10px">
+    ${editable?`<button class="btn pri" id="empNew">${isEN()?"+ New employee":"+ موظف جديد"}</button>`:""}
+    <span class="muted" style="font-size:11.5px;align-self:center">${EMPLOYEES.length} ${isEN()?"total":"إجمالي"} · ${arch.length} ${isEN()?"archived":"مؤرشف"} · ${EMPLOYEES.filter(e=>!e.managerId&&e.status!=="مؤرشف").length} ${isEN()?"without a manager":"من غير مدير"}</span>
+  </div>
+  <div style="overflow:auto"><table class="tbl"><thead><tr>
+    <th>${isEN()?"Employee":"الموظف"}</th><th>${isEN()?"Job title":"المسمى الوظيفي"}</th><th>${isEN()?"Department":"القسم"}</th>
+    <th>${isEN()?"Reports to":"المدير المباشر"}</th><th>${isEN()?"Hired":"التعيين"}</th><th>${isEN()?"Contract":"العقد"}</th>
+    <th>${isEN()?"Status":"الحالة"}</th><th class="r">${isEN()?"Salary":"الراتب"}</th><th class="r">${isEN()?"Leave":"رصيد الإجازة"}</th>${editable?"<th></th>":""}</tr></thead><tbody>
+  ${live.map(e=>row(e,false)).join("")}${arch.map(e=>row(e,true)).join("")}
+  </tbody></table></div>
+  <div style="display:flex;gap:8px;justify-content:flex-start;padding:10px 4px">
+    <button class="btn pri" id="hrPayroll">${isEN()?"Post payroll entry":"ترحيل الرواتب"}</button>
+  </div>`;
+}
+function empSheet(id){
+  if(!hrCanEdit()){ toast(isEN()?"Only admin or HR":"مدير النظام أو الموارد البشرية بس","bad"); return; }
+  const e = id ? empById(id) : null;
+  const titles = SETTINGS.hrTitles || DEF_HR_TITLES;
+  const others = EMPLOYEES.filter(x=>x.id !== (e&&e.id) && x.status!=="مؤرشف" && (e? empDescendants(e.id).indexOf(x.id)<0 : true));
+  openSheet(`<h3>${e?(isEN()?"Edit employee":"تعديل موظف"):(isEN()?"New employee":"موظف جديد")}</h3>
+    <div class="fld"><label>${isEN()?"Name":"الاسم"} *</label><input id="eName" value="${e?esc(e.name):""}"></div>
+    <div class="fld"><label>${isEN()?"Job title":"المسمى الوظيفي"} *</label>
+      <div style="display:flex;gap:6px"><select id="eTitle" style="flex:1">${titles.map(t=>`<option ${e&&e.title===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+      <button class="btn sm" id="eTitleAdd" type="button">+</button></div></div>
+    <div class="fld"><label>${isEN()?"Department":"القسم"}</label><select id="eDept">${["المبيعات","الائتمان","التحصيل","المحاسبة","الإدارة","الموارد البشرية"].map(d=>`<option ${e&&e.dept===d?"selected":""}>${d}</option>`).join("")}</select></div>
+    <div class="fld"><label>${isEN()?"Reports to (optional)":"المدير المباشر (اختياري)"}</label>
+      <select id="eMgr"><option value="">${isEN()?"— none —":"— مفيش —"}</option>${others.map(x=>`<option value="${x.id}" ${e&&e.managerId===x.id?"selected":""}>${esc(nm(x))} — ${esc(x.title||x.dept)}</option>`).join("")}</select></div>
+    <div class="fld"><label>${isEN()?"Hire date":"تاريخ التعيين"}</label><input id="eHired" type="date" value="${e?e.hired:TODAY}"></div>
+    <div class="fld"><label>${isEN()?"Salary":"الراتب"}</label><input id="eSalary" type="number" value="${e?e.salary:8000}"></div>
+    <div class="fld"><label>${isEN()?"Contract":"نوع العقد"}</label><select id="eContract">${["دائم","مؤقت","تحت التجربة"].map(c=>`<option ${e&&e.contract===c?"selected":""}>${c}</option>`).join("")}</select></div>
+    <div class="fld"><label>${isEN()?"Status":"الحالة"}</label><select id="eStatus">${["نشط","إجازة","موقوف"].map(s2=>`<option ${e&&e.status===s2?"selected":""}>${s2}</option>`).join("")}</select></div>
+    <div class="foot"><span class="msg" id="eMsg"></span><button class="btn" data-x="close">${t("cancel")}</button><button class="btn pri" id="eSave">${t("save")}</button></div>`);
+  const g = i => document.getElementById(i);
+  g("eTitleAdd").onclick = ()=>{
+    const t2 = prompt(isEN()?"New job title":"مسمى وظيفي جديد");
+    if(!t2 || !t2.trim()) return;
+    SETTINGS.hrTitles = SETTINGS.hrTitles || DEF_HR_TITLES.slice();
+    if(SETTINGS.hrTitles.indexOf(t2.trim())<0) SETTINGS.hrTitles.push(t2.trim());
+    saveSettings(); closeSheet(); empSheet(id); toast(isEN()?"Title added":"المسمى اتضاف","good");
+  };
+  g("eSave").onclick = ()=>{
+    const name = g("eName").value.trim();
+    if(name.length < 3){ g("eMsg").textContent = isEN()?"Name is required":"الاسم مطلوب"; return; }
+    const mgr = g("eMgr").value;
+    if(e && mgr && (mgr===e.id || empDescendants(e.id).indexOf(mgr)>=0)){ g("eMsg").textContent = isEN()?"A manager cannot report to himself or his own team":"مينفعش يكون مدير نفسه أو مدير مديره"; return; }
+    const data = {name, nameEn:name, title:g("eTitle").value, dept:g("eDept").value, managerId:mgr||"",
+      hired:g("eHired").value||TODAY, salary:Number(g("eSalary").value)||0, contract:g("eContract").value,
+      status:g("eStatus").value, branch:(e&&e.branch)||""};
+    if(e){ Object.assign(e, data); }
+    else{
+      const n = EMPLOYEES.length+1;
+      EMPLOYEES.push(Object.assign({id:"E-"+String(n).padStart(2,"0")}, data));
+    }
+    saveEmployees(); closeSheet(); viewHr(); toast(isEN()?"Saved":"اتحفظ","good");
+  };
 }
 function hrEmpTab(){
   return `<div style="overflow:auto"><table class="tbl"><thead><tr>
@@ -7010,6 +7119,7 @@ if(wSkip) wSkip.onclick = ()=>{ SETTINGS.role = "مدير النظام"; closeWe
 
 /* ================= BOOT ================= */
 try{ seedDocs(); }catch(e){}
+loadEmployees();
 applyTheme(SETTINGS.theme||"#F97316", false);
 try{ seedDocs(); }catch(e){}
 applyLang();
