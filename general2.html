@@ -3350,7 +3350,7 @@ function viewSales(){
   const avg=mo.length?round2(moVal/mo.length):0;
   const custs=CUSTOMERS.map(c=>({c,s:customerStats(c.id)})).sort((a,b)=>b.s.sales-a.s.sales);
   const top=custs.slice(0,8);
-  const hist=SALES_HIST.slice(0,11).concat([{m:MONTHS_X[new Date().getMonth()],v:moVal}]);
+  const hist=MONTHS_X.slice(0,11).map((m,i)=>({m,v:SALES_HIST[i]})).concat([{m:MONTHS_X[new Date().getMonth()],v:moVal}]);
   xScreen(el,{
     title:XA("المبيعات","Sales"), sub:XA("شهر "+month+" · "+mo.length+" أوردر","Month "+month+" · "+mo.length+" orders"),
     hero:{label:XA("مبيعات الشهر","Sales this month"),value:moVal,unit:XA("ج.م","EGP"),
@@ -3450,7 +3450,7 @@ function viewReports(){
     if(days<=30)buckets["0-30"]+=d; else if(days<=60)buckets["31-60"]+=d; else if(days<=90)buckets["61-90"]+=d; else buckets["90+"]+=d;});
   const byCust=CUSTOMERS.map(c=>({c,s:customerStats(c.id)})).sort((a,b)=>b.s.sales-a.s.sales).slice(0,5);
   const jt=jTotals();
-  const hist=SALES_HIST.slice(0,11).concat([{m:MONTHS_X[new Date().getMonth()],v:round2(ORDERS.filter(o=>String(o.date).slice(0,7)===TODAY.slice(0,7)).reduce((s,o)=>s+orderTotals(o).total,0))}]);
+  const hist=MONTHS_X.slice(0,11).map((m,i)=>({m,v:SALES_HIST[i]})).concat([{m:MONTHS_X[new Date().getMonth()],v:round2(ORDERS.filter(o=>String(o.date).slice(0,7)===TODAY.slice(0,7)).reduce((s,o)=>s+orderTotals(o).total,0))}]);
   const reps=[
     {k:"sales",n:XA("تقرير المبيعات","Sales report"),v:money(sales),d:XA("إجمالي قيمة الفواتير المصدرة","Total invoiced value")},
     {k:"col",n:XA("تقرير التحصيل","Collections report"),v:money(collected),d:XA("إجمالي الدفعات المسجلة","Total recorded payments")},
