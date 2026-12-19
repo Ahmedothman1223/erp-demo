@@ -711,6 +711,7 @@ main.shell>*{min-width:0}
             <div class="jstat"><span>إجمالي الدائن</span><b class="num" id="jCr">0</b></div>
             <div class="jstat"><span>الفرق</span><b class="num" id="jDiff">0</b></div>
           </div>
+          <div id="periodBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:13px"></div>
           <div class="jbar"><i id="jbarD" style="background:#0F766E;width:50%"></i><i id="jbarC" style="background:#F59E0B;width:50%"></i></div>
           <div class="jfilter" id="jFilter">
             <button class="fchip on" data-cat="all">الكل</button>
@@ -720,6 +721,7 @@ main.shell>*{min-width:0}
             <button class="fchip" data-cat="مصروف">مصروفات</button>
             <button class="fchip" data-cat="افتتاحي">افتتاحي</button>
             <button class="fchip" data-cat="عمولات">عمولات</button>
+            <button class="fchip" data-cat="عائد تأخير">عائد تأخير</button>
             <button class="fchip" data-cat="رواتب">رواتب</button>
             <div class="jsearch"><span>⌕</span><input id="jq" placeholder="دوّر بوصف أو رقم قيد"></div>
           </div>
@@ -845,7 +847,7 @@ const T = {
 function t(k){ const v = T[k]||k; const p = v.split("|"); return isEN()? (p[1]||p[0]) : p[0]; }
 function nm(o){ if(!o) return ""; return (isEN() && o.nameEn) ? o.nameEn : (o.name||o.nameAr||""); }
 function fmt(n){
-  const v = Math.round(Number(n||0)*100)/100;
+  const v = round2(n);
   return v.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});
 }
 function money(n){ return fmt(n) + " " + t("egypt"); }
@@ -862,14 +864,19 @@ function addMonthsISO(iso, n){
   const mm = String(t2.getMonth()+1).padStart(2,"0"), dd = String(t2.getDate()).padStart(2,"0");
   return t2.getFullYear()+"-"+mm+"-"+dd;
 }
+function isoLocal(dt){ return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
+function addDaysISO(iso, n){ const d = new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return isoLocal(d); }
 function daysBetween(a,b){ return Math.round((new Date(b+"T00:00:00") - new Date(a+"T00:00:00"))/86400000); }
-function round2(n){ return Math.round(Number(n||0)*100)/100; }
+/* الحساب بالقروش الصحيحة: toC بتحوّل لقروش (مع تصحيح 1.005 → 101)، و round2 بتعتمد عليها */
+function toC(n){ const x = Number(n)||0; return Math.sign(x)*Math.round(Math.abs(x)*100 + 1e-7); }
+function round2(n){ return (toC(n)/100) || 0; }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 /* ================= CHART OF ACCOUNTS ================= */
 const ACC = [
   {c:"1000", n:"النقدية بالبنك", nEn:"Cash at bank", t:"أصل", tEn:"Asset"},
   {c:"1100", n:"تمويلات للعملاء", nEn:"Customer financing", t:"أصل", tEn:"Asset"},
+  {c:"1150", n:"عائد تأخير مستحق", nEn:"Accrued late yield", t:"أصل", tEn:"Asset"},
   {c:"1200", n:"تأمين مدفوع مقدم", nEn:"Prepaid insurance", t:"أصل", tEn:"Asset"},
   {c:"2000", n:"دائنون — تجار", nEn:"Merchants payable", t:"التزام", tEn:"Liability"},
   {c:"2100", n:"دفعات مقدمة من عملاء", nEn:"Customer advances", t:"التزام", tEn:"Liability"},
@@ -879,6 +886,7 @@ const ACC = [
   {c:"4000", n:"إيراد فوايد تمويل", nEn:"Financing interest income", t:"إيراد", tEn:"Revenue"},
   {c:"4100", n:"إيراد رسوم إدارية", nEn:"Administrative fee income", t:"إيراد", tEn:"Revenue"},
   {c:"4200", n:"إيراد عمولات", nEn:"Commission income", t:"إيراد", tEn:"Revenue"},
+  {c:"4300", n:"إيراد عائد تأخير", nEn:"Late yield income", t:"إيراد", tEn:"Revenue"},
   {c:"5000", n:"مصروف إيجار", nEn:"Rent expense", t:"مصروف", tEn:"Expense"},
   {c:"5100", n:"مصروف رواتب", nEn:"Payroll expense", t:"مصروف", tEn:"Expense"},
   {c:"5200", n:"مصروف تشغيل", nEn:"Operating expense", t:"مصروف", tEn:"Expense"},
@@ -886,6 +894,8 @@ const ACC = [
 ];
 let COA = JSON.parse(JSON.stringify(ACC));
 try{ const raw = localStorage.getItem("fahmy_p1_coa"); if(raw) COA = JSON.parse(raw); }catch(e){}
+/* بيانات قديمة محفوظة: ضيف الحسابين الجداد من غير ما نرجّع حسابات المستخدم مسحها */
+(function(){ let added=false; ["1150","4300"].forEach(code=>{ if(!COA.some(a=>a.c===code)){ const a=ACC.find(x=>x.c===code); if(a){ COA.push(JSON.parse(JSON.stringify(a))); added=true; } } }); if(added){ COA.sort((a,b)=>a.c.localeCompare(b.c)); try{ localStorage.setItem("fahmy_p1_coa", JSON.stringify(COA)); }catch(e){} } })();
 function saveCOA(){ try{ localStorage.setItem("fahmy_p1_coa", JSON.stringify(COA)); }catch(e){} }
 function accBy(code){ return COA.find(a=>a.c===code) || {c:code, n:code, nEn:code, t:"", tEn:""}; }
 function accName(code){ const a = accBy(code); return isEN()? (a.nEn||a.n) : a.n; }
@@ -914,25 +924,126 @@ let ENTRIES = [];
 try{ const raw = localStorage.getItem("fahmy_p1_journal"); ENTRIES = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED)); }
 catch(e){ ENTRIES = JSON.parse(JSON.stringify(SEED)); }
 function persist(){ try{ localStorage.setItem("fahmy_p1_journal", JSON.stringify(ENTRIES)); }catch(e){} }
-function eTot(e){ let d=0,c=0; e.lines.forEach(l=>{ d+=Number(l.d)||0; c+=Number(l.c)||0; }); return {d:round2(d), c:round2(c)}; }
-function jTotals(){ let d=0,c=0; ENTRIES.forEach(e=>{ const t2=eTot(e); d+=t2.d; c+=t2.c; }); return {d:round2(d), c:round2(c), n:ENTRIES.length}; }
+function eTotC(e){ let d=0,c=0; e.lines.forEach(l=>{ d+=toC(l.d); c+=toC(l.c); }); return {d,c}; }
+function eTot(e){ const t2 = eTotC(e); return {d:t2.d/100, c:t2.c/100}; }
+function jTotals(){ let d=0,c=0; ENTRIES.forEach(e=>{ const t2=eTotC(e); d+=t2.d; c+=t2.c; }); return {d:d/100, c:c/100, n:ENTRIES.length}; }
 function trialBalance(){
   const map = {};
-  ENTRIES.forEach(e=>e.lines.forEach(l=>{ map[l.a] = map[l.a] || {d:0,c:0}; map[l.a].d += Number(l.d)||0; map[l.a].c += Number(l.c)||0; }));
+  ENTRIES.forEach(e=>e.lines.forEach(l=>{ map[l.a] = map[l.a] || {d:0,c:0}; map[l.a].d += toC(l.d); map[l.a].c += toC(l.c); }));
   const rows = Object.keys(map).map(code=>{
-    const m = map[code]; const net = round2(m.d-m.c);
-    return {code, name:accName(code), d:net>0?net:0, c:net<0?-net:0};
+    const m = map[code]; const net = m.d-m.c;
+    return {code, name:accName(code), d:net>0?net/100:0, c:net<0?-net/100:0};
   }).filter(r=>r.d||r.c);
   rows.sort((a,b)=>a.code.localeCompare(b.code));
-  const td = round2(rows.reduce((s,r)=>s+r.d,0)), tc = round2(rows.reduce((s,r)=>s+r.c,0));
+  const td = rows.reduce((s,r)=>s+toC(r.d),0)/100, tc = rows.reduce((s,r)=>s+toC(r.c),0)/100;
   return {rows, td, tc};
 }
+/* سلسلة سلامة القيود: كل قيد بيحمل بصمة مربوطة بالقيد اللي قبله. بتكشف التعديل/الحذف اللي بيحصل برّه النظام (مش بديل للأمان الحقيقي من السيرفر) */
+function hash53(str){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+function entryHash(e, prev){ return hash53(prev+"|"+[e.id,e.date,e.cat,e.ref,e.desc,e.by||"",e.at||"",JSON.stringify(e.lines)].join("|")); }
+function verifyJournal(){
+  const bad=[]; let prev="", started=false;
+  ENTRIES.forEach(e=>{
+    if(!e.h){ if(started) bad.push(e.id); return; }
+    started = true;
+    if(e.p!==prev || e.h!==entryHash(e, e.p)) bad.push(e.id);
+    prev = e.h;
+  });
+  return bad;
+}
+/* ترقية: القيود المحفوظة من نسخة أقدم من غير بصمة بتتختم مرة واحدة عند التحميل، وبعدها أي تعديل عليها بيبان */
+(function(){
+  let prev="", changed=false;
+  ENTRIES.forEach(e=>{
+    if(!e.h){ e.by = e.by || "النظام"; e.at = e.at || (String(e.date||TODAY)+"T00:00:00.000Z"); e.p = prev; e.h = entryHash(e, prev); changed = true; }
+    prev = e.h;
+  });
+  if(changed){ try{ persist(); }catch(err){} }
+})();
+/* يرجّع رسالة المشكلة (أو "" لو القيد سليم) */
+function entryProblem(lines, date){
+  const ar = !isEN();
+  if(date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > TODAY)) return ar ? "التاريخ مش صالح أو في المستقبل" : "Invalid or future date";
+  if(SETTINGS.closedThrough && (date||TODAY) <= SETTINGS.closedThrough) return ar ? "الفترة دي مقفولة (لحد " + SETTINGS.closedThrough + ") — سجّل القيد بتاريخ في فترة مفتوحة" : "Period is closed (through " + SETTINGS.closedThrough + ")";
+  if(!Array.isArray(lines) || lines.length < 2) return ar ? "القيد لازم فيه طرفين على الأقل" : "At least two lines required";
+  let d=0, c=0;
+  for(const l of lines){
+    const dd = Number(l.d)||0, cc = Number(l.c)||0;
+    if(dd<0 || cc<0) return ar ? "ممنوع أرقام سالبة" : "Negative amounts not allowed";
+    if(dd>0 && cc>0) return ar ? "السطر الواحد مدين أو دائن، مش الاتنين" : "A line must be debit or credit, not both";
+    if(!COA.some(a=>a.c===l.a)) return ar ? "حساب غير موجود في الدليل" : "Unknown account";
+    d += toC(dd); c += toC(cc);
+  }
+  if(!(d>0)) return ar ? "القيد من غير مبالغ" : "Entry has no amounts";
+  if(d !== c) return ar ? "القيد مش متوازن" : "Entry is not balanced";
+  return "";
+}
 function postEntry(desc, cat, ref, lines, date){
+  lines = (lines||[]).filter(l=>(Number(l.d)||0)||(Number(l.c)||0));
+  const bad = entryProblem(lines, date);
+  if(bad){ postEntry.lastError = bad; return null; }
+  postEntry.lastError = "";
+  lines = lines.map(l=>({a:l.a, d:round2(l.d), c:round2(l.c)}));
   const n = ENTRIES.length + 1;
   const id = "JV-2026-" + String(n).padStart(4,"0");
-  ENTRIES.push({id, date: date||TODAY, cat, ref, desc, lines});
+  const entry = {id, date: date||TODAY, cat, ref, desc, lines, by: SETTINGS.role, at: new Date().toISOString()};
+  let prev = ""; for(let i=ENTRIES.length-1;i>=0;i--){ if(ENTRIES[i].h){ prev = ENTRIES[i].h; break; } }
+  entry.p = prev; entry.h = entryHash(entry, prev);
+  ENTRIES.push(entry);
   persist();
   return id;
+}
+/* ================= إقفال الفترات ================= */
+function lastDayOfMonth(ym){ const [y,m] = ym.split("-").map(Number); return isoLocal(new Date(y, m, 0)); }
+function logPeriod(action, through){
+  SETTINGS.periodLog = (SETTINGS.periodLog||[]).concat([{at:new Date().toISOString(), by:SETTINGS.role, action, through}]).slice(-50);
+}
+function closePeriod(ym){
+  if(!can("تعديل الإعدادات")){ toast(t("gate_perm")); return false; }
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym||"")){ toast(isEN()?"Pick a month":"اختار شهر","bad"); return false; }
+  const last = lastDayOfMonth(ym);
+  if(last >= TODAY){ toast(isEN()?"That month hasn't ended yet":"الشهر ده لسه ماخلصش","bad"); return false; }
+  if(SETTINGS.closedThrough && last <= SETTINGS.closedThrough){ toast(isEN()?"Already closed":"الفترة دي مقفولة بالفعل","bad"); return false; }
+  let d=0,c=0; ENTRIES.filter(e=>e.date<=last).forEach(e=>{ const x=eTotC(e); d+=x.d; c+=x.c; });
+  if(d!==c){ toast(isEN()?"Trial balance not balanced — can't close":"الميزان مش متوازن — مينفعش الإقفال","bad"); return false; }
+  SETTINGS.closedThrough = last; logPeriod("close", last); saveSettings();
+  return last;
+}
+function reopenPeriod(){
+  if(!can("تعديل الإعدادات")){ toast(t("gate_perm")); return false; }
+  const ct = SETTINGS.closedThrough; if(!ct) return false;
+  const d = new Date(ct+"T00:00:00"); const prev = isoLocal(new Date(d.getFullYear(), d.getMonth(), 0));
+  SETTINGS.closedThrough = ENTRIES.some(e=>e.date<=prev) ? prev : "";
+  logPeriod("reopen", SETTINGS.closedThrough||"—"); saveSettings();
+  return true;
+}
+function renderPeriodBar(){
+  const el = document.getElementById("periodBar"); if(!el) return;
+  const ct = SETTINGS.closedThrough, bad = verifyJournal();
+  const prevM = isoLocal(new Date(new Date(TODAY+"T00:00:00").getFullYear(), new Date(TODAY+"T00:00:00").getMonth()-1, 1)).slice(0,7);
+  el.innerHTML = `<span class="pill ${ct?"ok":"info"}">${ct?(isEN()?"Closed through ":"مقفول لحد ")+dmy(ct):(isEN()?"No closed period":"مفيش فترة مقفولة")}</span>
+    <input type="month" id="pcMonth" value="${prevM}" max="${prevM}" style="padding:5px 8px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit">
+    <button class="btn sm" id="pcClose">${isEN()?"Close period":"اقفل الفترة"}</button>
+    ${ct?`<button class="btn sm" id="pcOpen">${isEN()?"Reopen last month":"افتح آخر شهر"}</button>`:""}
+    <span class="pill ${bad.length?"bad":"ok"}" title="${bad.length?esc(bad.join(", ")):""}">${bad.length?(isEN()?"⚠ Entries changed outside the system: ":"⚠ قيود اتعدّلت برّه النظام: ")+bad.length:(isEN()?"✓ Journal integrity OK":"✓ سلامة سلسلة القيود")}</span>`;
+  const bc = document.getElementById("pcClose"), bo = document.getElementById("pcOpen");
+  if(bc) bc.onclick = ()=>{ const ym = document.getElementById("pcMonth").value;
+    confirmSheet(isEN()?"Close period?":"تقفل الفترة؟", isEN()?"No entry can be posted dated on or before the end of that month. Corrections go through reversal entries dated in an open period.":"مفيش قيد هيتسجل بتاريخ في الشهر ده أو قبله. التصحيح بيتم بقيد عكسي بتاريخ في فترة مفتوحة.",
+      ()=>{ const r = closePeriod(ym); if(r){ toast((isEN()?"Closed through ":"اتقفلت لحد ")+dmy(r),"good"); renderJournal(); } }, isEN()?"Close":"اقفل"); };
+  if(bo) bo.onclick = ()=>confirmSheet(isEN()?"Reopen the last closed month?":"تفتح آخر شهر مقفول؟", isEN()?"The action is logged with your role.":"العملية بتتسجل باسم الدور بتاعك.",
+      ()=>{ if(reopenPeriod()){ toast(isEN()?"Reopened":"اتفتحت","good"); renderJournal(); } }, isEN()?"Reopen":"افتح");
+}
+/* عكس قيد: للقيود غير المرتبطة بملف فقط (المرتبطة بملف لازم تتصحح من شاشة الملف) */
+function canReverse(e){ return e && e.ref==="—" && !e.reversedBy && !e.reverses; }
+function reverseEntry(id){
+  if(!can("إضافة قيد")){ toast(t("gate_perm")); return false; }
+  const e = ENTRIES.find(x=>x.id===id);
+  if(!canReverse(e)){ toast(isEN()?"This entry can't be reversed":"القيد ده مينفعش يتعكس","bad"); return false; }
+  const lines = e.lines.map(l=>({a:l.a, d:Number(l.c)||0, c:Number(l.d)||0}));
+  const rid = postEntry((isEN()?"Reversal of ":"عكس قيد ")+e.id+" — "+e.desc, e.cat, "—", lines, TODAY);
+  if(!rid){ toast(postEntry.lastError||"error","bad"); return false; }
+  const r = ENTRIES.find(x=>x.id===rid); r.reverses = e.id; e.reversedBy = rid; persist();
+  return rid;
 }
 function jBal(code){ const tb = trialBalance(); return tb.rows.find(r=>r.code===code) || {d:0,c:0}; }
 function netOf(code){ const r = jBal(code); return round2(r.d - r.c); }
@@ -947,7 +1058,8 @@ let SETTINGS = {
   rate:21, admin:1, months:36, stamp:0, commPct:2, commissionBasis:"amount", dbrCap:50, minAge:21, maxAge:65, exceptionCap:3,
   lateRate:18, lateBasis:365, complaintSlaDays:14, monthlyReportDay:5, graceDays:3, settlePct:2,
   company:"فهمي للتمويل", taxId:"٥٤٢-١١٧-٩٠٣", fraLicense:"FRA-2026-٠٠٨٤",
-  perms:JSON.parse(JSON.stringify(DEF_PERMS)), role:"مدير النظام"
+  perms:JSON.parse(JSON.stringify(DEF_PERMS)), role:"مدير النظام",
+  closedThrough:"", periodLog:[]
 };
 try{ const raw = localStorage.getItem("fahmy_p1_settings"); if(raw) SETTINGS = Object.assign(SETTINGS, JSON.parse(raw)); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem("fahmy_p1_settings", JSON.stringify(SETTINGS)); }catch(e){} }
@@ -1079,7 +1191,7 @@ function fCustomer(f){ return custById(f.cust); }
 function buildSched(f){
   const s = buildSchedule(f.amount, f.months, SETTINGS.rate, SETTINGS.admin);
   const start = f.startDate || TODAY;
-  return s.rows.map(r=>({k:r.k, due:addMonthsISO(start, r.k-1), p:r.p, ic:r.ic, inst:r.inst, status:"due", paidAt:null, ref:null}));
+  return s.rows.map(r=>({k:r.k, due:addMonthsISO(start, r.k-1), p:r.p, ic:r.ic, ad:r.ad||0, inst:r.inst, status:"due", paidAt:null, ref:null}));
 }
 function fSched(f){
   if(!f._sched){ f._sched = buildSched(f); if(f.paid){ Object.keys(f.paid).forEach(k=>{ const row = f._sched[Number(k)-1]; if(row){ row.status="paid"; row.paidAt = f.paid[k].date; row.paidAmt = f.paid[k].amt; } }); } }
@@ -1091,6 +1203,8 @@ function fTotals(f){
 }
 function fDBR(f){ const c = fCustomer(f); const inst = fTotals(f).inst; return round2(inst / Math.max(1,(c.income||1)) * 100); }
 function fUnpaid(f){ return fSched(f).filter(r=>r.status==="due"); }
+/* حصة رسوم الإدارة في القسط — بتتخصم من المحفظة (1100) مش من إيراد الفوايد، بس للملفات اللي الرسوم اتسجلت عليها عند التفعيل */
+function rowAd(f,row){ return f && f.adminBooked ? Math.min(round2(row.ad||0), round2(row.ic||0)) : 0; }
 function fOverdue(f){
   const rows = fUnpaid(f).filter(r=>r.due < TODAY);
   if(!rows.length) return null;
@@ -1216,7 +1330,8 @@ function actActivate(f){
     {a:"4200", d:0, c:comm},
     {a:"4100", d:0, c:admin}
   ]);
-  f.activatedAt = TODAY; f.stage = 8; f.actEntry = id;
+  if(!id) return false;
+  f.activatedAt = TODAY; f.stage = 8; f.actEntry = id; f.adminBooked = true;
   audit(f, "تفعيل الملف — قيد " + id); creditEvent(f, "تفعيل التمويل");
   return id;
 }
@@ -1230,6 +1345,7 @@ function actDisburse(f){
     {a:"2000", d:payable, c:0},
     {a:"1000", d:0, c:payable}
   ]);
+  if(!id){ toast(postEntry.lastError||"error","bad"); return false; }
   f.disbursedAt = TODAY; f.startDate = TODAY; f.disbNo = "DS-2026-" + String(1000+FDATA.indexOf(f)+1).slice(1);
   f.commission = comm; f.adminFee = admin; f.netToMerchant = payable; f.stage = 9; f._sched = null;
   audit(f, "أمر صرف " + f.disbNo + " — صافي " + fmt(payable) + " بعد عمولة " + fmt(comm) + " — قيد " + id);
@@ -1242,16 +1358,53 @@ function lateFee(f){
   const fee = round2(principal * (Number(SETTINGS.lateRate)||0)/100 * o.days / (Number(SETTINGS.lateBasis)||365));
   return Math.min(fee, principal);
 }
+/* ================= عائد التأخير: استحقاق وتحصيل ================= */
+function lateOutstanding(f){ return round2((f.lateAccrued||0) - (f.lateCollected||0)); }
+function accrueLateYield(){
+  if(!guard("إضافة قيد")) return false;
+  const touched = []; let tot = 0;
+  FDATA.forEach(f=>{
+    if(f.stage<9) return;
+    if(!fOverdue(f) && lateOutstanding(f)<=0.004){ f.lateAccrued = 0; f.lateCollected = 0; return; }
+    const delta = round2(lateFee(f) - (f.lateAccrued||0));
+    if(delta>0.004){ touched.push([f,delta]); tot = round2(tot+delta); }
+  });
+  if(!touched.length){ toast(isEN()?"No new late yield to accrue":"مفيش عائد تأخير جديد للاستحقاق"); return false; }
+  const id = postEntry("استحقاق عائد تأخير — " + touched.length + " ملف", "عائد تأخير", "LATE-" + TODAY, [
+    {a:"1150", d:tot, c:0},
+    {a:"4300", d:0, c:tot}
+  ]);
+  if(!id){ toast(postEntry.lastError||"error","bad"); return false; }
+  touched.forEach(([f,dl])=>{ f.lateAccrued = round2((f.lateAccrued||0)+dl); audit(f, "استحقاق عائد تأخير " + fmt(dl) + " — قيد " + id); });
+  saveFiles();
+  return id;
+}
+function collectLateYield(f){
+  if(!guard("تحصيل")) return false;
+  const amt = lateOutstanding(f);
+  if(amt<=0.004){ toast(isEN()?"Nothing accrued to collect":"مفيش عائد تأخير مستحق للتحصيل"); return false; }
+  const id = postEntry("تحصيل عائد تأخير — " + fCustomer(f).name + " (" + f.no + ")", "عائد تأخير", f.no, [
+    {a:"1000", d:amt, c:0},
+    {a:"1150", d:0, c:amt}
+  ]);
+  if(!id){ toast(postEntry.lastError||"error","bad"); return false; }
+  f.lateCollected = round2((f.lateCollected||0)+amt);
+  audit(f, "تحصيل عائد تأخير " + fmt(amt) + " — قيد " + id);
+  saveFiles();
+  return id;
+}
 function collect(f, k, channel){
   if(!guard("تحصيل")) return false;
   const row = fSched(f)[k-1];
   if(!row || row.status==="paid") return false;
   const id = postEntry("تحصيل قسط " + k + " — " + fCustomer(f).name + " (" + f.no + ")" + (channel?" · "+channel:""), "تحصيل", f.no, [
     {a:"1000", d:row.inst, c:0},
-    {a:"1100", d:0, c:row.p},
-    {a:"4000", d:0, c:row.ic}
+    {a:"1100", d:0, c:round2(row.p + rowAd(f,row))},
+    {a:"4000", d:0, c:round2(row.ic - rowAd(f,row))}
   ]);
+  if(!id){ toast(postEntry.lastError||"error","bad"); return false; }
   row.status = "paid"; row.paidAt = TODAY; row.ref = id;
+  if(!fOverdue(f) && lateOutstanding(f)<=0.004){ f.lateAccrued = 0; f.lateCollected = 0; }
   f.paid = f.paid || {}; f.paid[k] = {date:TODAY, amt:row.inst};
   (f.promises||[]).forEach(p=>{ if(p.status==="open" && p.amt<=row.inst) p.status="kept"; });
   audit(f, "تحصيل قسط " + k + " بمبلغ " + fmt(row.inst) + " — قيد " + id);
@@ -1275,7 +1428,7 @@ function reschedule(f, months, reason, noticed){
   if(!guard("تحصيل")) return false;
   if(ruleOn("ScheduleChangeNotice") && !noticed){ toast("الجدولة محتاجة تسجيل إخطار العميل (١٥ يوم)", "bad"); return false; }
   const o = fOverdue(f); if(!o) return false;
-  const remaining = round2(o.rows.reduce((s,r)=>s+r.p,0));
+  const remaining = round2(o.rows.reduce((s,r)=>s+r.p+rowAd(f,r),0));
   o.rows.forEach(r=>{ r.status = "resched"; });
   const start = addMonthsISO(TODAY, 1);
   const per = round2(remaining/months);
@@ -1300,7 +1453,7 @@ function escalate(f, level){
 function addComplaint(f, channel, text){
   f.complaints = f.complaints || [];
   const id = "CMP-" + (100 + (f.complaints.length||0) + FDATA.indexOf(f));
-  f.complaints.unshift({id, at:TODAY, channel, text, status:"open", due:addMonthsISO(TODAY, 0).slice(0,8) + String(Number(TODAY.slice(8,10))+14).padStart(2,"0"), sla:Number(SETTINGS.complaintSlaDays)||14});
+  f.complaints.unshift({id, at:TODAY, channel, text, status:"open", due:addDaysISO(TODAY, Number(SETTINGS.complaintSlaDays)||14), sla:Number(SETTINGS.complaintSlaDays)||14});
   audit(f, "شكوى جديدة " + id + " — " + channel);
   saveFiles(); return id;
 }
@@ -1329,7 +1482,7 @@ function decisionQueue(){
   FDATA.forEach(f=>{ const o=fOverdue(f); if(o) out.push({f, why:(isEN()?"Overdue ":"متأخر ") + o.days + (isEN()?" days":" يوم"), kind:o.days>60?"risk":"ok"}); });
   return out.slice(0,8);
 }
-function last7(){ const days=[]; for(let i=6;i>=0;i--){ const d = addMonthsISO(TODAY, 0); const dt = new Date(TODAY+"T00:00:00"); dt.setDate(dt.getDate()-i); const iso = dt.toISOString().slice(0,10); days.push({iso, v: round2(ENTRIES.filter(e=>e.cat==="تحصيل" && e.date===iso).reduce((s,e)=>s+eTot(e).d,0))}); } return days; }
+function last7(){ const days=[]; for(let i=6;i>=0;i--){ const iso = addDaysISO(TODAY, -i); days.push({iso, v: round2(ENTRIES.filter(e=>e.cat==="تحصيل" && e.date===iso).reduce((s,e)=>s+eTot(e).d,0))}); } return days; }
 function stageCounts(){ const arr = STATIONS.map(()=>0); FDATA.forEach(f=>{ arr[Math.min(f.stage,9)]++; }); return arr; }
 
 /* ================= SCHEDULE BUILDER (flat interest + admin fee) ================= */
@@ -1340,6 +1493,7 @@ function buildSchedule(amount, months, flatPct, adminPct){
   const base = Math.round(total/months*100)/100;
   const pBase = Math.round(amount/months*100)/100;
   const rows = []; let pRemain = amount, iRemain = Math.round((interest+admin)*100)/100;
+  const adBase = Math.round(admin/months*100)/100; let aRemain = admin;
   for(let k=1;k<=months;k++){
     const last = k===months;
     const p = last ? Math.round(pRemain*100)/100 : pBase;
@@ -1347,7 +1501,9 @@ function buildSchedule(amount, months, flatPct, adminPct){
     const ic = Math.round((inst-p)*100)/100;
     pRemain = Math.round((pRemain-p)*100)/100;
     iRemain = Math.round((iRemain-ic)*100)/100;
-    rows.push({k, p, ic, inst, bal:pRemain});
+    const ad = last ? Math.round(aRemain*100)/100 : adBase;
+    aRemain = Math.round((aRemain-ad)*100)/100;
+    rows.push({k, p, ic, inst, bal:pRemain, ad});
   }
   return {amount, months, interest, admin, total, base, rows};
 }
@@ -1715,6 +1871,8 @@ function viewCollect(){
   });
   el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{ const [no,k]=b.dataset.pr.split("|"); promiseSheet(fileBy(no), Number(k)); });
   el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{ const no=b.dataset.rs; reschedSheet(fileBy(no)); });
+  el.querySelectorAll("[data-accrue]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const id = accrueLateYield(); if(id){ toast(t("posted")+" "+id,"good"); } viewCollect(); });
+  el.querySelectorAll("[data-lf]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const id = collectLateYield(fileBy(b.dataset.lf)); if(id){ toast(t("posted")+" "+id,"good"); } viewCollect(); });
   el.querySelectorAll("[data-esc]").forEach(b=>b.onclick=()=>{ const no=b.dataset.esc; escSheet(fileBy(no)); });
   el.querySelectorAll("[data-keep]").forEach(b=>b.onclick=()=>{
     const [no,pid]=b.dataset.keep.split("|"); const f=fileBy(no); const p=(f.promises||[]).find(x=>x.id===pid);
@@ -1748,17 +1906,18 @@ function promiseTable(prom){
   </tbody></table></div>`;
 }
 function lateTable(){
-  const rows = FDATA.filter(f=>f.stage>=9 && fOverdue(f));
+  const rows = FDATA.filter(f=>f.stage>=9 && (fOverdue(f) || lateOutstanding(f)>0.004));
   if(!rows.length) return `<div class="empty">${t("no_data")}</div>`;
-  return `<div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("col_file")}</th><th>${t("col_customer")}</th><th class="r">${t("col_amount")}</th><th>${t("col_days")}</th><th class="r">${isEN()?"Late yield":"عائد تأخير"}</th><th>${t("col_action")}</th></tr></thead><tbody>
-  ${rows.sort((a,b)=>fMaxOverdueDays(b)-fMaxOverdueDays(a)).map(f=>{const o=fOverdue(f);return `<tr data-open="${f.no}"><td class="num">${f.no}</td><td class="name"><b>${nm(fCustomer(f))}</b><span>${esc((f.audit[0]||{}).text||"")}</span></td>
-    <td class="num r">${fmt(o.amount)}</td><td><span class="pill ${o.days>60?"bad":"next"}">${o.days}</span></td><td class="num r">${fmt(lateFee(f))}</td>
-    <td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" data-rs="${f.no}">${t("resched")}</button><button class="btn sm" data-esc="${f.no}">${t("overdue_action")}</button></div></td></tr>`;}).join("")}
+  return `<div style="display:flex;gap:8px;align-items:center;padding:6px 2px 10px;flex-wrap:wrap"><button class="btn sm pri" data-accrue="1">${isEN()?"Post late-yield accrual":"ترحيل استحقاق عائد التأخير"}</button><span class="muted" style="font-size:12px">${isEN()?"Accrued, uncollected: ":"مستحق وغير محصّل: "}<b class="num">${money(round2(rows.reduce((s,f)=>s+lateOutstanding(f),0)))}</b></span></div><div style="overflow:auto"><table class="tbl"><thead><tr><th>${t("col_file")}</th><th>${t("col_customer")}</th><th class="r">${t("col_amount")}</th><th>${t("col_days")}</th><th class="r">${isEN()?"Late yield":"عائد تأخير"}</th><th>${t("col_action")}</th></tr></thead><tbody>
+  ${rows.sort((a,b)=>fMaxOverdueDays(b)-fMaxOverdueDays(a)).map(f=>{const o=fOverdue(f)||{amount:0,days:0};return `<tr data-open="${f.no}"><td class="num">${f.no}</td><td class="name"><b>${nm(fCustomer(f))}</b><span>${esc((f.audit[0]||{}).text||"")}</span></td>
+    <td class="num r">${fmt(o.amount)}</td><td><span class="pill ${o.days>60?"bad":"next"}">${o.days}</span></td><td class="num r">${fmt(lateFee(f))}${lateOutstanding(f)>0.004?`<br><span class="muted" style="font-size:11px">${isEN()?"uncollected ":"غير محصّل "}${fmt(lateOutstanding(f))}</span>`:""}</td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap">${fOverdue(f)?`<button class="btn sm" data-rs="${f.no}">${t("resched")}</button><button class="btn sm" data-esc="${f.no}">${t("overdue_action")}</button>`:""}${lateOutstanding(f)>0.004?`<button class="btn sm pri" data-lf="${f.no}">${isEN()?"Collect late yield":"حصّل عائد التأخير"}</button>`:""}</div></td></tr>`;}).join("")}
   </tbody></table></div>`;
 }
 
 /* ================= JOURNAL ================= */
 function renderJournal(){
+  renderPeriodBar();
   const t2 = jTotals();
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set("jCount", t2.n); set("jDr", fmt(t2.d)); set("jCr", fmt(t2.c));
@@ -1782,10 +1941,20 @@ function renderJournal(){
         <div class="tag">${e.cat}</div><div class="amt num">${money(tt.d)}</div><div class="chev">▾</div></div>
         <div class="lines" hidden><div class="ln h"><span class="acc">${t("col_account")}</span><span class="d">${t("col_debit")}</span><span class="c">${t("col_credit")}</span></div>
         ${e.lines.map(l=>`<div class="ln"><span class="acc"><b>${l.a}</b> ${accName(l.a)}</span><span class="d">${l.d?fmt(l.d):"—"}</span><span class="c">${l.c?fmt(l.c):"—"}</span></div>`).join("")}
-        <div class="ln tot"><span class="acc">${isEN()?"Total":"الإجمالي"}</span><span class="d">${fmt(tt.d)}</span><span class="c">${fmt(tt.c)}</span></div></div>
+        <div class="ln tot"><span class="acc">${isEN()?"Total":"الإجمالي"}</span><span class="d">${fmt(tt.d)}</span><span class="c">${fmt(tt.c)}</span></div>
+        ${e.reversedBy?`<div class="meta" style="padding:6px 2px">${isEN()?"Reversed by ":"اتعكس بقيد "}${esc(e.reversedBy)}</div>`:""}
+        ${e.reverses?`<div class="meta" style="padding:6px 2px">${isEN()?"Reversal of ":"عكس للقيد "}${esc(e.reverses)}</div>`:""}
+        ${canReverse(e)?`<div style="padding:6px 2px"><button class="btn sm" data-rev="${esc(e.id)}">${isEN()?"Reverse entry":"اعكس القيد"}</button></div>`:""}</div>
       </div>`;
     }).join("") : `<div class="empty">${t("no_data")}</div>`;
     box.querySelectorAll(".ent").forEach(row=>row.addEventListener("click",()=>{ row.classList.toggle("open"); row.querySelector(".lines").hidden = !row.classList.contains("open"); }));
+    box.querySelectorAll("[data-rev]").forEach(b=>b.addEventListener("click",ev=>{
+      ev.stopPropagation();
+      const eid = b.dataset.rev;
+      confirmSheet(isEN()?"Reverse this entry?":"تعكس القيد ده؟", esc(eid)+" — "+(isEN()?"a new opposite entry will be posted today; the original stays.":"هيتسجل قيد عكسي النهاردة والقيد الأصلي هيفضل موجود."),
+        ()=>{ const rid = reverseEntry(eid); if(rid){ renderJournal(); viewDash(); renderReports(); toast((isEN()?"Reversed — entry ":"اتعكس — قيد ")+rid,"good"); } },
+        isEN()?"Reverse":"اعكس");
+    }));
   }
   const tb = trialBalance();
   const tbEl = document.getElementById("tb");
@@ -2544,6 +2713,7 @@ function repSheet(id){
       {a:"5310", d:comm, c:0},
       {a:"2200", d:0, c:comm}
     ]);
+    if(!jid){ toast(postEntry.lastError||"error","bad"); return; }
     audit(r, "ترحيل عمولة " + fmt(comm) + " — قيد " + jid);
     toast((isEN()?"Posted ":"اترحّل ")+jid,"good");
     closeSheet(); viewSales();
@@ -2747,6 +2917,7 @@ function hrPostPayroll(){
     {a:"5100", d:total, c:0},
     {a:"2200", d:0, c:total}
   ]);
+  if(!jid){ toast(postEntry.lastError||"error","bad"); return; }
   toast((isEN()?"Payroll posted ":"الرواتب اترحّلت ")+jid,"good");
   viewHr();
 }
@@ -2830,11 +3001,14 @@ function settleFile(f){
   if(!guard("تحصيل")) return false;
   if(f.closed) return false;
   const q = settleQuote(f);
+  const waived = round2(fSched(f).filter(r=>r.status==="due").reduce((s,r)=>s+rowAd(f,r),0));
   const id = postEntry("تسوية مبكرة — " + fCustomer(f).name + " (" + f.no + ")", "تحصيل", f.no, [
     {a:"1000", d:q.total, c:0},
-    {a:"1100", d:0, c:q.principal},
+    {a:"4100", d:waived, c:0},
+    {a:"1100", d:0, c:round2(q.principal + waived)},
     {a:"4200", d:0, c:q.commission}
   ]);
+  if(!id){ toast(postEntry.lastError||"error","bad"); return false; }
   fSched(f).forEach(r=>{ if(r.status==="due"){ r.status="paid"; r.paidAt = TODAY; r.settled = true; } });
   f.closed = true; f.closedAt = TODAY; f.settleId = id; f.settleAmt = q.total; f.settleComm = q.commission;
   audit(f, "تسوية مبكرة بمبلغ " + fmt(q.total) + " — قيد " + id);
@@ -3202,9 +3376,14 @@ function addLineRow(a,d,c){
   recalc();
 }
 function modalTotals(){
-  let d=0,c=0;
-  document.querySelectorAll("#mLines .mrow").forEach(r=>{ const i = r.querySelectorAll("input"); d += Number(i[0].value)||0; c += Number(i[1].value)||0; });
-  return {d:round2(d), c:round2(c)};
+  let d=0,c=0,bad="";
+  document.querySelectorAll("#mLines .mrow").forEach(r=>{
+    const i = r.querySelectorAll("input"); const dd = Number(i[0].value)||0, cc = Number(i[1].value)||0;
+    if(dd<0||cc<0) bad = isEN()?"No negative amounts":"ممنوع أرقام سالبة";
+    else if(dd>0&&cc>0&&!bad) bad = isEN()?"Debit or credit per line, not both":"السطر مدين أو دائن بس";
+    d += toC(dd); c += toC(cc);
+  });
+  return {d:d/100, c:c/100, bad};
 }
 function recalc(){
   const t2 = modalTotals();
@@ -3212,10 +3391,11 @@ function recalc(){
   document.getElementById("mCr").textContent = fmt(t2.c);
   const diff = round2(t2.d-t2.c);
   const el = document.getElementById("mDiff");
-  if(t2.d===0 && t2.c===0){ el.textContent = isEN()?"Enter amounts":"اكتب المبالغ"; el.style.color = "var(--muted)"; }
+  if(t2.bad){ el.textContent = t2.bad; el.style.color = "var(--red)"; }
+  else if(t2.d===0 && t2.c===0){ el.textContent = isEN()?"Enter amounts":"اكتب المبالغ"; el.style.color = "var(--muted)"; }
   else if(diff===0){ el.textContent = isEN()?"Balanced ✓":"متوازن ✓"; el.style.color = "var(--green)"; }
   else { el.textContent = (isEN()?"Difference ":"الفرق ") + fmt(Math.abs(diff)); el.style.color = "var(--red)"; }
-  const save = document.getElementById("mSave"); const ok = diff===0 && t2.d>0;
+  const save = document.getElementById("mSave"); const ok = diff===0 && t2.d>0 && !t2.bad;
   save.disabled = !ok; save.style.opacity = ok?"1":".5";
 }
 document.getElementById("newEntry").onclick = ()=>{
@@ -3229,17 +3409,19 @@ document.getElementById("mAdd").onclick = ()=>addLineRow();
 document.getElementById("mCancel").onclick = ()=>mask.classList.remove("on");
 mask.addEventListener("click", e=>{ if(e.target===mask) mask.classList.remove("on"); });
 document.getElementById("mSave").onclick = ()=>{
-  const t2 = modalTotals(); if(t2.d!==t2.c || t2.d<=0) return;
+  const t2 = modalTotals(); if(t2.bad || t2.d!==t2.c || t2.d<=0) return;
   const desc = document.getElementById("mDesc").value.trim() || (isEN()?"Manual entry":"قيد يدوي");
   const date = document.getElementById("mDate").value || TODAY;
   const lines = [];
   document.querySelectorAll("#mLines .mrow").forEach(r=>{
     const a = r.querySelector("select").value; const i = r.querySelectorAll("input");
-    const d = Number(i[0].value)||0, c = Number(i[1].value)||0;
+    const d = round2(i[0].value), c = round2(i[1].value);
     if(d||c) lines.push({a,d,c});
   });
-  postEntry(desc, "يدوي", "—", lines, date);
-  mask.classList.remove("on"); renderJournal(); viewDash(); viewReports(); toast(t("posted"),"good");
+  if(!can("إضافة قيد")){ toast(t("gate_perm")); return; }
+  const jid = postEntry(desc, "يدوي", "—", lines, date);
+  if(!jid){ toast(postEntry.lastError || "error", "bad"); return; }
+  mask.classList.remove("on"); renderJournal(); viewDash(); renderReports(); toast(t("posted"),"good");
 };
 document.getElementById("jFilter").addEventListener("click", ev=>{
   const b = ev.target.closest(".fchip"); if(!b) return;
@@ -3359,7 +3541,8 @@ applyLang();
 renderRoles(); gate();
 show("room");
 renderJournal(); renderReports();
-window.ERP = {ACC:COA, ENTRIES:()=>ENTRIES, jTotals, trialBalance, eTot, buildSchedule, SCHED:{rows:[]}, fmt, money, renderJournal, renderSchedule:()=>{}, FDATA:()=>FDATA, fileBy, collect, actActivate, actDisburse, actDecision, actSign, lateFee, docsComplete};
+/* خطاف الاختبار (t3.mjs) — بيستدعي الدوال من غير UI */
+window.ERP = {ACC:COA, ENTRIES:()=>ENTRIES, jTotals, trialBalance, eTot, buildSchedule, SCHED:{rows:[]}, fmt, money, renderJournal, renderSchedule:()=>{}, FDATA:()=>FDATA, fileBy, collect, actActivate, actDisburse, actDecision, actSign, lateFee, docsComplete, verifyJournal, entryProblem, postEntry, lateOutstanding, accrueLateYield, collectLateYield, closePeriod, reverseEntry, toC, round2};
 window.ERP2 = {SETTINGS, can, applySettings, renderReports, AGING:agingRows(), RULES, rule, t, setLang, show};
 
 </script>
