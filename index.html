@@ -4192,6 +4192,17 @@ const SB_URL = "https://hamrordnblcdsqjnonrl.supabase.co";
 const SB_KEY = "sb_publishable_lxpjfzxQseAhF9vPCMvp6Q_MsA9LSCj";
 let SB_STATE = "idle";  /* idle | offline | ok | error */
 function sbHeaders(){ return {apikey:SB_KEY, Authorization:"Bearer "+SB_KEY, "Content-Type":"application/json"}; }
+const SB_FN = SB_URL + "/functions/v1/sign-doc";
+/* روابط موقّعة مؤقتة (120 ثانية) لمستندات طلب الـQR — بتتجدد كل ما الشاشة تفتح، ومبتتخزنش */
+async function signedDocs(intakeId){
+  if(!intakeId || !navigator.onLine) return [];
+  try{
+    const r = await fetch(SB_FN, {method:"POST", headers:sbHeaders(), body:JSON.stringify({intakeId})});
+    if(!r.ok) return [];
+    const j = await r.json();
+    return Array.isArray(j.docs) ? j.docs : [];
+  }catch(e){ return []; }
+}
 async function pullIntake(){
   if(!navigator.onLine){ SB_STATE = "offline"; return 0; }
   try{
@@ -4866,6 +4877,7 @@ function viewJourney(){
   if(FILE_TAB==="docs"){
     const fb = el.querySelector(".fbody"); if(fb) fb.style.display = "none";
     el.insertAdjacentHTML("beforeend", docsPanel(f));
+    if(f.intakeId) loadQrDocs(f);
   }
   el.querySelectorAll("[data-ftab]").forEach(b=>b.onclick=()=>{ FILE_TAB = b.dataset.ftab; viewJourney(); });
   el.querySelectorAll(".stop").forEach(b=>b.onclick=()=>stationSheet(f, Number(b.dataset.i)));
@@ -4890,6 +4902,10 @@ function docsPanel(f){
         <p>${isEN()?"Tap any page to open it large. Approval is blocked while a mandatory page is missing or rejected.":"اضغط أي ورقة تفتحها كبيرة. الموافقة مقفولة طول ما فيه ورقة إجبارية ناقصة أو مرفوضة."}</p></div>
       <span class="pill fut" title="${isEN()?"Placeholder artwork, not real customer data":"رسومات تجريبية، مش بيانات عميل حقيقي"}">${isEN()?"demo images":"صور تجريبية"}</span>
     </div>
+    ${f.intakeId?`<div class="docs-h" style="padding-top:0"><div><h3>${isEN()?"Documents uploaded from the request page":"مستندات رفعها العميل من صفحة الطلب"}</h3>
+      <p>${isEN()?"Live from secure storage. Each link is temporary (2 minutes) and is fetched again every time you open this tab.":"مباشرة من التخزين الآمن. كل رابط مؤقت (دقيقتين) وبيتجدد كل ما تفتح التاب."}</p></div>
+      <span class="pill fut">${isEN()?"private bucket":"بكت خاص"}</span></div>
+    <div class="dgrid" id="qrDocs"><div class="muted" style="padding:0 12px 12px;font-size:12px">${isEN()?"Loading secure links…":"بيجيب الروابط الآمنة…"}</div></div>`:``}
     ${miss.length?`<div class="notice bad" style="margin:0 12px 10px">${isEN()?"Approval blocked — missing/rejected: ":"الموافقة مقفولة — ناقص أو مرفوض: "}${miss.map(x=>x.code).join(", ")}</div>`:``}
     ${!any?`<div class="empty" style="padding:26px 12px">${isEN()?"No documents on this file yet — nothing was uploaded and the demo is offline.":"مفيش مستندات على الملف ده لسه — مفيش حاجة اترفعت والنسخة دي أوفلاين."}</div>`:``}
     <div class="dgrid">
@@ -4912,6 +4928,23 @@ function docsPanel(f){
     </div>
     ${rej.length?`<div class="muted" style="padding:0 12px 12px;font-size:11.5px">${isEN()?"A rejection always needs a written reason — it shows on the card.":"الرفض لازم يكون بسببه المكتوب — وبيبان على الكارت."}</div>`:``}
   </div>`;
+}
+const QR_DOC_NAMES = {id_front:"صورة البطاقة — وش", id_back:"صورة البطاقة — ضهر", income_proof:"إثبات الدخل"};
+function qrDocName(k){ return isEN() ? String(k).replace(/_/g," ") : (QR_DOC_NAMES[k] || k); }
+async function loadQrDocs(f){
+  const box = document.getElementById("qrDocs");
+  if(!box) return;
+  const docs = await signedDocs(f.intakeId);
+  if(!box.isConnected) return;
+  if(!docs.length){
+    box.innerHTML = `<div class="muted" style="padding:0 12px 12px;font-size:12px">${isEN()?"No uploaded documents, or the secure link could not be created right now.":"مفيش مستندات مرفوعة، أو الرابط الآمن مش اتولد دلوقتي."}</div>`;
+    return;
+  }
+  box.innerHTML = docs.map(d=>`<div class="dcard">
+    <div class="dthumb"><img src="${d.url}" alt="${esc(d.name)}" data-zoom="${d.url}"><span class="pill ok">${isEN()?"secure":"آمن"}</span></div>
+    <div class="dmeta"><b>${esc(qrDocName(d.name))}</b><small>${isEN()?"link valid 2 minutes":"الرابط صالح دقيقتين"}</small></div>
+  </div>`).join("");
+  box.querySelectorAll("[data-zoom]").forEach(img=>img.onclick=()=>docZoom(img.dataset.zoom));
 }
 function docZoom(src){
   let m = document.getElementById("zoomMask");
