@@ -990,12 +990,57 @@ h1,h2,h3,h4{color:var(--c-navy)}
   .rkpis,.g4{gap:9px}
 }
 
+/* ===== الشريط العلوي: شارة الدور ===== */
+.rolechip{display:inline-flex;align-items:center;gap:6px;background:#FFF3E6;border:1px solid #FDDCC0;color:#C2410C;border-radius:999px;padding:5px 11px;font-weight:800;font-size:11.5px;white-space:nowrap}
+.rolechip i{font-style:normal;font-size:9px;opacity:.8}
+@media(max-width:720px){ .rolechip{padding:4px 9px;font-size:10.5px} .rolepick{display:none} }
+
+/* ===== ملفاتي (مندوب المبيعات) ===== */
+.myhead{display:flex;gap:12px;align-items:center;background:linear-gradient(150deg,#12314F,#0E2740);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
+.myhead .av{width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,#FB923C,#F97316);display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 auto}
+.myhead h2{font-size:17px;margin:0;color:#fff}
+.myhead small{color:#A9C0D6;font-size:11.5px;font-weight:700}
+.myhead .sp{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:620px){ .myhead .sp{margin-inline-start:0;width:100%} .myhead .sp .btn{flex:1} }
+
+/* ===== مودال الطلب الجديد ===== */
+.modal.sale{max-width:720px}
+.salehd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.salehd h3{margin:0;font-size:16px}
+.salehd .sx{margin-inline-start:auto;border:0;background:#F3F4F6;border-radius:10px;width:30px;height:30px;font-size:16px;cursor:pointer;color:#374151}
+.salep{font-size:12px;color:#6B7A90;margin:0 0 10px;line-height:1.6}
+.salegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){ .salegrid{grid-template-columns:1fr} .modal.sale{max-width:100%} }
+
+/* ===== جدول الأقسام لكل دور ===== */
+.secwrap{overflow:auto;border:1px solid #EFE3D2;border-radius:12px;background:#fff}
+.tbl.secx th.c,.tbl.secx td.c{text-align:center;white-space:nowrap;font-size:11px}
+.tbl.secx .c.y{color:#0F766E;font-weight:900}
+.tbl.secx .c.n{color:#C2410C;font-weight:900}
+.tbl.secx span.c{cursor:pointer;display:inline-block;min-width:18px}
+
+/* ===== قائمة ملفات المندوب (كروت مش جدول) ===== */
+.mflist{display:grid;gap:10px;padding:12px}
+.mfitem{border:1px solid #EFE3D2;border-radius:14px;padding:12px;background:#fff;display:grid;gap:6px}
+.mftop{display:flex;align-items:center;gap:8px}
+.mftop b{font-size:12.5px;color:#0E2740}
+.mftop .pill{margin-inline-start:auto}
+.mfname{font-size:14px;font-weight:800;color:#10233C}
+.mfmeta{font-size:11.5px;color:#6B7A90;font-weight:700}
+.mfmeta b{color:#10233C}
+.mfstage{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800}
+.mfstage .mfs{background:#F7F1E6;color:#8A5A17;border-radius:999px;padding:3px 9px}
+.mfstage .mfo{color:#4A5C72}
+.mfact{display:flex;justify-content:flex-start}
+@media(min-width:700px){ .mflist{grid-template-columns:1fr 1fr} }
+
 </style></head>
 <body>
 
 <aside class="side" id="side">
   <div class="sbrand"><div class="lg">ف</div><div><b data-i18n="app">نظام فهمي للتمويل</b><small data-i18n="tag">نظام إدارة التمويل الاستهلاكي</small></div></div>
   <div class="grp" data-i18n="grp_work">العمل اليومي</div>
+  <button class="nv" id="tabMyFiles" data-nav="myfiles"><i>◉</i><span data-i18n="nav_myfiles">ملفاتي</span></button>
   <button class="nv on" id="tabRoom" data-nav="room"><i>▦</i><span data-i18n="nav_dash">غرفة القيادة</span></button>
   <button class="nv" id="tabFiles" data-nav="files"><i>▤</i><span data-i18n="nav_files">الملفات</span><b class="ncount" id="navFilesCount">0</b></button>
   <button class="nv" id="tabCustomers" data-nav="customers"><i>☺</i><span data-i18n="nav_customers">العملاء</span></button>
@@ -1031,6 +1076,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
       <span class="chip live"><b></b><span data-i18n="live">مباشر</span></span>
       <span class="chip hide-s" id="dateChip">السبت ١٩ ديسمبر</span>
       <div class="langs"><button id="langAr" class="on">ع</button><button id="langEn">EN</button></div>
+      <span class="rolechip" id="roleChip" title="الدور الحالي — بيحدد الأقسام والأزرار المسموحة"><i>◉</i><b id="roleChipName">مدير النظام</b></span>
       <div class="rolepick"><span data-i18n="role">الدور</span> <select id="roleSel"></select></div>
     </div>
   </div>
@@ -1039,6 +1085,7 @@ h1,h2,h3,h4{color:var(--c-navy)}
 
   <div class="wrap">
     <div class="view on" id="vRoom"></div>
+    <div class="view" id="vMyFiles"></div>
     <div class="view" id="vFiles"></div>
     <div class="view" id="vCustomers"></div>
     <div class="view" id="vInst"></div>
@@ -1143,7 +1190,7 @@ const isEN = () => LANG === "en";
 const T = {
   app:"نظام فهمي للتمويل|Fahmy Finance System",
   tag:"نظام إدارة التمويل الاستهلاكي|Consumer finance management",
-  nav_dash:"غرفة القيادة|Command room", nav_files:"الملفات|Files",
+  nav_dash:"غرفة القيادة|Command room", nav_myfiles:"ملفاتي|My files", nav_files:"الملفات|Files",
   nav_customers:"العملاء|Customers",
   nav_inst:"الأقساط|Installments",
   nav_sales:"المبيعات|Sales",
@@ -1423,18 +1470,57 @@ function jBal(code){ const tb = trialBalance(); return tb.rows.find(r=>r.code===
 function netOf(code){ const r = jBal(code); return round2(r.d - r.c); }
 
 /* ================= SETTINGS ================= */
-const ROLES = ["مدير النظام","ائتمان","تفعيل","تحصيل","محاسب"];
-const ROLES_EN = {"مدير النظام":"Admin","ائتمان":"Credit","تفعيل":"Activation","تحصيل":"Collections","محاسب":"Accountant"};
+const ROLES = ["مدير النظام","مندوب مبيعات","ائتمان","تفعيل","تحصيل","محاسب"];
+const ROLES_EN = {"مدير النظام":"Admin","مندوب مبيعات":"Sales rep","ائتمان":"Credit","تفعيل":"Activation","تحصيل":"Collections","محاسب":"Accountant"};
+/* ===== الأقسام — المصدر بتاع مين بيشوف إيه ===== */
+const SECTIONS = [
+  {k:"room", n:"غرفة القيادة", nEn:"Command room"},
+  {k:"myfiles", n:"ملفاتي", nEn:"My files"},
+  {k:"files", n:"الملفات", nEn:"Files"},
+  {k:"customers", n:"العملاء", nEn:"Customers"},
+  {k:"inst", n:"الأقساط", nEn:"Installments"},
+  {k:"file", n:"ملف كرحلة", nEn:"File journey"},
+  {k:"disb", n:"أوامر الصرف", nEn:"Payout orders"},
+  {k:"settle", n:"التسوية والإغلاق", nEn:"Settlement"},
+  {k:"contract", n:"التعاقد والتوقيع", nEn:"Contract & signing"},
+  {k:"collect", n:"التحصيل والمتأخرات", nEn:"Collections"},
+  {k:"sales", n:"المبيعات", nEn:"Sales"},
+  {k:"hr", n:"الموارد البشرية", nEn:"HR"},
+  {k:"journal", n:"اليومية", nEn:"Journal"},
+  {k:"coa", n:"دليل الحسابات", nEn:"Chart of accounts"},
+  {k:"reports", n:"التقارير", nEn:"Reports"},
+  {k:"compliance", n:"الامتثال واللوائح", nEn:"Compliance"},
+  {k:"risk", n:"الريسك والسكورينج", nEn:"Risk & scoring"},
+  {k:"perms", n:"الصلاحيات", nEn:"Permissions"},
+  {k:"settings", n:"الإعدادات", nEn:"Settings"}
+];
+const ALL_SECTIONS = SECTIONS.map(x=>x.k);
+const DEF_VIEWS = {
+  "مدير النظام": ALL_SECTIONS.slice(),
+  "مندوب مبيعات": ["myfiles","customers","file"],
+  "ائتمان": ["room","files","customers","inst","file","risk","reports","compliance"],
+  "تفعيل": ["room","files","customers","inst","file","disb","contract","reports"],
+  "تحصيل": ["room","files","customers","inst","collect","settle","reports"],
+  "محاسب": ["room","files","inst","disb","settle","journal","coa","reports","compliance"]
+};
+function roleAllows(v){ if(SETTINGS.role==="مدير النظام") return true; const a=(SETTINGS.views||{})[SETTINGS.role]; return a ? a.indexOf(v)>=0 : true; }
+function landingFor(r){ if(r==="مندوب مبيعات") return "myfiles"; const a=(SETTINGS.views||{})[r]; if(!a) return "room"; return a.indexOf("room")>=0 ? "room" : (a[0]||"room"); }
 const PERMS = ["إضافة قيد","اعتماد استثناء","تفعيل ملف","تحصيل","تعديل الإعدادات"];
 const PERMS_EN = ["Add entry","Approve exception","Activate file","Collect","Edit settings"];
-const DEF_PERMS = {"مدير النظام":[1,1,1,1,1],"ائتمان":[0,1,0,0,0],"تفعيل":[0,0,1,0,0],"تحصيل":[0,0,0,1,0],"محاسب":[1,0,0,0,0]};
+const DEF_PERMS = {"مدير النظام":[1,1,1,1,1],"مندوب مبيعات":[0,0,0,0,0],"ائتمان":[0,1,0,0,0],"تفعيل":[0,0,1,0,0],"تحصيل":[0,0,0,1,0],"محاسب":[1,0,0,0,0]};
 let SETTINGS = {
   rate:21, admin:1, months:36, stamp:0, commPct:2, commissionBasis:"amount", dbrCap:50, minAge:21, maxAge:65, exceptionCap:3,
   lateRate:18, lateBasis:365, complaintSlaDays:14, monthlyReportDay:5, graceDays:3, settlePct:2,
   company:"فهمي للتمويل", taxId:"٥٤٢-١١٧-٩٠٣", fraLicense:"FRA-2026-٠٠٨٤",
-  perms:JSON.parse(JSON.stringify(DEF_PERMS)), role:"مدير النظام",
+  perms:JSON.parse(JSON.stringify(DEF_PERMS)), views:JSON.parse(JSON.stringify(DEF_VIEWS)), role:"مدير النظام", repId:"R-01",
   closedThrough:"", periodLog:[]
 };
+/* دمج إعدادات قديمة محفوظة من غير ما نكسر الحقول الجديدة */
+if(!SETTINGS.views || typeof SETTINGS.views!=="object") SETTINGS.views = JSON.parse(JSON.stringify(DEF_VIEWS));
+Object.keys(DEF_VIEWS).forEach(r=>{ if(!Array.isArray(SETTINGS.views[r])) SETTINGS.views[r]=DEF_VIEWS[r].slice(); });
+if(!SETTINGS.perms || !SETTINGS.perms["مندوب مبيعات"]) { SETTINGS.perms = SETTINGS.perms||{}; SETTINGS.perms["مندوب مبيعات"]=[0,0,0,0,0]; }
+if(ROLES.indexOf(SETTINGS.role)<0) SETTINGS.role = "مدير النظام";
+if(!SETTINGS.repId) SETTINGS.repId = "R-01";
 try{ const raw = localStorage.getItem("fahmy_p1_settings"); if(raw) SETTINGS = Object.assign(SETTINGS, JSON.parse(raw)); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem("fahmy_p1_settings", JSON.stringify(SETTINGS)); }catch(e){} }
 function can(perm){ const i = PERMS.indexOf(perm); if(i<0) return true; return !!(SETTINGS.perms[SETTINGS.role]||[])[i]; }
@@ -1456,6 +1542,12 @@ const CUSTOMERS = [
   {id:"C-0971", name:"نادية سمير", nameEn:"Nadia Samir", nat:"٢٩٢٠٩٠٧٧٨٨٩٩", phone:"0102 666 7788", income:9600, obligations:700, score:615, employer:"حضانة براعم", age:34, branch:"الدقي", rep:"مي عبد العزيز"},
   {id:"C-0955", name:"أحمد عبد الله", nameEn:"Ahmed Abdullah", nat:"٢٨١٠٢١١٢٢٣٣٤", phone:"0129 777 8899", income:19000, obligations:2400, score:598, employer:"نقل ثقيل", age:45, branch:"المهندسين", rep:"إسلام فؤاد"}
 ];
+/* العملاء اللي اتضافوا من مندوب المبيعات بيعيشوا بعد الـreload */
+try{
+  const sc = localStorage.getItem("fahmy_custs");
+  if(sc){ const arr = JSON.parse(sc); if(Array.isArray(arr) && arr.length){ CUSTOMERS.length = 0; arr.forEach(c=>CUSTOMERS.push(c)); } }
+}catch(e){}
+
 const MERCHANTS = [
   {id:"M-01", name:"تكنو ستور", nameEn:"Techno Store", commission:2, bank:"بنك مصر — ١٠٠٠٢٣٤٥٦٧", branch:"المهندسين"},
   {id:"M-02", name:"هاي تك", nameEn:"Hi Tech", commission:2.5, bank:"بنك القاهرة — ٢٠٠٠٩٨٧٦٥", branch:"الدقي"},
@@ -1490,7 +1582,7 @@ const REQ_DOCS = [
   {code:"DOC-06", n:"إقرار استلام نسخة العقد", nEn:"Contract copy receipt acknowledgment"}
 ];
 const STATIONS = [
-  {k:"طلب", kEn:"Request", t:"استقبال الطلب", tEn:"Request intake"},
+  {k:"المندوب", kEn:"Sales", t:"مندوب المبيعات — تسجيل الطلب", tEn:"Sales rep — request intake"},
   {k:"تحقق", kEn:"KYC", t:"التحقق من الهوية", tEn:"Identity verification"},
   {k:"استعلام", kEn:"Bureau", t:"الاستعلام الائتماني", tEn:"Credit bureau inquiry"},
   {k:"دراسة", kEn:"Study", t:"دراسة الائتمان", tEn:"Credit study"},
@@ -1556,6 +1648,12 @@ const FILES = [
 let FDATA = FILES;
 try{ const raw = localStorage.getItem("fahmy_files"); if(raw) FDATA = JSON.parse(raw); }catch(e){}
 function saveFiles(){ try{ localStorage.setItem("fahmy_files", JSON.stringify(FDATA)); }catch(e){} }
+function saveCustomers(){ try{ localStorage.setItem("fahmy_custs", JSON.stringify(CUSTOMERS)); }catch(e){} }
+function nextFileNo(){
+  let max = 0;
+  FDATA.forEach(f=>{ const m = /^FL-\d{4}-(\d+)$/.exec(f.no||""); if(m) max = Math.max(max, Number(m[1])); });
+  return "FL-2026-"+String(max+1).padStart(4,"0");
+}
 function fileBy(no){ return FDATA.find(f=>f.no===no); }
 function custById(id){ return CUSTOMERS.find(c=>c.id===id) || {name:id, nameEn:id, income:1, obligations:0, score:0, age:30, branch:"", rep:"", nat:"", phone:"", employer:""}; }
 function prodById(id){ return PRODUCTS.find(p=>p.id===id) || {name:id, nameEn:id, price:0, merchant:"M-01"}; }
@@ -2133,7 +2231,7 @@ function viewJourney(){
 function stationDesc(f){
   const c = fCustomer(f), o = fOverdue(f);
   if(f.rejected) return isEN()? "Rejected — rejection code "+f.rejected+" (installment-to-income above the cap).":"مرفوض — كود الرفض "+f.rejected+" (نسبة القسط للدخل فوق السقف).";
-  if(f.stage===0) return isEN()?"Request registered with file code, channel and sales rep.":"الطلب متسجل بكود ملف وقناة ومندوب.";
+  if(f.stage===0) return isEN()?"The sales rep registered the customer and the order (product, merchant, amount, term, down payment). Nothing moves to credit until the rep hands it over.":"مندوب المبيعات سجّل العميل والطلب (المنتج، التاجر، المبلغ، المدة، المقدم). مفيش حاجة بتتحوّل للائتمان غير لما المندوب يسلّمه.";
   if(f.stage===1) return isEN()?"Verify the national ID, OTP and ID photo before anything else.":"تحقق من الرقم القومي وOTP وصورة البطاقة قبل أي خطوة.";
   if(f.stage===2) return isEN()?"Record the I-Score inquiry result — no approval without it.":"سجّل نتيجة استعلام I-Score — مفيش موافقة من غيره.";
   if(f.stage===3) return isEN()?"Credit study: DBR must stay within the configured cap; exceptions need the credit manager.":"دراسة الائتمان: نسبة القسط للدخل لازم تفضل داخل السقف، والاستثناء محتاج مدير ائتمان.";
@@ -2146,10 +2244,15 @@ function stationDesc(f){
   return isEN()?"In repayment — schedule is live and collections read from it.":"تحت السداد — الجدول شغال والتحصيل بيقرأ منه.";
 }
 function journeyActions(f){
-  const b = (id,label,cls)=>`<button class="btn ${cls||""}" data-act="${id}">${label}</button>`;
+  const NEED = {activate:"تفعيل ملف", disb:"تفعيل ملف", collect:"تحصيل", approve:"اعتماد استثناء", exception:"اعتماد استثناء", reject:"اعتماد استثناء"};
+  const b = (id,label,cls)=>{
+    const need = NEED[id];
+    if(need && !can(need)) return `<button class="btn" disabled title="${(isEN()?"This role cannot do it — needs the permission: ":"الدور الحالي مش مسموح له — محتاج صلاحية: ")+need}">${label}</button>`;
+    return `<button class="btn ${cls||""}" data-act="${id}">${label}</button>`;
+  };
   if(f.rejected) return `<button class="btn ghost" data-act="reopen">${isEN()?"Re-open study":"إعادة فتح الدراسة"}</button>`;
   switch(f.stage){
-    case 0: return b("intake", isEN()?"Confirm request":"تأكيد الطلب", "pri");
+    case 0: return b("intake", isEN()?"Hand to credit":"حوّل للائتمان", "pri");
     case 1: return b("verify", isEN()?"Confirm identity":"تأكيد الهوية", "pri");
     case 2: return b("inquiry", isEN()?"Record I-Score inquiry":"تسجيل استعلام I-Score", "pri");
     case 3: return b("approve", t("approve"), "pri") + b("exception", t("exception")) + b("reject", t("reject"), "danger");
@@ -2165,7 +2268,7 @@ function bindJourneyActions(f){
   document.querySelectorAll("#vFile [data-act]").forEach(btn=>{
     btn.onclick = ()=>{
       const a = btn.dataset.act;
-      if(a==="intake"){ f.stage=1; audit(f,"طلب مؤكد — قناة: مندوب ميداني"); saveFiles(); viewJourney(); return; }
+      if(a==="intake"){ f.stage=1; audit(f, "اتحوّل للائتمان"+(fCustomer(f).rep?" — مندوب: "+fCustomer(f).rep:"")); saveFiles(); viewJourney(); toast(isEN()?"File is with credit":"الملف بقى عند الائتمان","good"); return; }
       if(a==="verify"){ actVerify(f); saveFiles(); viewJourney(); return; }
       if(a==="inquiry"){ actInquiry(f); saveFiles(); viewJourney(); return; }
       if(a==="approve"){ actDecision(f,"approve"); saveFiles(); viewJourney(); return; }
@@ -2504,9 +2607,12 @@ function viewSettings(){
       </div>
     </div>
     <div class="tabpane" id="stRoles">
-      <div class="jhead"><div><h2 style="font-size:15px">${isEN()?"Roles & permissions — 5 roles":"الصلاحيات — 5 أدوار"}</h2><p>${isEN()?"Click any cell to grant or revoke.":"اضغط أي خلية تفتح أو تقفل الصلاحية."}</p></div></div>
+      <div class="jhead"><div><h2 style="font-size:15px">${isEN()?"Action permissions — 6 roles":"صلاحيات الإجراءات — 6 أدوار"}</h2><p>${isEN()?"Click any cell to grant or revoke.":"اضغط أي خلية تفتح أو تقفل الصلاحية."}</p></div></div>
       <div class="roles" id="roles"></div>
       <div class="note">${isEN()?"Current role:":"الدور الحالي:"} <b id="curRoleLbl">${roleName(SETTINGS.role)}</b></div>
+      <div class="jhead" style="margin-top:18px"><div><h2 style="font-size:15px">${isEN()?"Sections per role — this table is the source":"الأقسام لكل دور — الجدول ده هو المصدر"}</h2>
+        <p>${isEN()?"Every cell you close here disappears from that role's menu, and the top-bar role switch shows exactly this.":"كل خلية تقفلها هنا بيختفي القسم من قائمة الدور ده، ومفتاح الدور في الشريط العلوي بيعرض اللي في الجدول بالظبط."}</p></div></div>
+      <div class="secwrap" id="roleSections"></div>
     </div>
   </div>`;
   el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{
@@ -2529,7 +2635,7 @@ function viewSettings(){
     SETTINGS.fraLicense = document.getElementById("cFra").value;
     saveSettings(); toast(isEN()?"Saved":"اتحفظ","good");
   };
-  renderRoles();
+  renderRoles(); renderRoleSections();
 }
 function applySettings(){
   const g = id => document.getElementById(id);
@@ -2563,6 +2669,27 @@ function renderRoles(){
       if(!can("تعديل الإعدادات")){ toast(t("gate_perm"),"bad"); return; }
       SETTINGS.perms[r][i] = SETTINGS.perms[r][i] ? 0 : 1;
       saveSettings(); renderRoles(); gate();
+    };
+  });
+}
+function renderRoleSections(boxId){
+  const box = document.getElementById(boxId||"roleSections");
+  if(!box) return;
+  box.innerHTML = `<table class="tbl secx"><thead><tr><th>${isEN()?"Section":"القسم"}</th>${ROLES.map(r=>`<th class="c">${roleName(r)}</th>`).join("")}</tr></thead><tbody>` +
+    SECTIONS.map(sec=>`<tr><td>${isEN()?sec.nEn:sec.n}</td>${ROLES.map(r=>{
+      const admin = r==="مدير النظام";
+      const on = admin || (SETTINGS.views[r]||[]).indexOf(sec.k)>=0;
+      return `<td class="c"><span class="c ${on?"y":"n"}" ${admin?'title="مدير النظام بيشوف كل حاجة"':`data-vr="${r}" data-vs="${sec.k}"`}>${on?"✓":"—"}</span></td>`;
+    }).join("")}</tr>`).join("") + `</tbody></table>`;
+  box.querySelectorAll("[data-vr]").forEach(c=>{
+    c.onclick = ()=>{
+      if(!can("تعديل الإعدادات")){ toast(t("gate_perm"),"bad"); return; }
+      const r = c.dataset.vr, k = c.dataset.vs;
+      const arr = SETTINGS.views[r] || (SETTINGS.views[r] = []);
+      const i = arr.indexOf(k);
+      if(i>=0) arr.splice(i,1); else arr.push(k);
+      saveSettings(); renderRoleSections(); applyRoleUI();
+      toast((isEN()?"Updated: ":"اتحدّث: ")+roleName(r)+" · "+(isEN()?"sections":"الأقسام"));
     };
   });
 }
@@ -3111,6 +3238,139 @@ function repSheet(id){
   };
 }
 
+/* ================= ملفاتي — شاشة مندوب المبيعات ================= */
+function currentRep(){ return REPS.find(r=>r.id===SETTINGS.repId) || REPS[0]; }
+function myFiles(){ const r = currentRep(); return FDATA.filter(f=>{ const c = fCustomer(f); return c && c.rep === r.name; }); }
+function ownerRole(stage){
+  if(stage<=0) return isEN()?"Sales rep":"مندوب المبيعات";
+  if(stage<=4) return isEN()?"Credit":"الائتمان";
+  if(stage<=6) return isEN()?"Contract & docs":"التعاقد والمستندات";
+  if(stage<=8) return isEN()?"Activation":"التفعيل";
+  return isEN()?"Collections":"التحصيل";
+}
+function myStatus(f){
+  if(f.rejected) return ["bad", isEN()?"Rejected":"مرفوض"];
+  if(f.stage>=9) return ["ok", isEN()?"Repaying":"تحت السداد"];
+  if(f.stage>=8) return ["ok", isEN()?"Disbursed":"اتصرف"];
+  if(f.stage>=5) return ["next", isEN()?"Approved":"معتمد"];
+  return ["fut", isEN()?"With credit":"قيد الائتمان"];
+}
+function viewMyFiles(){
+  const r = currentRep();
+  const fs = myFiles();
+  const inCredit = fs.filter(f=>!f.rejected && f.stage>=1 && f.stage<=4).length;
+  const done = fs.filter(f=>f.stage>=8).length;
+  const rej = fs.filter(f=>f.rejected).length;
+  const el = document.getElementById("vMyFiles");
+  el.innerHTML = `
+  <div class="myhead">
+    <div class="av">${esc(nm(r)).slice(0,1)}</div>
+    <div><h2>${isEN()?"My files":"ملفاتي"} — ${esc(nm(r))}</h2>
+      <small>${esc(r.branch)} · ${isEN()?"supervisor":"مشرف"}: ${esc(r.sup)} · ${fs.length} ${isEN()?"files":"ملف"}</small></div>
+    <div class="sp">
+      ${SETTINGS.role==="مدير النظام"?`<select class="btn" id="repPick" style="min-width:150px">${REPS.map(x=>`<option value="${x.id}" ${x.id===r.id?"selected":""}>${esc(nm(x))}</option>`).join("")}</select>`:""}
+      <button class="btn pri" id="newSale">${isEN()?"+ New customer & order":"+ عميل وطلب جديد"}</button>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:12px">
+    ${kpi(isEN()?"My files":"ملفاتي", String(fs.length), isEN()?"submitted by me":"اللي أنا سجلتها")}
+    ${kpi(isEN()?"With credit":"قيد الائتمان", String(inCredit), isEN()?"being studied":"تحت الدراسة", "var(--amber)")}
+    ${kpi(isEN()?"Disbursed":"اتصرفت", String(done), isEN()?"money went out":"الفلوس خرجت", "var(--green)")}
+    ${kpi(isEN()?"Rejected":"مرفوضة", String(rej), isEN()?"with reason":"بسبب مكتوب", rej?"var(--red)":"var(--muted)")}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>${isEN()?"Every file I submitted — where it stands":"كل ملف قدّمته — واصل لفين"}</h3><span class="sub">${fs.length}</span></div>
+    <div class="mflist">
+    ${fs.length? fs.map(f=>{
+      const c = fCustomer(f), p = prodById(f.prod), st = myStatus(f);
+      const handable = f.stage<=0 && !f.rejected;
+      return `<div class="mfitem" data-mf="${f.no}">
+        <div class="mftop"><b class="num">${f.no}</b><span class="pill ${st[0]}">${st[1]}</span></div>
+        <div class="mfname">${esc(nm(c))}</div>
+        <div class="mfmeta">${esc(nm(p))} · <b class="num">${fmt(f.amount)}</b> ${t("egypt")}</div>
+        <div class="mfstage"><span class="mfs">${esc(stName(f.stage))}</span><span class="mfo">${isEN()?"with ":"عند "}${esc(ownerRole(f.stage))}</span></div>
+        <div class="mfact">${handable ? `<button class="btn sm pri" data-hand="${f.no}">${isEN()?"Hand to credit":"حوّل للائتمان"}</button>` : `<button class="btn sm" data-open="${f.no}">${isEN()?"Open file":"افتح الملف"}</button>`}</div>
+      </div>`;
+    }).join("") : `<div class="empty">${isEN()?"No files yet — register the first customer.":"مفيش ملفات لسه — سجّل أول عميل."}</div>`}
+    </div>
+  </div>`;
+  const pick = document.getElementById("repPick");
+  if(pick) pick.onchange = ()=>{ SETTINGS.repId = pick.value; saveSettings(); viewMyFiles(); };
+  const nb = document.getElementById("newSale");
+  if(nb) nb.onclick = openSalesOrder;
+  el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openFile(b.dataset.open));
+  el.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{
+    const f = fileBy(b.dataset.hand); if(!f) return;
+    f.stage = 1;
+    audit(f, (isEN()?"Handed to credit by ":"اتحوّل للائتمان بواسطة ")+nm(currentRep()));
+    saveFiles(); viewMyFiles(); toast((isEN()?"File ":"الملف ")+f.no+(isEN()?" is with credit":" بقى عند الائتمان"),"good");
+  });
+}
+/* ================= تسجيل عميل وطلب جديد ================= */
+function openSalesOrder(){
+  const r = currentRep();
+  let m = document.getElementById("saleMask");
+  if(!m){ m = document.createElement("div"); m.id = "saleMask"; m.className = "mask"; document.body.appendChild(m); }
+  const prods = PRODUCTS.map(p=>`<option value="${p.id}">${esc(nm(p))}</option>`).join("");
+  const merchs = MERCHANTS.map(x=>`<option value="${x.id}">${esc(nm(x))}</option>`).join("");
+  m.innerHTML = `<div class="modal sale">
+    <div class="salehd"><h3>${isEN()?"New customer & order":"عميل وطلب جديد"}</h3><button class="sx" id="saleX">×</button></div>
+    <p class="salep">${isEN()?"The rep registers the customer and the order. The file starts at your stage and moves to credit when you hand it over.":"المندوب بيسجّل العميل والطلب. الملف بيبدأ عندك، ولما تحوّله بيروح للائتمان."}</p>
+    <div class="salegrid">
+      <div class="field"><label>${isEN()?"Customer name":"اسم العميل"} *</label><input id="sName" placeholder="محمد أحمد"></div>
+      <div class="field"><label>${isEN()?"Phone":"الموبايل"}</label><input id="sPhone" placeholder="0100 000 0000"></div>
+      <div class="field"><label>${isEN()?"Monthly income":"الدخل الشهري"} *</label><input id="sIncome" type="number" inputmode="numeric" placeholder="9000"></div>
+      <div class="field"><label>${isEN()?"Existing obligations":"التزامات حالية"}</label><input id="sObl" type="number" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label>${isEN()?"Age":"السن"}</label><input id="sAge" type="number" inputmode="numeric" placeholder="30"></div>
+      <div class="field"><label>${isEN()?"Product":"المنتج"}</label><select id="sProd">${prods}</select></div>
+      <div class="field"><label>${isEN()?"Merchant":"التاجر"}</label><select id="sMerch">${merchs}</select></div>
+      <div class="field"><label>${isEN()?"Order price":"سعر الطلب"} *</label><input id="sPrice" type="number" inputmode="numeric" placeholder="60000"></div>
+      <div class="field"><label>${isEN()?"Down payment":"المقدم"}</label><input id="sDown" type="number" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label>${isEN()?"Term (months)":"المدة (شهور)"}</label><select id="sMonths">${[6,12,18,24,36,48].map(x=>`<option value="${x}" ${x===36?"selected":""}>${x}</option>`).join("")}</select></div>
+    </div>
+    <div class="notice info" id="saleCalc" style="margin-top:8px"></div>
+    <div class="mfoot"><span class="muted" id="saleErr"></span><button class="btn ghost" id="saleCancel">${isEN()?"Cancel":"إلغاء"}</button><button class="btn pri" id="saleSave">${isEN()?"Register order":"سجّل الطلب"}</button></div>
+  </div>`;
+  const g = id => document.getElementById(id);
+  const calc = ()=>{
+    const price = Number(g("sPrice").value)||0, down = Number(g("sDown").value)||0;
+    const fin = round2(price - down);
+    g("saleCalc").textContent = (isEN()?"Financed amount: ":"صافي التمويل: ") + fmt(fin > 0 ? fin : 0) + " · " +
+      (isEN()?"rep: ":"المندوب: ") + nm(r) + (down>0 ? " · "+(isEN()?"down payment ":"مقدم ")+fmt(down) : "");
+    const ok = price > down && down >= 0 && Number(g("sIncome").value) > 0 && g("sName").value.trim().length >= 3;
+    g("saleSave").disabled = !ok;
+    g("saleSave").style.opacity = ok ? "1" : ".5";
+  };
+  ["sPrice","sDown","sIncome","sName"].forEach(id=>g(id).addEventListener("input", calc));
+  calc();
+  g("saleX").onclick = g("saleCancel").onclick = ()=>m.classList.remove("on");
+  m.onclick = e=>{ if(e.target===m) m.classList.remove("on"); };
+  g("saleSave").onclick = ()=>{
+    const name = g("sName").value.trim();
+    const price = Number(g("sPrice").value)||0, down = Number(g("sDown").value)||0;
+    const income = Number(g("sIncome").value)||0;
+    if(name.length<3){ g("saleErr").textContent = isEN()?"Name is required":"الاسم مطلوب"; return; }
+    if(!(price>down) || down<0){ g("saleErr").textContent = isEN()?"Price must be greater than the down payment":"السعر لازم يكون أكبر من المقدم"; return; }
+    if(income<=0){ g("saleErr").textContent = isEN()?"Income is required":"الدخل مطلوب"; return; }
+    const financed = round2(price - down);
+    const id = "C-" + String(1060 + CUSTOMERS.length);
+    const cust = {id, name, nameEn:name, nat:"", phone:g("sPhone").value.trim(), income,
+      obligations:Number(g("sObl").value)||0, score:620, employer:"—",
+      age:Number(g("sAge").value)||30, branch:r.branch, rep:r.name};
+    CUSTOMERS.push(cust); saveCustomers();
+    const f = {no:nextFileNo(), cust:id, prod:g("sProd").value, amount:financed,
+      months:Number(g("sMonths").value)||36, stage:0, createdAt:TODAY,
+      price, down, merchant:g("sMerch").value, docs:{}, audit:[], promises:[], complaints:[], events:[]};
+    FDATA.unshift(f);
+    audit(f, (isEN()?"New order by ":"طلب جديد من ")+nm(r)+(isEN()?" · down payment ":" · مقدم ")+fmt(down)+(isEN()?" · financed ":" · صافي تمويل ")+fmt(financed));
+    saveFiles();
+    m.classList.remove("on");
+    show("myfiles");
+    toast((isEN()?"Order registered: ":"اتسجل الطلب ")+f.no+(isEN()?" — still with you, hand it to credit":" — لسه معاك، حوّله للائتمان"),"good");
+  };
+  m.classList.add("on");
+}
+
 /* ================= HR ================= */
 const EMPLOYEES = [
   {id:"E-01", name:"محمد سامي", nameEn:"Mohamed Samy", dept:"المبيعات", title:"مشرف مبيعات", hired:"2022-04-03", contract:"دائم", status:"نشط", salary:14000, branch:"المهندسين"},
@@ -3540,9 +3800,15 @@ function viewPerms(){
     <div style="padding:0 12px 4px" class="muted">${isEN()?"Each switch controls a real gate: adding entries, approving exceptions, activating files, collecting, editing settings.":"كل مفتاح بيتحكم في بوابة حقيقية: إضافة قيد، اعتماد استثناء، تفعيل ملف، تحصيل، تعديل الإعدادات."}</div>
     ${body}
     <div style="display:flex;justify-content:flex-start;padding:10px 12px"><button class="btn pri" id="pmSave">${t("save")}</button></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-h"><h3>${isEN()?"Sections per role — the source":"الأقسام لكل دور — المصدر"}</h3><span class="sub">${SECTIONS.length} ${isEN()?"sections":"قسم"}</span></div>
+    <div style="padding:0 12px 4px" class="muted">${isEN()?"Closing a cell removes that section from the role's menu and blocks it. The top-bar role switch shows exactly this table.":"لو قفلت خلية، القسم بيختفي من قائمة الدور ده والوصول ليه بيتقفل. مفتاح الدور في الشريط العلوي بيعرض الجدول ده بالظبط."}</div>
+    <div class="secwrap" id="roleSections2" style="margin:8px 12px 12px"></div>
   </div>`;
   const pr = document.getElementById("pmRole");
   if(pr) pr.onchange = e=>{ PERM_ROLE = roles.find(r=>roleName(r)===e.target.value) || e.target.value; viewPerms(); };
+  renderRoleSections("roleSections2");
   const sv = document.getElementById("pmSave");
   if(sv) sv.onclick = ()=>{
     if(!guard("تعديل الإعدادات")) return;
@@ -3828,11 +4094,15 @@ document.getElementById("docMask").addEventListener("click", e=>{ if(e.target.id
 document.getElementById("sheet").addEventListener("click", e=>{ if(e.target.id==="sheet") closeSheet(); });
 
 /* ================= NAV / ROUTER ================= */
-const VIEWS = {room:"vRoom", files:"vFiles", customers:"vCustomers", inst:"vInst", disb:"vDisb", settle:"vSettle", contract:"vContract", perms:"vPerms", risk:"vRisk", sales:"vSales", hr:"vHr", file:"vFile", collect:"vCollect", journal:"vJournal", coa:"vCoa", reports:"vReports", settings:"vSettings", compliance:"vCompliance"};
-const TABS = {room:"tabRoom", files:"tabFiles", customers:"tabCustomers", inst:"tabInst", disb:"tabDisb", settle:"tabSettle", contract:"tabContract", perms:"tabPerms", risk:"tabRisk", sales:"tabSales", hr:"tabHr", file:"tabFile", collect:"tabCollect", journal:"tabJournal", coa:"tabCoa", reports:"tabReports", settings:"tabSettings", compliance:"tabCompliance"};
+const VIEWS = {room:"vRoom", myfiles:"vMyFiles", files:"vFiles", customers:"vCustomers", inst:"vInst", disb:"vDisb", settle:"vSettle", contract:"vContract", perms:"vPerms", risk:"vRisk", sales:"vSales", hr:"vHr", file:"vFile", collect:"vCollect", journal:"vJournal", coa:"vCoa", reports:"vReports", settings:"vSettings", compliance:"vCompliance"};
+const TABS = {room:"tabRoom", myfiles:"tabMyFiles", files:"tabFiles", customers:"tabCustomers", inst:"tabInst", disb:"tabDisb", settle:"tabSettle", contract:"tabContract", perms:"tabPerms", risk:"tabRisk", sales:"tabSales", hr:"tabHr", file:"tabFile", collect:"tabCollect", journal:"tabJournal", coa:"tabCoa", reports:"tabReports", settings:"tabSettings", compliance:"tabCompliance"};
 let CURRENT = "room";
 function show(which){
   if(!VIEWS[which]) which = "room";
+  if(!roleAllows(which)){
+    toast((isEN()?"This role cannot open this section: ":"الدور الحالي مش مسموح له يفتح القسم ده: ")+secName(which));
+    which = landingFor(SETTINGS.role); if(!roleAllows(which)) which = "room";
+  }
   CURRENT = which;
   Object.keys(VIEWS).forEach(k=>{
     const v = document.getElementById(VIEWS[k]); if(v) v.classList.toggle("on", k===which);
@@ -3849,6 +4119,7 @@ function show(which){
 function renderView(which){
   if(which==="room") viewDash();
   else if(which==="files") viewFiles();
+  else if(which==="myfiles") viewMyFiles();
   else if(which==="customers") viewCustomers();
   else if(which==="inst") viewInstallments();
   else if(which==="disb") viewDisb();
@@ -3876,6 +4147,7 @@ Object.keys(TABS).forEach(k=>{ const b = document.getElementById(TABS[k]); if(b)
 
 /* mobile quick nav */
 const MNAV = [
+  {k:"myfiles", i:"◉", a:"ملفاتي", e:"My files"},
   {k:"room", i:"▦", a:"القيادة", e:"Home"},
   {k:"files", i:"▤", a:"الملفات", e:"Files"},
   {k:"customers", i:"☺", a:"العملاء", e:"Customers"},
@@ -3897,7 +4169,7 @@ const MNAV = [
 ];
 function renderMnav(){
   const box = document.getElementById("mnav"); if(!box) return;
-  box.innerHTML = MNAV.map(m=>`<button data-m="${m.k}" class="${CURRENT===m.k?"on":""}"><i>${m.i}</i>${isEN()?m.e:m.a}</button>`).join("");
+  box.innerHTML = MNAV.filter(m=>roleAllows(m.k)).map(m=>`<button data-m="${m.k}" class="${CURRENT===m.k?"on":""}"><i>${m.i}</i>${isEN()?m.e:m.a}</button>`).join("");
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>show(b.dataset.m));
   const act = box.querySelector("button.on");
   if(act && act.scrollIntoView) act.scrollIntoView({inline:"center", block:"nearest"});
@@ -3926,18 +4198,43 @@ document.getElementById("langAr").onclick = ()=>setLang("ar");
 document.getElementById("langEn").onclick = ()=>setLang("en");
 
 const roleSel = document.getElementById("roleSel");
+function secName(k){ const x = SECTIONS.find(s=>s.k===k); return x ? (isEN()?x.nEn:x.n) : k; }
+function applyRoleUI(){
+  Object.keys(TABS).forEach(k=>{ const b = document.getElementById(TABS[k]); if(b) b.style.display = roleAllows(k) ? "" : "none"; });
+  document.querySelectorAll("#side .grp").forEach(g=>{
+    let n = g.nextElementSibling, any = false;
+    while(n && !n.classList.contains("grp")){
+      if(n.classList.contains("nv") && n.style.display !== "none") any = true;
+      n = n.nextElementSibling;
+    }
+    g.style.display = any ? "" : "none";
+  });
+  const cn = document.getElementById("roleChipName"); if(cn) cn.textContent = roleName(SETTINGS.role);
+  const sr = document.getElementById("sideRole"); if(sr) sr.textContent = roleName(SETTINGS.role);
+  const sel = document.getElementById("roleSel"); if(sel) sel.value = SETTINGS.role;
+  document.body.dataset.role = SETTINGS.role;
+  const mnav = document.getElementById("mnav"); if(mnav) renderMnav();
+}
+function setRole(r){
+  if(ROLES.indexOf(r)<0) return;
+  SETTINGS.role = r; saveSettings();
+  applyRoleUI(); gate();
+  if(!roleAllows(CURRENT)) show(landingFor(r)); else renderView(CURRENT);
+  toast((isEN()?"Role: ":"الدور: ")+roleName(r)+(isEN()?" — sections updated":" — الأقسام اتغيرت"));
+}
 roleSel.innerHTML = ROLES.map(r=>`<option value="${r}">${roleName(r)}</option>`).join("");
 roleSel.value = SETTINGS.role;
-roleSel.onchange = ()=>{ SETTINGS.role = roleSel.value; saveSettings(); gate(); renderView(CURRENT); toast((isEN()?"Role: ":"الدور: ")+roleName(SETTINGS.role)); };
+roleSel.onchange = ()=>setRole(roleSel.value);
 
 /* ================= BOOT ================= */
 applyLang();
 renderRoles(); gate();
-show("room");
+applyRoleUI();
+show(landingFor(SETTINGS.role));
 renderJournal(); renderReports();
 /* خطاف الاختبار (t3.mjs) — بيستدعي الدوال من غير UI */
 window.ERP = {ACC:COA, ENTRIES:()=>ENTRIES, jTotals, trialBalance, eTot, buildSchedule, SCHED:{rows:[]}, fmt, money, renderJournal, renderSchedule:()=>{}, FDATA:()=>FDATA, fileBy, collect, actActivate, actDisburse, actDecision, actSign, lateFee, docsComplete, verifyJournal, entryProblem, postEntry, lateOutstanding, accrueLateYield, collectLateYield, closePeriod, reverseEntry, toC, round2};
-window.ERP2 = {SETTINGS, can, applySettings, renderReports, AGING:agingRows(), RULES, rule, t, setLang, show};
+window.ERP2 = {SETTINGS, can, applySettings, renderReports, AGING:agingRows(), RULES, rule, t, setLang, show, setRole, roleAllows, landingFor, SECTIONS, DEF_VIEWS, ROLES};
 
 </script>
 </body></html>
