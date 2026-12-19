@@ -2924,7 +2924,8 @@ function xDrawBars(svg,labels,values,opt){
   svg.setAttribute("width",W); svg.setAttribute("height",H);
   svg.style.height=H+"px";
   if(labels.length>7){
-    const step=Math.ceil(labels.length/6);
+    const maxL=Math.max(3,Math.floor(W/72));
+    const step=Math.ceil(labels.length/maxL);
     labels=labels.map((l,i)=>((labels.length-1-i)%step===0)?l:"");
   }
   const max=Math.max.apply(null,values.concat([1]))*1.15;
@@ -3144,7 +3145,7 @@ function viewInvoices(){
       xRailItem(0,XA(INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" فاتورة مسددة",INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" paid"),XA("خلصت","Settled"),"ok")
     ])
   + `</div>`;
-  xDrawBars(el.querySelector(".xcv"),rows.map(i=>"…"+i.no.slice(-4)),rows.map(i=>invoiceDue(i)),{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
+  xDrawBars(el.querySelector(".xcv"),rows.map(i=>i.no.slice(-4)),rows.map(i=>invoiceDue(i)),{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
   xCountUpAll(el);
   el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>{
     const inv=rows[i], o=orderByNo(inv.order)||{};
@@ -3315,7 +3316,7 @@ function viewCollect(){
     hero:{label:XA("المتأخر","Overdue"),value:overAmt,unit:XA("ج.م","EGP"),
       chip:XA(over.length+" فاتورة فاتت ميعادها",over.length+" past due"),chipDn:over.length>0,
       stats:[{v:`<span data-count="${openAmt}">0</span>`,l:XA("مفتوح","Open")},{v:`<span data-count="${collected}">0</span>`,l:XA("محصّل","Collected")},{v:`<span data-count="${over.length}">0</span>`,l:XA("متأخر","Overdue")}]},
-    chart:{labels:withDue.map(i=>"…"+i.no.slice(-4)),values:withDue.map(i=>invoiceDue(i)),opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    chart:{labels:withDue.map(i=>i.no.slice(-4)),values:withDue.map(i=>invoiceDue(i)),opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
     listTitle:XA("قائمة التحصيل","Collection worklist"),
     rows:withDue.slice(0,8).map(i=>{const o=orderByNo(i.order);return {no:i.no,cu:o?nm(custById(o.cust)):"—",am:money(invoiceDue(i)),st:dmy(i.due)}}),
     rail:[xRailItem(over.length,XA(over.length+" فاتورة متأخرة",over.length+" overdue"),XA("إجمالي "+money(overAmt),"Total "+money(overAmt)),"bad")],
