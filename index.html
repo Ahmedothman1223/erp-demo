@@ -4054,6 +4054,8 @@ if(!SETTINGS.leaveRules||typeof SETTINGS.leaveRules!=="object") SETTINGS.leaveRu
 try{ const raw = localStorage.getItem("fahmy_p1_settings"); if(raw) SETTINGS = Object.assign(SETTINGS, JSON.parse(raw)); }catch(e){}
 function saveSettings(){ try{ localStorage.setItem("fahmy_p1_settings", JSON.stringify(SETTINGS)); }catch(e){} }
 function can(perm){ const i = PERMS.indexOf(perm); if(i<0) return true; return !!(SETTINGS.perms[SETTINGS.role]||[])[i]; }
+const BRANCH_EN = {"المهندسين":"Mohandessin","الدقي":"Dokki","المقر":"HQ","فرع الدقي":"Dokki","فرع المهندسين":"Mohandessin"};
+function brName(b){ return isEN() ? (BRANCH_EN[b] || b) : b; }
 function roleName(r){ return isEN()? (ROLES_EN[r]||r) : r; }
 
 /* ================= MASTER DATA (fake) ================= */
@@ -4795,7 +4797,7 @@ function viewJourney(){
   <div class="file">
     <div class="journey-h">
       <div class="av">${nm(c).slice(0,1)}</div>
-      <div><h2>${nm(c)}</h2><div class="sub">${f.no} · ${nm(p)} · ${nm(m)} · ${c.branch||""}</div></div>
+      <div><h2>${nm(c)}</h2><div class="sub">${f.no} · ${nm(p)} · ${nm(m)} · ${brName(c.branch||"")}</div></div>
       <div class="money"><b class="num">${fmt(f.amount)} <span style="font-size:12px;color:var(--muted)">${t("egypt")}</span></b><span>${isEN()?"financed · ":"مبلغ التمويل · "}${f.months} ${isEN()?"months":"شهر"}</span></div>
       ${statusPill(f)}
     </div>
@@ -5385,10 +5387,23 @@ function viewSettings(){
 }
 function applySettings(){
   const g = id => document.getElementById(id);
-  SETTINGS.rate = Number(g("sRate").value)||0;
-  SETTINGS.admin = Number(g("sAdmin").value)||0;
-  SETTINGS.months = Math.max(1, Number(g("sMonths").value)||36);
-  SETTINGS.stamp = Number(g("sStamp").value)||0;
+  const numOf = (id, min, max, label) => {
+    const raw = g(id).value;
+    const v = Number(raw);
+    if(raw === "" || !isFinite(v)){ g("sMsg").textContent = (isEN()?"Enter a number for ":"اكتب رقم في ")+label; return null; }
+    if(v < min){ g("sMsg").textContent = (isEN()?" cannot be below ":"مينفعش أقل من ")+min+" — "+label; return null; }
+    if(max !== null && v > max){ g("sMsg").textContent = (isEN()?" cannot be above ":"مينفعش أكتر من ")+max+" — "+label; return null; }
+    return v;
+  };
+  const rate = numOf("sRate", 0, 100, isEN()?"annual interest %":"نسبة الفايدة %");
+  if(rate === null) return;
+  const admin = numOf("sAdmin", 0, 100, isEN()?"admin fees %":"الرسوم الإدارية %");
+  if(admin === null) return;
+  const months = numOf("sMonths", 1, 120, isEN()?"term in months":"المدة بالشهور");
+  if(months === null) return;
+  const stamp = numOf("sStamp", 0, 100000, isEN()?"stamp duty":"الدمغة");
+  if(stamp === null) return;
+  SETTINGS.rate = rate; SETTINGS.admin = admin; SETTINGS.months = Math.round(months); SETTINGS.stamp = stamp;
   saveSettings();
   const f = fileBy(CUR);
   if(f && f.stage<9){ f.months = SETTINGS.months; f._sched = null; }
@@ -5902,7 +5917,7 @@ function viewSales(){
       ${rank.slice(0,3).map((r,i)=>`<div class="pod p${i+1}">
         <span class="rk">${i+1}</span>
         <b>${esc(nm(r))}</b>
-        <small>${esc(r.branch)} · ${esc(r.sup)}</small>
+        <small>${esc(brName(r.branch))} · ${esc(r.sup)}</small>
         <div class="bar"><i style="width:${Math.min(100,Math.round(repPct(r)))}%"></i></div>
         <div class="pv"><b class="num">${money(repFunded(r))}</b><span>${Math.round(repPct(r))}% ${isEN()?"of target":"من التارجت"}</span></div>
       </div>`).join("")}
@@ -5933,7 +5948,7 @@ function viewSales(){
     ${reps.map(r=>{ const p = repPct(r);
       return `<tr data-rep="${r.id}">
       <td class="name"><b>${esc(nm(r))}</b><span>${esc(r.id)}</span></td>
-      <td>${esc(r.branch)}</td><td>${esc(r.sup)}</td>
+      <td>${esc(brName(r.branch))}</td><td>${esc(r.sup)}</td>
       <td class="num" style="white-space:nowrap">${dmy(r.hired)}</td>
       <td><span class="pill ${r.status==="نشط"?"ok":"fut"}">${r.status}</span></td>
       <td class="num r">${repCount(r)}</td>
@@ -5955,7 +5970,7 @@ function repSheet(id){
   const files = repFiles(r), comm = repCommission(r), p = repPct(r);
   const pct = Number(SETTINGS.commPct)||0;
   openSheet(`<h3>${esc(nm(r))}</h3>
-  <p class="muted">${esc(r.branch)} · ${isEN()?"supervisor":"المشرف"}: ${esc(r.sup)} · ${isEN()?"hired":"التعيين"} ${dmy(r.hired)}</p>
+  <p class="muted">${esc(brName(r.branch))} · ${isEN()?"supervisor":"المشرف"}: ${esc(r.sup)} · ${isEN()?"hired":"التعيين"} ${dmy(r.hired)}</p>
   <div class="grid g2" style="margin-bottom:10px">
     ${kpi(isEN()?"Financed":"التمويل", money(repFunded(r)), files.length+" "+(isEN()?"files":"ملف"))}
     ${kpi(isEN()?"Target":"التارجت", money(r.target), Math.round(p)+"% "+(isEN()?"achieved":"تحقيق"), p>=100?"var(--green)":"var(--amber)")}
@@ -6014,7 +6029,7 @@ function viewMyFiles(){
   <div class="myhead">
     <div class="av">${esc(nm(r)).slice(0,1)}</div>
     <div><h2>${isEN()?"My files":"ملفاتي"} — ${esc(nm(r))}</h2>
-      <small>${esc(r.branch)} · ${isEN()?"supervisor":"مشرف"}: ${esc(r.sup)} · ${fs.length} ${isEN()?"files":"ملف"}</small></div>
+      <small>${esc(brName(r.branch))} · ${isEN()?"supervisor":"مشرف"}: ${esc(r.sup)} · ${fs.length} ${isEN()?"files":"ملف"}</small></div>
     <div class="sp">
       ${SETTINGS.role==="مدير النظام"?`<select class="btn" id="repPick" style="min-width:150px">${REPS.map(x=>`<option value="${x.id}" ${x.id===r.id?"selected":""}>${esc(nm(x))}</option>`).join("")}</select>`:""}
       <button class="btn pri" id="newSale">${isEN()?"+ New customer & order":"+ عميل وطلب جديد"}</button>
@@ -6441,6 +6456,11 @@ function empSheet(id){
   g("eSave").onclick = ()=>{
     const name = g("eName").value.trim();
     if(name.length < 3){ g("eMsg").textContent = isEN()?"Name is required":"الاسم مطلوب"; return; }
+    const salRaw = g("eSalary").value;
+    const sal = Number(salRaw);
+    if(salRaw === "" || !isFinite(sal) || sal < 0){ g("eMsg").textContent = isEN()?"Salary must be zero or more":"الراتب لازم يكون صفر أو أكتر"; return; }
+    const hired = g("eHired").value;
+    if(hired && hired > TODAY){ g("eMsg").textContent = isEN()?"Hire date is in the future":"تاريخ التعيين في المستقبل"; return; }
     const mgr = g("eMgr").value;
     if(e && mgr && (mgr===e.id || empDescendants(e.id).indexOf(mgr)>=0)){ g("eMsg").textContent = isEN()?"A manager cannot report to himself or his own team":"مينفعش يكون مدير نفسه أو مدير مديره"; return; }
     const data = {name, nameEn:name, title:g("eTitle").value, dept:g("eDept").value, managerId:mgr||"",
