@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فهمي للتمويل — طلب تمويل</title>
+<style>
+.demo{background:#B45309;color:#fff;text-align:center;font-size:12px;font-weight:800;padding:8px 10px;letter-spacing:.2px;position:sticky;top:0;z-index:9}
+:root{--navy:#0E2740;--cream:#F7F1E6;--cream2:#FBF7EF;--line:#EADFCB;--ink:#10233C;--mute:#6B7A90;--orange:#F97316;--orange2:#FB923C;--soft:#FFF3E6;--green:#0F7A57;--red:#B42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+.hd{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.hd .lg{width:38px;height:38px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-weight:900;font-size:18px}
+.hd b{font-size:15px}.hd small{display:block;color:#A9C0D6;font-size:11px;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 4px}
+p.sub{font-size:11.5px;color:var(--mute);margin:0 0 12px;line-height:1.7}
+label{display:block;font-size:11.5px;font-weight:800;color:#4A5C72;margin:10px 0 5px}
+input,select{width:100%;font-family:inherit;font-size:14px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--cream2);color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.14);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.btn.pri{background:linear-gradient(150deg,var(--orange2),var(--orange));color:#fff;box-shadow:0 8px 20px rgba(249,115,22,.28)}
+.btn.pri:disabled{opacity:.55;box-shadow:none}
+.doc{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--cream2)}
+.doc.ok{border-style:solid;border-color:#B9E3D2;background:#F2FBF7}
+.doc .nm{flex:1;font-size:12.5px;font-weight:800}
+.doc .st{font-size:11px;font-weight:800;color:var(--mute)}
+.doc.ok .st{color:var(--green)}
+.doc input{display:none}
+.doc .pick{font-size:11.5px;font-weight:800;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer}
+.note{font-size:11px;color:var(--mute);line-height:1.7;margin-top:10px}
+.err{color:var(--red);font-size:12px;font-weight:800;margin-top:10px;display:none}
+.err.on{display:block}
+.done{text-align:center;padding:22px 14px}
+.done .tick{width:64px;height:64px;border-radius:50%;background:#E7F6EF;color:var(--green);display:grid;place-items:center;font-size:30px;margin:0 auto 10px}
+.done h2{font-size:17px}
+.done .ref{font-family:ui-monospace,monospace;background:var(--cream2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:inline-block;margin-top:6px;font-size:13px}
+.hide{display:none!important}
+.bar{height:6px;background:#EFE3D2;border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .25s}
+</style></head>
+<body>
+<div class="demo">نسخة تجريبية — متكتبش بيانات حقيقية</div>
+<div class="wrap">
+  <div class="hd"><div class="lg">ف</div><div><b>فهمي للتمويل</b><small>طلب تمويل — بياناتك بتوصل للمندوب بتاعك</small></div></div>
+
+  <form id="f" autocomplete="on">
+    <div class="card">
+      <h2>بياناتك</h2>
+      <p class="sub">اكتب بياناتك زي ما هي في البطاقة. كل اللي بتكتبه بيروح لمندوبك بس.</p>
+      <label for="name">الاسم بالكامل *</label>
+      <input id="name" required placeholder="محمد أحمد علي">
+      <label for="nid">الرقم القومي</label>
+      <input id="nid" inputmode="numeric" placeholder="٢٩xxxxxxxxxxxx">
+      <div class="grid2">
+        <div><label for="phone">الموبايل *</label><input id="phone" inputmode="tel" required placeholder="0100 000 0000"></div>
+        <div><label for="age">السن</label><input id="age" type="number" inputmode="numeric" placeholder="30"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="income">الدخل الشهري *</label><input id="income" type="number" inputmode="numeric" required placeholder="9000"></div>
+        <div><label for="oblig">التزامات حالية</label><input id="oblig" type="number" inputmode="numeric" placeholder="0"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الطلب</h2>
+      <p class="sub">المنتج والتاجر والمبلغ. لو مش متأكد من حاجة سيبها فاضية والمندوب هيكمّلها.</p>
+      <label for="product">المنتج</label>
+      <select id="product">
+        <option value="">— اختار —</option>
+        <option>تلفزيون</option><option>لاب توب</option><option>موبايل</option>
+        <option>أجهزة مطبخ</option><option>أثاث</option><option>سخان كهربائي</option><option>غرفة نوم كاملة</option>
+      </select>
+      <label for="merchant">التاجر</label>
+      <input id="merchant" placeholder="اسم المحل أو الشركة">
+      <div class="grid2">
+        <div><label for="amount">المبلغ المطلوب *</label><input id="amount" type="number" inputmode="numeric" required placeholder="60000"></div>
+        <div><label for="down">المقدم</label><input id="down" type="number" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <label for="months">المدة (شهور)</label>
+      <select id="months"><option>6</option><option>12</option><option>18</option><option selected>24</option><option>36</option><option>48</option></select>
+    </div>
+
+    <div class="card">
+      <h2>ورقك</h2>
+      <p class="sub">صوّر الورق بموبايلك — صور واضحة. الملفات بتتحفظ في مكان خاص ومحدش بيشوفها غير فريق التمويل.</p>
+      <div class="doc" data-doc="id_front"><span class="nm">بطاقة الرقم القومي — وش</span><span class="st">مطلوب</span><label class="pick">اختار صورة<input type="file" accept="image/*" capture="environment"></label></div>
+      <div class="doc" data-doc="id_back"><span class="nm">بطاقة الرقم القومي — ضهر</span><span class="st">مطلوب</span><label class="pick">اختار صورة<input type="file" accept="image/*" capture="environment"></label></div>
+      <div class="doc" data-doc="income_proof"><span class="nm">إثبات دخل</span><span class="st">مطلوب</span><label class="pick">اختار صورة<input type="file" accept="image/*" capture="environment"></label></div>
+      <div class="doc" data-doc="quote"><span class="nm">عرض سعر التاجر</span><span class="st">اختياري</span><label class="pick">اختار صورة<input type="file" accept="image/*" capture="environment"></label></div>
+    </div>
+
+    <button class="btn pri" id="send" type="submit">ابعت الطلب</button>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="err" id="err"></div>
+    <p class="note">بالضغط على «ابعت الطلب» أنت موافق إن فهمي للتمويل تراجع بياناتك للتمويل. البيانات بتتحفظ في تخزين محمي.</p>
+  </form>
+
+  <div class="card done hide" id="done">
+    <div class="tick">✓</div>
+    <h2>وصلنا طلبك</h2>
+    <p class="sub">مندوبك هيراجع البيانات والورق ويتواصل معاك.</p>
+    <div class="ref" id="ref">—</div>
+    <p class="note">لو حابب تضيف حاجة، كلّم مندوبك وقوله رقم الطلب ده.</p>
+  </div>
+</div>
+
+<script>
+const SB = "https://hamrordnblcdsqjnonrl.supabase.co";
+const KEY = "sb_publishable_lxpjfzxQseAhF9vPCMvp6Q_MsA9LSCj";
+const params = new URLSearchParams(location.search);
+const REP = params.get("rep") || "";
+const files = {};
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".doc input[type=file]").forEach(inp=>{
+  inp.addEventListener("change", ()=>{
+    const box = inp.closest(".doc");
+    const f = inp.files && inp.files[0];
+    if(!f){ delete files[box.dataset.doc]; box.classList.remove("ok"); box.querySelector(".st").textContent = box.dataset.doc==="quote"?"اختياري":"مطلوب"; return; }
+    files[box.dataset.doc] = f;
+    box.classList.add("ok");
+    box.querySelector(".st").textContent = "تم ✓ " + Math.round(f.size/1024) + "KB";
+  });
+});
+
+function fail(msg){ const e = $("err"); e.textContent = msg; e.classList.add("on"); $("send").disabled = false; $("prog").style.width = "0"; }
+
+async function upload(key, file){
+  const safe = (file.name||"file").replace(/[^\w.\-]+/g,"_").slice(-40);
+  const path = (REP||"no-rep") + "/" + Date.now() + "-" + key + "-" + safe;
+  const r = await fetch(SB + "/storage/v1/object/intake-docs/" + path, {
+    method:"POST",
+    headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type": file.type || "application/octet-stream", "x-upsert":"false" },
+    body:file
+  });
+  if(!r.ok) throw new Error("upload " + key + " " + r.status + " " + (await r.text()).slice(0,120));
+  return path;
+}
+
+$("f").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  $("err").classList.remove("on");
+  const name = $("name").value.trim(), phone = $("phone").value.trim();
+  const amount = Number($("amount").value)||0;
+  if(name.length < 3) return fail("اكتب اسمك بالكامل");
+  if(phone.replace(/\D/g,"").length < 8) return fail("رقم الموبايل مش مظبوط");
+  if(amount <= 0) return fail("اكتب المبلغ المطلوب");
+  if(!files.id_front || !files.id_back || !files.income_proof) return fail("محتاجين صورة البطاقة (وش وضهر) وإثبات الدخل");
+  $("send").disabled = true;
+  $("prog").style.width = "35%";
+  try{
+    const docs = {};
+    const keys = Object.keys(files);
+    for(let i=0;i<keys.length;i++){
+      docs[keys[i]] = await upload(keys[i], files[keys[i]]);
+      $("prog").style.width = Math.round(35 + (i+1)/keys.length*45) + "%";
+    }
+    $("prog").style.width = "88%";
+    const row = {
+      rep_id: REP || "unassigned",
+      full_name: name,
+      national_id: $("nid").value.trim(),
+      phone: phone,
+      income: Number($("income").value)||null,
+      obligations: Number($("oblig").value)||0,
+      product: $("product").value || null,
+      merchant: $("merchant").value.trim() || null,
+      amount: amount,
+      months: Number($("months").value)||null,
+      down_payment: Number($("down").value)||0,
+      docs: docs,
+      status: "new"
+    };
+    const r = await fetch(SB + "/rest/v1/intake_requests", {
+      method:"POST",
+      headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json", Prefer:"return=minimal" },
+      body: JSON.stringify(row)
+    });
+    if(!r.ok) throw new Error("insert " + r.status + " " + (await r.text()).slice(0,160));
+    $("prog").style.width = "100%";
+    $("f").classList.add("hide");
+    $("done").classList.remove("hide");
+    $("ref").textContent = "REF-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+    window.scrollTo(0,0);
+  }catch(e){
+    fail("مش قادرين نبعت دلوقتي — جرّب تاني. (" + String(e.message||e).slice(0,90) + ")");
+  }
+});
+</script>
+</body></html>
