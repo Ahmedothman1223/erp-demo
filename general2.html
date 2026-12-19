@@ -1256,8 +1256,8 @@ body.on-room{background:var(--x-cream)}
 .x-stats{display:flex;gap:22px;margin-top:16px;padding-top:13px;border-top:1px dashed var(--x-line);flex-wrap:wrap}
 .x-stat b{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px}
 .x-stat span{display:block;font-size:12.5px;color:var(--x-mut);margin-top:1px}
-.x-chart{position:relative;min-height:220px}
-.x-chart svg{display:block;width:100%;height:220px;overflow:visible}
+.x-chart{position:relative;height:auto}
+.x-chart svg{display:block;width:100%;overflow:visible}
 .x-chart .xtip{position:absolute;pointer-events:none;background:var(--x-ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;opacity:0;transition:opacity .18s;transform:translate(-50%,-135%);white-space:nowrap}
 /* ---- الكروت والصفوف ---- */
 .x-cols{display:grid;grid-template-columns:1fr 300px;gap:18px;margin-top:18px}
@@ -1272,7 +1272,7 @@ body.on-room{background:var(--x-cream)}
 .x-row .x-no{font-weight:700;font-variant-numeric:tabular-nums;color:var(--x-ink2)}
 .x-row .x-cu{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .x-row .x-am{font-weight:800;font-variant-numeric:tabular-nums}
-.x-row .x-st{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#FFF1E3;color:var(--x-clay);justify-self:start}
+.x-row .x-st{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#FFF1E3;color:var(--x-clay);justify-self:start;white-space:nowrap}
 .x-row .x-go{color:#B9AF9F}
 .x-rail .x-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #F3EBDD;font-size:13px}
 .x-rail .x-item:last-child{border-bottom:0}
@@ -1314,7 +1314,6 @@ body.on-room{background:var(--x-cream)}
   .x-page .x-sub{font-size:12.5px}
   .x-hero{grid-template-columns:1fr;padding:16px;gap:8px;border-radius:16px}
   .x-num{font-size:44px;letter-spacing:-1.2px}
-  .x-chart svg{height:180px}
   .x-cols{grid-template-columns:1fr;gap:14px}
   .x-row{grid-template-columns:1fr auto;grid-template-areas:"cu am" "no st";row-gap:3px;padding:11px 14px}
   .x-row .x-no{grid-area:no;font-size:12.5px;color:var(--x-mut)}
@@ -1330,7 +1329,6 @@ body.on-room{background:var(--x-cream)}
 @media(min-width:901px){ .top-in{padding-inline-start:252px} }
 .top .brand span{font-size:14.5px;font-weight:800;color:var(--x-ink)}
 @media(max-width:900px){
-  .x-chart svg text{font-size:12px}
   .x-row .x-no{font-size:13px}
   .x-ch .x-s{font-size:13px}
   .x-stat span{font-size:13px}
@@ -1347,6 +1345,13 @@ body.on-room{background:var(--x-cream)}
   .side .sbrand{padding:14px 12px 8px;justify-content:flex-start}
   .side .nv{justify-content:flex-start}
 }
+.x-cols.one{grid-template-columns:1fr}
+/* الإعدادات: منع أي خط أصغر من ١٢px */
+#vSettings *{min-font-size:12px}
+#vSettings .muted,#vSettings .sub,#vSettings small,#vSettings .hint,#vSettings .note,#vSettings .lbl,#vSettings label span{font-size:12px}
+#vSettings label,#vSettings .btn.sm,#vSettings .card-h h3,#vSettings .fld label{font-size:12.5px}
+#vSettings div:not(:has(*)),#vSettings span:not(:has(*)){font-size:12.5px}
+#vSettings [style*="font-size:11.5px"],#vSettings [style*="font-size:11px"]{font-size:12.5px !important}
 
 </style>
 </head>
@@ -2522,7 +2527,7 @@ function viewSales(){
 }
 
 /* ===== الإعدادات ===== */
-function viewSettings(){
+function viewSettingsLegacy(){
   const el = document.getElementById("vSettings");
   el.innerHTML = `
   <div class="card" style="margin-bottom:12px">
@@ -2859,8 +2864,18 @@ function printDailyReport(){
   window.print();
 }
 
+/* مراجع للنسخ القديمة قبل ما gnew يعيد التعريف */
+window.__LEGACY = {settings:viewSettingsLegacy, perms:viewPerms, journal:viewJournal, coa:viewCoa, reports:viewReports, compliance:viewCompliance, hr:viewHr};
+
 /* ================= الهيكل الجديد — شاشات v2 ================= */
 const XA=(a,b)=>isEN()?b:a;
+const MONTHS_X=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const MONTHS_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const SALES_HIST=[142000,158000,171400,149800,188200,203600,176900,191300,214500,198400,207660];
+function xRailItem(count,b,s,kind){
+  const c = count<=0 ? "#B9AF9F" : (kind==="bad" ? "#B42318" : "#FF7A18");
+  return {b,s,c};
+}
 function xCountTo(node,to,ms){
   if(!node) return;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){node.textContent=fmt(to);return;}
@@ -2901,20 +2916,32 @@ function xRows(list){
 /* ---- الرسم ---- */
 function xDrawBars(svg,labels,values,opt){
   opt=opt||{}; svg.innerHTML="";
-  const W=620,H=220,PL=10,PR=58,PT=14,PB=24;
+  const cw = svg.parentElement && svg.parentElement.clientWidth ? svg.parentElement.clientWidth : 620;
+  const W=Math.max(280,Math.round(cw)), H = (matchMedia("(max-width:620px)").matches?180:220);
+  const PL=8,PR=(matchMedia("(max-width:620px)").matches?62:66),PT=14,PB=26;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("width",W); svg.setAttribute("height",H);
+  svg.style.height=H+"px";
+  if(labels.length>7){
+    const step=Math.ceil(labels.length/6);
+    labels=labels.map((l,i)=>((labels.length-1-i)%step===0)?l:"");
+  }
   const max=Math.max.apply(null,values.concat([1]))*1.15;
   const bw=(W-PL-PR)/values.length, Y=v=>H-PB-(H-PT-PB)*(v/max);
+  const fs=12;
   for(let g=0;g<=3;g++){const v=max*g/3;
     svg.appendChild(xEl("line",{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:"#F1E9DB","stroke-width":1}));
-    const t=xEl("text",{x:W-PR+8,y:Y(v)+4,"font-size":10.5,fill:"#8E8678",stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
+    const t=xEl("text",{x:W-PR+6,y:Y(v)+4,"font-size":fs,fill:"#8E8678","text-anchor":"start",stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
     t.textContent=opt.fmtY?opt.fmtY(v):fmt(Math.round(v)); svg.appendChild(t);}
   values.forEach((v,i)=>{
     const x=W-PR-bw*(i+1)+bw*0.2, w=bw*0.6;
     const hl=opt.highlight===i;
     const r=xEl("rect",{x,y:Y(v),width:w,height:Math.max(2,H-PB-Y(v)),rx:3,fill:hl?"#FF7A18":"#0E2740","fill-opacity":hl?1:.85,class:"x-bar"});
     svg.appendChild(r);
-    const t=xEl("text",{x:x+w/2,y:H-6,"text-anchor":"middle","font-size":10.5,fill:hl?"#B4530F":"#8E8678","font-weight":hl?800:500});
-    t.textContent=labels[i]; svg.appendChild(t);
+    if(labels[i]){
+      const t=xEl("text",{x:x+w/2,y:H-8,"text-anchor":"middle","font-size":fs,fill:hl?"#B4530F":"#8E8678","font-weight":hl?800:500});
+      t.textContent=labels[i]; svg.appendChild(t);
+    }
     r.addEventListener("mouseenter",e=>xTip(svg.parentElement,labels[i]+": "+(opt.fmtTip?opt.fmtTip(v):fmt(v)),e));
     r.addEventListener("mouseleave",()=>{const tp=svg.parentElement.querySelector(".xtip"); if(tp)tp.style.opacity="0"});
   });
@@ -2959,30 +2986,28 @@ function viewRoom(){
   const mos=xMonthOrders();
   const sales=round2(mos.reduce((s,o)=>s+orderTotals(o).total,0));
   const paid=round2(mos.reduce((s,o)=>s+orderPaid(o.no),0));
-  const open=mos.filter(o=>o.stage<5).length;
   const ready=mos.filter(o=>o.stage===3).length;
   const noInv=mos.filter(o=>!orderHasInvoice(o.no)).length;
   const overdue=INVOICES.filter(i=>invoiceStatus(i)==="overdue").length;
-  const byDay={}; let maxD=1;
-  mos.forEach(o=>{const d=Number(String(o.date).slice(8,10)); maxD=Math.max(maxD,d); byDay[d]=(byDay[d]||0)+orderTotals(o).total;});
-  const labels=[],vals=[];
-  for(let d=1;d<=maxD;d++){labels.push(d%3===1||d===maxD?String(d):""); vals.push(round2(byDay[d]||0));}
+  const months=MONTHS_X.slice(0,11).map((m,i)=>({m,v:SALES_HIST[i]}));
+  months.push({m:MONTHS_X[11],v:sales});
+  const prev=months[10].v, delta=prev?Math.round((sales-prev)/prev*1000)/10:0;
   const latest=ORDERS.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,6);
   el.innerHTML = xPage(XA("لوحة العمليات","Operations"),XA("كل الأرقام من نفس البيانات · بيانات تجريبية","All numbers from the same data · demo data"),
       `<button class="btn" data-act="new">+ ${XA("أوردر جديد","New order")}</button>`)
   + xHero({label:XA("مبيعات الشهر","Sales this month"),value:sales,unit:XA("ج.م","EGP"),
-      chip:XA("محصّل "+fmt(paid)+" من "+fmt(sales),"Collected "+fmt(paid)+" of "+fmt(sales)),
+      chip:XA((delta>=0?"▲ ":"▼ ")+Math.abs(delta)+"% عن "+MONTHS_X[10],(delta>=0?"▲ ":"▼ ")+Math.abs(delta)+"% vs "+MONTHS_EN[10]),chipDn:delta<0,
       stats:[{v:`<span data-count="${paid}">0</span>`,l:XA("محصّل","Collected")},{v:`<span data-count="${round2(sales-paid)}">0</span>`,l:XA("متبقي","Due")},{v:`<span data-count="${mos.length}">0</span>`,l:XA("أوردرات الشهر","Orders")}]})
   + `<div class="x-cols">`
   + xCard(XA("آخر الأوردرات","Latest orders"),XA(latest.length+" من "+ORDERS.length,""+latest.length+" of "+ORDERS.length),"","",
       xRows(latest.map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderTotals(o).total),st:isEN()?stageOf(o).nEn:stageOf(o).n}))))
   + xRail(XA("محتاج تصرّفك","Needs you"),[
-      {b:XA(ready+" أوردر جاهز للتسليم",ready+" ready to deliver"),s:XA("مستنية أمر تسليم","Waiting for delivery note")},
-      {b:XA(overdue+" فاتورة متأخرة",overdue+" overdue invoices"),s:XA("تعدّت تاريخ الاستحقاق","Past due date"),c:"#B4530F"},
-      {b:XA(noInv+" أوردر بدون فاتورة",noInv+" orders without invoice"),s:XA("لازم تتولّد فاتورة","Invoice not issued"),c:"#1B7A55"}
+      xRailItem(ready,XA(ready+" أوردر جاهز للتسليم",ready+" ready to deliver"),XA("مستنية أمر تسليم","Waiting for delivery note"),"warn"),
+      xRailItem(overdue,XA(overdue+" فاتورة متأخرة",overdue+" overdue invoices"),XA("تعدّت تاريخ الاستحقاق","Past due date"),"bad"),
+      xRailItem(noInv,XA(noInv+" أوردر بدون فاتورة",noInv+" orders without invoice"),XA("لازم تتولد فاتورة","Invoice not issued"),"warn")
     ])
   + `</div>`;
-  xDrawBars(el.querySelector(".xcv"),labels,vals,{highlight:maxD-1,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
+  xDrawBars(el.querySelector(".xcv"),months.map(x=>x.m),months.map(x=>x.v),{highlight:11,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
   xCountUpAll(el);
   el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>xOrderPanel(latest[i].no));
   const nb=el.querySelector('[data-act="new"]'); if(nb) nb.onclick=()=>{ if(typeof newOrder==="function") newOrder(); else toast(XA("أوردر جديد","New order")); };
@@ -3022,9 +3047,9 @@ function viewOrders(){
   + xCard(XA("أحدث ٨ أوردرات","Latest 8 orders"),"","","",
       xRows(rows.map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderTotals(o).total),st:isEN()?stageOf(o).nEn:stageOf(o).n}))))
   + xRail(XA("محتاج تصرّفك","Needs you"),[
-      {b:XA(ORDERS.filter(o=>o.stage===3).length+" أوردر جاهز للتسليم",ORDERS.filter(o=>o.stage===3).length+" ready"),s:XA("مستنية أمر تسليم","Waiting delivery note")},
-      {b:XA(INVOICES.filter(i=>invoiceStatus(i)==="overdue").length+" فاتورة متأخرة",INVOICES.filter(i=>invoiceStatus(i)==="overdue").length+" overdue"),s:XA("تعدّت تاريخ الاستحقاق","Past due"),c:"#B4530F"},
-      {b:XA(ORDERS.filter(o=>!orderHasInvoice(o.no)).length+" أوردر بدون فاتورة",ORDERS.filter(o=>!orderHasInvoice(o.no)).length+" without invoice"),s:XA("لازم تتولّد فاتورة","Invoice not issued"),c:"#1B7A55"}
+      xRailItem(ORDERS.filter(o=>o.stage===3).length,XA(ORDERS.filter(o=>o.stage===3).length+" أوردر جاهز للتسليم",ORDERS.filter(o=>o.stage===3).length+" ready"),XA("مستنية أمر تسليم","Waiting delivery note"),"warn"),
+      xRailItem(INVOICES.filter(i=>invoiceStatus(i)==="overdue").length,XA(INVOICES.filter(i=>invoiceStatus(i)==="overdue").length+" فاتورة متأخرة",INVOICES.filter(i=>invoiceStatus(i)==="overdue").length+" overdue"),XA("تعدّت تاريخ الاستحقاق","Past due"),"bad"),
+      xRailItem(ORDERS.filter(o=>!orderHasInvoice(o.no)).length,XA(ORDERS.filter(o=>!orderHasInvoice(o.no)).length+" أوردر بدون فاتورة",ORDERS.filter(o=>!orderHasInvoice(o.no)).length+" without invoice"),XA("لازم تتولّد فاتورة","Invoice not issued"),"warn")
     ])
   + `</div>`;
   xDrawBars(el.querySelector(".xcv"),stages.map(s=>s.n),stages.map(s=>s.c),{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("أوردر","orders")});
@@ -3073,9 +3098,9 @@ function viewCustomers(){
   + xCard(XA("أكبر ٨ عملاء","Top 8 customers"),"","","",
       xRows(rows.map(x=>({no:x.c.id,cu:nm(x.c),am:money(x.s.sales),st:XA(x.s.orders+" أوردر",x.s.orders+" orders")}))))
   + xRail(XA("محتاج تصرّفك","Needs you"),[
-      {b:XA(stats.filter(x=>x.s.due>0).length+" عميل عليه مستحق",stats.filter(x=>x.s.due>0).length+" customers owe"),s:XA("إجمالي "+money(totalDue),"Total "+money(totalDue)),c:"#B4530F"},
-      {b:XA(stats.filter(x=>x.s.noInvCount>0).length+" عميل بلا فاتورة",stats.filter(x=>x.s.noInvCount>0).length+" without invoice"),s:XA("أوردرات مفتوحة بدون فاتورة","Open orders, no invoice"),c:"#FF7A18"},
-      {b:XA("آخر أوردر "+dmy(stats.map(x=>x.s.last).sort().pop()),"Last order "+dmy(stats.map(x=>x.s.last).sort().pop())),s:XA("أحدث نشاط","Most recent activity"),c:"#1B7A55"}
+      xRailItem(stats.filter(x=>x.s.due>0).length,XA(stats.filter(x=>x.s.due>0).length+" عميل عليه مستحق",stats.filter(x=>x.s.due>0).length+" customers owe"),XA("إجمالي "+money(totalDue),"Total "+money(totalDue)),"bad"),
+      xRailItem(stats.filter(x=>x.s.noInvCount>0).length,XA(stats.filter(x=>x.s.noInvCount>0).length+" عميل بلا فاتورة",stats.filter(x=>x.s.noInvCount>0).length+" without invoice"),XA("أوردرات مفتوحة بدون فاتورة","Open orders, no invoice"),"warn"),
+      xRailItem(0,XA("آخر أوردر "+dmy(stats.map(x=>x.s.last).sort().pop()),"Last order "+dmy(stats.map(x=>x.s.last).sort().pop())),XA("أحدث نشاط","Most recent activity"),"ok")
     ])
   + `</div>`;
   xDrawBars(el.querySelector(".xcv"),top.map(x=>nm(x.c).slice(0,8)),top.map(x=>x.s.sales),{highlight:0,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
@@ -3112,9 +3137,9 @@ function viewInvoices(){
   + xCard(XA("الفواتير","Invoices"),"","","",
       xRows(rows.map(i=>({no:i.no,cu:nm(custById((orderByNo(i.order)||{}).cust)),am:money(invoiceDue(i)),st:invoiceStatus(i)==="paid"?XA("مسددة","Paid"):invoiceStatus(i)==="overdue"?XA("متأخرة","Overdue"):XA("مفتوحة","Open")}))))
   + xRail(XA("محتاج تصرّفك","Needs you"),[
-      {b:XA(over.length+" فاتورة متأخرة",over.length+" overdue"),s:XA("تعدّت تاريخ الاستحقاق","Past due"),c:"#B4530F"},
-      {b:XA(INVOICES.filter(i=>invoiceStatus(i)==="open").length+" فاتورة مفتوحة",INVOICES.filter(i=>invoiceStatus(i)==="open").length+" open"),s:XA("لسه في المدة","Still within terms"),c:"#FF7A18"},
-      {b:XA(INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" فاتورة مسددة",INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" paid"),s:XA("خلصت","Settled"),c:"#1B7A55"}
+      xRailItem(over.length,XA(over.length+" فاتورة متأخرة",over.length+" overdue"),XA("تعدّت تاريخ الاستحقاق","Past due"),"bad"),
+      xRailItem(INVOICES.filter(i=>invoiceStatus(i)==="open").length,XA(INVOICES.filter(i=>invoiceStatus(i)==="open").length+" فاتورة مفتوحة",INVOICES.filter(i=>invoiceStatus(i)==="open").length+" open"),XA("لسه في المدة","Still within terms"),"warn"),
+      xRailItem(0,XA(INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" فاتورة مسددة",INVOICES.filter(i=>invoiceStatus(i)==="paid").length+" paid"),XA("خلصت","Settled"),"ok")
     ])
   + `</div>`;
   xDrawBars(el.querySelector(".xcv"),rows.map(i=>i.no.slice(-3)),rows.map(i=>invoiceDue(i)),{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)});
@@ -3137,9 +3162,375 @@ function viewInvoices(){
 
 /* ---- عنوان الشريط العلوي بيتغير مع الشاشة ---- */
 (function(){
-  const _s = show;
-  show = function(k){ _s(k); const b=document.querySelector(".top .brand > span:not(.lg)"); if(b){ b.textContent = isEN()?sectionEn(k):sectionAr(k); } };
+  const b=document.querySelector(".top .brand > span:not(.lg)"); if(b){ const sm=b.querySelector("small"); if(sm) sm.remove(); }
 })();
+
+/* ================= شاشات ٦–١٨ ================= */
+function xScreen(el,cfg){
+  el.innerHTML = xPage(cfg.title,cfg.sub,cfg.actions||"")
+    + (cfg.hero?xHero(cfg.hero):"")
+    + `<div class="x-cols ${cfg.rail?"":"one"}">`
+    + xCard(cfg.listTitle,cfg.listSub||"","","",xRows(cfg.rows))
+    + (cfg.rail?xRail(cfg.railTitle||XA("محتاج تصرّفك","Needs you"),cfg.rail):"")
+    + `</div>`;
+  if(cfg.chart) xDrawBars(el.querySelector(".xcv"),cfg.chart.labels,cfg.chart.values,cfg.chart.opt||{});
+  xCountUpAll(el);
+  el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>cfg.onRow(i));
+  if(cfg.after) cfg.after(el);
+}
+
+/* ٦) الدفعات */
+function viewPayments(){
+  const el=document.getElementById("vPayments");
+  const all=PAYMENTS.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const total=round2(PAYMENTS.reduce((s,p)=>s+p.amount,0));
+  const cash=round2(PAYMENTS.filter(p=>p.method==="كاش").reduce((s,p)=>s+p.amount,0));
+  const bank=round2(total-cash);
+  const rows=all.slice(0,8);
+  const byM={}; PAYMENTS.forEach(p=>byM[p.method]=(byM[p.method]||0)+p.amount);
+  const labels=Object.keys(byM), vals=labels.map(k=>byM[k]);
+  xScreen(el,{
+    title:XA("الدفعات","Payments"), sub:XA(PAYMENTS.length+" دفعة · "+money(total),PAYMENTS.length+" payments · "+money(total)),
+    hero:{label:XA("إجمالي المحصّل","Total collected"),value:total,unit:XA("ج.م","EGP"),
+      chip:XA("كاش "+money(cash)+" · بنك/محفظة "+money(bank),"Cash "+money(cash)+" · bank/wallet "+money(bank)),
+      stats:[{v:`<span data-count="${cash}">0</span>`,l:XA("كاش","Cash")},{v:`<span data-count="${bank}">0</span>`,l:XA("بنك ومحفظة","Bank & wallet")},{v:`<span data-count="${PAYMENTS.length}">0</span>`,l:XA("دفعة","Payments")}]},
+    chart:{labels,values:vals,opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    listTitle:XA("أحدث الدفعات","Latest payments"), listSub:XA(rows.length+" من "+PAYMENTS.length,rows.length+" of "+PAYMENTS.length),
+    rows:rows.map(p=>{const inv=INVOICES.find(i=>i.no===p.invoice);const o=inv?orderByNo(inv.order):null;
+      return {no:p.no,cu:o?nm(custById(o.cust)):"—",am:money(p.amount),st:p.method}}),
+    rail:[xRailItem(INVOICES.filter(i=>invoiceDue(i)>0).length,XA(INVOICES.filter(i=>invoiceDue(i)>0).length+" فاتورة عليها متبقي",INVOICES.filter(i=>invoiceDue(i)>0).length+" invoices with balance"),XA("إجمالي "+money(round2(INVOICES.reduce((s,i)=>s+invoiceDue(i),0))),"Total "+money(round2(INVOICES.reduce((s,i)=>s+invoiceDue(i),0)))),"bad")],
+    onRow:i=>{const p=rows[i];const inv=INVOICES.find(x=>x.no===p.invoice);const o=inv?orderByNo(inv.order):null;
+      xOpenPanel(p.no,[[XA("الفاتورة","Invoice"),p.invoice],[XA("العميل","Customer"),o?nm(custById(o.cust)):"—"],[XA("التاريخ","Date"),dmy(p.date)],[XA("الوسيلة","Method"),p.method],[XA("المرجع","Reference"),p.ref||"—"],[XA("المبلغ","Amount"),money(p.amount)]]);}
+  });
+}
+
+/* بذرة متابعات مشتقة من الأوردرات الحقيقية لو مفيش ولا متابعة */
+function xSeedFollowups(){
+  if(followupsAll().length) return;
+  const cand=ORDERS.filter(o=>o.stage<stageIdx("delivered")).slice(0,6);
+  const offs=[-6,-2,0,0,3,7];
+  const txt=XA("اتصال بالعميل لتأكيد الاستلام","Call the customer to confirm delivery");
+  cand.forEach((o,i)=>{
+    const d=new Date(TODAY); d.setDate(d.getDate()+offs[i%offs.length]);
+    const due=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    o.followups=o.followups||[];
+    o.followups.push({due, text: i%2? txt : XA("متابعة سداد المتبقي","Follow up on the balance"), done:false});
+  });
+  if(cand.length) saveOrders();
+}
+if(typeof document!=="undefined") document.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>{ try{xSeedFollowups(); if(document.getElementById("vFollowup")&&document.getElementById("vFollowup").innerHTML.trim()==="") viewFollowup();}catch(e){} },300); });
+
+/* ٧) المتابعة */
+function viewFollowup(){
+  const el=document.getElementById("vFollowup");
+  const all=followupsAll();
+  const due=all.filter(x=>x.f.due<=TODAY&&!x.f.done), up=all.filter(x=>x.f.due>TODAY&&!x.f.done), done=all.filter(x=>x.f.done);
+  const rows=all.filter(x=>!x.f.done).slice(0,8);
+  xScreen(el,{
+    title:XA("المتابعة","Follow-ups"), sub:XA(all.length+" متابعة · "+due.length+" مستحقة الآن",all.length+" follow-ups · "+due.length+" due now"),
+    hero:{label:XA("متابعات مستحقة الآن","Due now"),value:due.length,unit:"",
+      chip:XA(up.length+" قادمة · "+done.length+" منتهية",up.length+" upcoming · "+done.length+" done"),chipDn:due.length>0,
+      stats:[{v:`<span data-count="${up.length}">0</span>`,l:XA("قادمة","Upcoming")},{v:`<span data-count="${done.length}">0</span>`,l:XA("منتهية","Done")},{v:`<span data-count="${new Set(all.map(x=>x.o.no)).size}">0</span>`,l:XA("أوردر","Orders")}]},
+    chart:{labels:[XA("مستحقة","Due"),XA("قادمة","Upcoming"),XA("منتهية","Done")],values:[due.length,up.length,done.length],opt:{highlight:0,fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("متابعة","follow-ups")}},
+    listTitle:XA("متابعات مفتوحة","Open follow-ups"),
+    rows:rows.map(x=>({no:x.o.no,cu:x.f.text,am:dmy(x.f.due),st:nm(custById(x.o.cust))})),
+    rail:[xRailItem(due.length,XA(due.length+" متابعة فاتت ميعادها",due.length+" past due"),XA("محتاجة اتصال بالعميل","Needs a call"),"bad")],
+    onRow:i=>{const x=rows[i];
+      xOpenPanel(x.o.no,[[XA("الأوردر","Order"),x.o.no],[XA("العميل","Customer"),nm(custById(x.o.cust))],[XA("المتابعة","Follow-up"),x.f.text],[XA("الميعاد","Due"),dmy(x.f.due)]],
+        `<button class="btn pri" style="flex:1" data-fdone="${i}">${XA("تمت","Mark done")}</button>`);
+      document.querySelectorAll("[data-fdone]").forEach(b=>b.onclick=()=>{
+        const f=x.f; f.done=true; audit(x.o,"تمت متابعة: "+f.text); saveOrders(); window.__xClose&&window.__xClose(); toast(XA("المتابعة اتقفلت","Follow-up closed"),"good"); viewFollowup();
+      });}
+  });
+}
+
+/* ٨) أوامر التسليم */
+function viewDelivery(){
+  const el=document.getElementById("vDelivery");
+  const readyIdx=stageIdx("ready");
+  const rows=ORDERS.filter(o=>o.stage>=readyIdx).sort((a,b)=>a.date<b.date?1:-1);
+  const ready=ORDERS.filter(o=>o.stage===readyIdx).length, del=ORDERS.filter(o=>o.stage===stageIdx("delivered")).length;
+  const val=round2(rows.reduce((s,o)=>s+orderTotals(o).total,0));
+  xScreen(el,{
+    title:XA("أوامر التسليم","Delivery"), sub:XA(rows.length+" أمر · "+money(val),rows.length+" orders · "+money(val)),
+    hero:{label:XA("قيمة أوامر التسليم","Delivery orders value"),value:val,unit:XA("ج.م","EGP"),
+      chip:XA(ready+" جاهز · "+del+" اتسلّم",ready+" ready · "+del+" delivered"),
+      stats:[{v:`<span data-count="${ready}">0</span>`,l:XA("جاهز للتسليم","Ready")},{v:`<span data-count="${del}">0</span>`,l:XA("اتسلّم","Delivered")},{v:`<span data-count="${rows.length}">0</span>`,l:XA("الكل","All")}]},
+    chart:{labels:[XA("جاهز","Ready"),XA("اتسلّم","Delivered")],values:[ready,del],opt:{highlight:0,fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("أوردر","orders")}},
+    listTitle:XA("أوامر التسليم","Delivery orders"),
+    rows:rows.slice(0,8).map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderTotals(o).total),st:isEN()?stageOf(o).nEn:stageOf(o).n})),
+    rail:[xRailItem(ready,XA(ready+" مستني أمر تسليم",ready+" awaiting note"),XA("النهاردة","Today"),"warn")],
+    onRow:i=>{const o=rows[i];xOrderPanel(o.no);}
+  });
+  el.querySelectorAll(".x-row").forEach((r,i)=>r.onclick=()=>{
+    const o=rows[i];
+    xOpenPanel(o.no,[[XA("العميل","Customer"),nm(custById(o.cust))],[XA("المرحلة","Stage"),isEN()?stageOf(o).nEn:stageOf(o).n],[XA("المخزن","Warehouse"),o.warehouse||XA("المخزن الرئيسي","Main warehouse")],[XA("الإجمالي","Total"),money(orderTotals(o).total)]],
+      o.stage===readyIdx?`<button class="btn pri" style="flex:1" data-deliver="${o.no}">${XA("تم التسليم","Mark delivered")}</button>`:`<button class="btn" style="flex:1" data-open="${o.no}">${XA("فتح الأوردر","Open order")}</button>`);
+    document.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>{
+      const od=orderByNo(b.dataset.deliver); od.stage=stageIdx("delivered"); od.stageAt=Date.now(); audit(od,"تم التسليم للعميل"); saveOrders(); window.__xClose&&window.__xClose(); toast(XA("اتسلّم","Delivered"),"good"); viewDelivery();
+    });
+    document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{window.__xClose&&window.__xClose();openOrder(b.dataset.open)});
+  });
+}
+
+/* ٩) التحصيل */
+function viewCollect(){
+  const el=document.getElementById("vCollect");
+  const withDue=INVOICES.filter(i=>invoiceDue(i)>0).sort((a,b)=>a.due<b.due?-1:1);
+  const over=INVOICES.filter(i=>invoiceStatus(i)==="overdue");
+  const overAmt=round2(over.reduce((s,i)=>s+invoiceDue(i),0));
+  const openAmt=round2(INVOICES.filter(i=>invoiceStatus(i)==="open").reduce((s,i)=>s+invoiceDue(i),0));
+  const collected=round2(PAYMENTS.reduce((s,p)=>s+p.amount,0));
+  xScreen(el,{
+    title:XA("التحصيل والمتأخرات","Collections"), sub:XA(withDue.length+" فاتورة عليها متبقي",withDue.length+" invoices with balance"),
+    hero:{label:XA("المتأخر","Overdue"),value:overAmt,unit:XA("ج.م","EGP"),
+      chip:XA(over.length+" فاتورة فاتت ميعادها",over.length+" past due"),chipDn:over.length>0,
+      stats:[{v:`<span data-count="${openAmt}">0</span>`,l:XA("مفتوح","Open")},{v:`<span data-count="${collected}">0</span>`,l:XA("محصّل","Collected")},{v:`<span data-count="${over.length}">0</span>`,l:XA("متأخر","Overdue")}]},
+    chart:{labels:withDue.map(i=>i.no.slice(-3)),values:withDue.map(i=>invoiceDue(i)),opt:{fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    listTitle:XA("قائمة التحصيل","Collection worklist"),
+    rows:withDue.slice(0,8).map(i=>{const o=orderByNo(i.order);return {no:i.no,cu:o?nm(custById(o.cust)):"—",am:money(invoiceDue(i)),st:dmy(i.due)}}),
+    rail:[xRailItem(over.length,XA(over.length+" فاتورة متأخرة",over.length+" overdue"),XA("إجمالي "+money(overAmt),"Total "+money(overAmt)),"bad")],
+    onRow:i=>{const inv=withDue[i];const o=orderByNo(inv.order);
+      xOpenPanel(inv.no,[[XA("العميل","Customer"),o?nm(custById(o.cust)):"—"],[XA("الاستحقاق","Due date"),dmy(inv.due)],[XA("أيام تأخير","Days late"),String(Math.max(0,daysBetween(inv.due,TODAY)))],[XA("متبقي","Due"),money(invoiceDue(inv))]],
+        `<button class="btn pri" style="flex:1" data-pay="${inv.no}">${XA("تسجيل دفعة","Log payment")}</button>`);
+      document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{window.__xClose&&window.__xClose();paymentSheet(b.dataset.pay)});}
+  });
+}
+
+/* ١٠) التسويات والإغلاق */
+function viewSettle(){
+  const el=document.getElementById("vSettle");
+  const closedIdx=stageIdx("closed");
+  const openO=ORDERS.filter(o=>o.stage<closedIdx), closedO=ORDERS.filter(o=>o.stage>=closedIdx);
+  const openVal=round2(openO.reduce((s,o)=>s+orderTotals(o).total,0));
+  const balO=ORDERS.filter(o=>orderDue(o.no)>0.005);
+  const bal=round2(ORDERS.reduce((s,o)=>s+orderDue(o.no),0));
+  xScreen(el,{
+    title:XA("التسويات والإغلاق","Settlement"), sub:XA(openO.length+" أوردر مفتوح · "+closedO.length+" مغلق",openO.length+" open · "+closedO.length+" closed"),
+    hero:{label:XA("قيمة الأوردرات المفتوحة","Open orders value"),value:openVal,unit:XA("ج.م","EGP"),
+      chip:XA(balO.length+" أوردر عليه رصيد · "+money(bal),balO.length+" with balance · "+money(bal)),chipDn:balO.length>0,
+      stats:[{v:`<span data-count="${closedO.length}">0</span>`,l:XA("مغلق","Closed")},{v:`<span data-count="${ORDERS.filter(o=>orderDue(o.no)<=0.005).length}">0</span>`,l:XA("مسدد بالكامل","Fully paid")},{v:`<span data-count="${balO.length}">0</span>`,l:XA("عليه رصيد","With balance")}]},
+    chart:{labels:[XA("مفتوح","Open"),XA("مغلق","Closed"),XA("عليه رصيد","Balance")],values:[openO.length,closedO.length,balO.length],opt:{highlight:0,fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("أوردر","orders")}},
+    listTitle:XA("أوردرات عليها رصيد","Orders with balance"),
+    rows:balO.slice(0,8).map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderDue(o.no)),st:isEN()?stageOf(o).nEn:stageOf(o).n})),
+    rail:[xRailItem(balO.length,XA(balO.length+" أوردر مستني تسوية",balO.length+" awaiting settlement"),XA("إجمالي "+money(bal),"Total "+money(bal)),"warn")],
+    onRow:i=>xOrderPanel(balO[i].no)
+  });
+}
+
+/* ١١) العقود والتوقيع */
+function viewContract(){
+  const el=document.getElementById("vContract");
+  const rows=ORDERS.filter(o=>o.stage>=stageIdx("confirm")).sort((a,b)=>a.date<b.date?1:-1);
+  const signed=ORDERS.filter(o=>o.signedAt).length;
+  const val=round2(rows.reduce((s,o)=>s+orderTotals(o).total,0));
+  xScreen(el,{
+    title:XA("العقود والتوقيع","Contracts"), sub:XA(rows.length+" عقد · "+signed+" موقّع",rows.length+" contracts · "+signed+" signed"),
+    hero:{label:XA("قيمة العقود","Contracts value"),value:val,unit:XA("ج.م","EGP"),
+      chip:XA((rows.length-signed)+" مستني توقيع",(rows.length-signed)+" awaiting signature"),chipDn:(rows.length-signed)>0,
+      stats:[{v:`<span data-count="${signed}">0</span>`,l:XA("موقّع","Signed")},{v:`<span data-count="${rows.length-signed}">0</span>`,l:XA("مستني","Pending")},{v:`<span data-count="${rows.length}">0</span>`,l:XA("عقد","Contracts")}]},
+    chart:{labels:[XA("موقّع","Signed"),XA("مستني","Pending")],values:[signed,rows.length-signed],opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("عقد","contracts")}},
+    listTitle:XA("العقود","Contracts"),
+    rows:rows.slice(0,8).map(o=>({no:o.no,cu:nm(custById(o.cust)),am:money(orderTotals(o).total),st:o.signedAt?XA("موقّع","Signed"):XA("مستني","Pending")})),
+    rail:[xRailItem(rows.length-signed,XA((rows.length-signed)+" عقد مستني توقيع",(rows.length-signed)+" awaiting signature"),XA("أقل من ٢٤ ساعة","Under 24h"),"warn")],
+    onRow:i=>{const o=rows[i];
+      xOpenPanel(o.no,[[XA("العميل","Customer"),nm(custById(o.cust))],[XA("التاريخ","Date"),dmy(o.date)],[XA("الإجمالي","Total"),money(orderTotals(o).total)],[XA("التوقيع","Signature"),o.signedAt?dmy(o.signedAt):XA("مستني","Pending")]],
+        `<button class="btn pri" style="flex:1" data-ct="${o.no}">${XA("افتح العقد","Open contract")}</button>${o.signedAt?"":`<button class="btn" data-sign="${o.no}">${XA("تم التوقيع","Mark signed")}</button>`}`);
+      document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{window.__xClose&&window.__xClose();contractDoc(b.dataset.ct)});
+      document.querySelectorAll("[data-sign]").forEach(b=>b.onclick=()=>{const od=orderByNo(b.dataset.sign);od.signedAt=TODAY;audit(od,"تم توقيع العقد");saveOrders();window.__xClose&&window.__xClose();toast(XA("اتوقّع","Signed"),"good");viewContract();});}
+  });
+}
+
+/* ١٢) المبيعات */
+function viewSales(){
+  const el=document.getElementById("vSales");
+  const month=TODAY.slice(0,7);
+  const mo=ORDERS.filter(o=>String(o.date).slice(0,7)===month);
+  const moVal=round2(mo.reduce((s,o)=>s+orderTotals(o).total,0));
+  const avg=mo.length?round2(moVal/mo.length):0;
+  const custs=CUSTOMERS.map(c=>({c,s:customerStats(c.id)})).sort((a,b)=>b.s.sales-a.s.sales);
+  const top=custs.slice(0,8);
+  const hist=SALES_HIST.slice(0,11).concat([{m:MONTHS_X[new Date().getMonth()],v:moVal}]);
+  xScreen(el,{
+    title:XA("المبيعات","Sales"), sub:XA("شهر "+month+" · "+mo.length+" أوردر","Month "+month+" · "+mo.length+" orders"),
+    hero:{label:XA("مبيعات الشهر","Sales this month"),value:moVal,unit:XA("ج.م","EGP"),
+      chip:XA("متوسط الأوردر "+money(avg),"Average order "+money(avg)),
+      stats:[{v:`<span data-count="${mo.length}">0</span>`,l:XA("أوردر","Orders")},{v:`<span data-count="${CUSTOMERS.length}">0</span>`,l:XA("عميل","Customers")},{v:`<span data-count="${round2(custs.reduce((s,x)=>s+x.s.sales,0))}">0</span>`,l:XA("إجمالي المبيعات","Total sales")}]},
+    chart:{labels:hist.map(x=>x.m),values:hist.map(x=>x.v),opt:{highlight:11,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    listTitle:XA("المبيعات حسب العميل","Sales by customer"),
+    rows:top.map(x=>({no:nm(x.c),cu:x.c.type||"",am:money(x.s.sales),st:x.s.orders+" "+XA("أوردر","orders")})),
+    rail:[xRailItem(custs.filter(x=>x.s.invDue>0).length,XA(custs.filter(x=>x.s.invDue>0).length+" عميل عليه متبقي",custs.filter(x=>x.s.invDue>0).length+" customers with balance"),XA("إجمالي "+money(round2(custs.reduce((s,x)=>s+x.s.invDue,0))),"Total "+money(round2(custs.reduce((s,x)=>s+x.s.invDue,0)))),"warn")],
+    onRow:i=>{const x=top[i];
+      xOpenPanel(nm(x.c),[[XA("النوع","Type"),x.c.type||"—"],[XA("المدينة","City"),x.c.city||"—"],[XA("أوردرات","Orders"),String(x.s.orders)],[XA("مبيعات","Sales"),money(x.s.sales)],[XA("متبقي","Due"),money(x.s.invDue)]],
+        `<button class="btn" style="flex:1" data-cust="${x.c.id}">${XA("فتح ملف العميل","Open customer")}</button>`);
+      document.querySelectorAll("[data-cust]").forEach(b=>b.onclick=()=>{window.__xClose&&window.__xClose();if(typeof customerSheet==="function")customerSheet(b.dataset.cust);});}
+  });
+}
+
+/* ١٣) الموارد البشرية */
+function viewHr(){
+  const el=document.getElementById("vHr");
+  const payroll=round2(EMPLOYEES.reduce((s,e)=>s+e.salary,0));
+  const pending=LEAVES.filter(l=>l.status!=="معتمد"&&l.status!=="مرفوض");
+  const depts={}; EMPLOYEES.forEach(e=>depts[e.dept]=(depts[e.dept]||0)+1);
+  const dl=Object.keys(depts), dv=dl.map(k=>depts[k]);
+  xScreen(el,{
+    title:XA("الموارد البشرية","People"), sub:XA(EMPLOYEES.length+" موظف · "+dl.length+" قسم",EMPLOYEES.length+" employees · "+dl.length+" departments"),
+    actions:`<button class="x-btn" data-hract="emp">+ ${XA("موظف","Employee")}</button><button class="x-btn" data-hract="leave">+ ${XA("طلب إجازة","Leave")}</button>`,
+    hero:{label:XA("رواتب الشهر","Monthly payroll"),value:payroll,unit:XA("ج.م","EGP"),
+      chip:XA(pending.length+" طلب إجازة بانتظار قرار",pending.length+" leave requests pending"),chipDn:pending.length>0,
+      stats:[{v:`<span data-count="${EMPLOYEES.length}">0</span>`,l:XA("موظف","Employees")},{v:`<span data-count="${pending.length}">0</span>`,l:XA("طلب إجازة","Leaves")},{v:`<span data-count="${dl.length}">0</span>`,l:XA("قسم","Departments")}]},
+    chart:{labels:dl,values:dv,opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("موظف","employees")}},
+    listTitle:XA("الموظفين","Employees"),
+    rows:EMPLOYEES.slice(0,8).map(e=>({no:empNm(e),cu:e.title,am:money(e.salary),st:e.dept})),
+    rail:pending.slice(0,5).map(l=>xRailItem(1,empNm(empById(l.empId))||"—",XA("إجازة "+dmy(l.from),"Leave "+dmy(l.from)),"warn")),
+    onRow:i=>{const e=EMPLOYEES[i];
+      xOpenPanel(empNm(e),[[XA("المسمى","Title"),e.title],[XA("القسم","Dept"),e.dept],[XA("المدير","Manager"),e.managerId?empNm(empById(e.managerId)):"—"],[XA("الراتب","Salary"),money(e.salary)],[XA("رصيد الإجازة","Leave balance"),String(leaveBalance(e))]],
+        `<button class="btn" style="flex:1" data-empedit="${e.id}">${XA("تعديل","Edit")}</button>`);
+      document.querySelectorAll("[data-empedit]").forEach(b=>b.onclick=()=>{window.__xClose&&window.__xClose();empSheet(b.dataset.empedit)});},
+    after:el2=>{el2.querySelectorAll("[data-hract]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.hract==="emp") empSheet(null); else leaveSheet();});}
+  });
+}
+
+/* ١٤) اليومية */
+function viewJournal(){
+  const el=document.getElementById("vJournal");
+  const jt=jTotals(), diff=round2(jt.d-jt.c);
+  const rows=ENTRIES.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
+  const cats={}; ENTRIES.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+1);
+  const cl=Object.keys(cats), cv=cl.map(k=>cats[k]);
+  xScreen(el,{
+    title:XA("اليومية","Journal"), sub:XA(jt.n+" قيد · مدين "+money(jt.d)+" · دائن "+money(jt.c),jt.n+" entries · debit "+money(jt.d)+" · credit "+money(jt.c)),
+    actions:`<button class="x-btn" data-jnew="1">+ ${XA("قيد","Entry")}</button>`,
+    hero:{label:XA("الفرق","Difference"),value:diff,unit:XA("ج.م","EGP"),
+      chip:diff===0?XA("اليومية متوازنة","Journal is balanced"):XA("اليومية مش متوازنة — راجع","Journal is not balanced"),
+      chipDn:diff!==0,
+      stats:[{v:`<span data-count="${jt.n}">0</span>`,l:XA("قيد","Entries")},{v:`<span data-count="${jt.d}">0</span>`,l:XA("مدين","Debit")},{v:`<span data-count="${jt.c}">0</span>`,l:XA("دائن","Credit")}]},
+    chart:{labels:cl.map(c=>catLabel(c)),values:cv,opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("قيد","entries")}},
+    listTitle:XA("أحدث القيود","Latest entries"),
+    rows:rows.map(e=>({no:e.id,cu:e.desc,am:money(eTot(e).d),st:catLabel(e.cat)})),
+    rail:[xRailItem(diff===0?0:1,XA(diff===0?"مفيش فرق في الميزان":"فرق في الميزان",diff===0?"No difference":"Balance differs"),money(Math.abs(diff)),diff===0?"good":"bad")],
+    onRow:i=>{const e=rows[i];
+      xOpenPanel(e.id,[[XA("التاريخ","Date"),dmy(e.date)],[XA("الوصف","Description"),e.desc],[XA("النوع","Category"),catLabel(e.cat)]].concat(e.lines.map(l=>[l.a+" · "+accName(l.a),money(l.d||l.c)])),"");},
+    after:el2=>{const b=el2.querySelector("[data-jnew]"); if(b) b.onclick=()=>entrySheet();}
+  });
+}
+
+/* ١٥) دليل الحسابات */
+function viewCoa(){
+  const el=document.getElementById("vCoa");
+  const tb=trialBalance(); const diff=round2(tb.td-tb.tc);
+  const rows=COA.slice(0,8);
+  const types={}; COA.forEach(a=>types[a.t]=(types[a.t]||0)+1);
+  const tl=Object.keys(types), tv=tl.map(k=>types[k]);
+  xScreen(el,{
+    title:XA("دليل الحسابات","Chart of accounts"), sub:XA(COA.length+" حساب · مدين "+money(tb.td)+" · دائن "+money(tb.tc),COA.length+" accounts · debit "+money(tb.td)+" · credit "+money(tb.tc)),
+    hero:{label:XA("الفرق","Difference"),value:diff,unit:XA("ج.م","EGP"),
+      chip:diff===0?XA("ميزان المراجعة متوازن","Trial balance is balanced"):XA("راجع الميزان","Check the balance"),chipDn:diff!==0,
+      stats:[{v:`<span data-count="${COA.length}">0</span>`,l:XA("حساب","Accounts")},{v:`<span data-count="${tb.td}">0</span>`,l:XA("مدين","Debit")},{v:`<span data-count="${tb.tc}">0</span>`,l:XA("دائن","Credit")}]},
+    chart:{labels:tl,values:tv,opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("حساب","accounts")}},
+    listTitle:XA("الحسابات","Accounts"),
+    rows:rows.map(a=>{const r=tb.rows.find(x=>x.code===a.c)||{d:0,c:0};
+      return {no:a.c+" · "+a.n,cu:a.t,am:money(Math.abs(round2(r.d-r.c))),st:round2(r.d-r.c)>=0?XA("مدين","Dr"):XA("دائن","Cr")}}),
+    rail:[xRailItem(diff===0?0:1,XA(diff===0?"الميزان متوازن":"الميزان مش متوازن",diff===0?"Balanced":"Not balanced"),money(Math.abs(diff)),diff===0?"good":"bad")],
+    onRow:i=>{const a=rows[i]; const r=tb.rows.find(x=>x.code===a.c)||{d:0,c:0};
+      xOpenPanel(a.c,[[XA("الحساب","Account"),a.n],[XA("النوع","Type"),a.t],[XA("مدين","Debit"),money(r.d)],[XA("دائن","Credit"),money(r.c)],[XA("الرصيد","Balance"),money(Math.abs(round2(r.d-r.c)))]],"");}
+  });
+}
+
+/* ١٦) التقارير */
+function viewReports(){
+  const el=document.getElementById("vReports");
+  const sales=round2(INVOICES.reduce((s,i)=>s+invoiceTotal(i),0));
+  const collected=round2(PAYMENTS.reduce((s,p)=>s+p.amount,0));
+  const dueAll=round2(INVOICES.reduce((s,i)=>s+invoiceDue(i),0));
+  const buckets={"0-30":0,"31-60":0,"61-90":0,"90+":0};
+  INVOICES.forEach(i=>{const d=invoiceDue(i); if(d<=0)return; const days=i.due?daysBetween(i.due,TODAY):0;
+    if(days<=30)buckets["0-30"]+=d; else if(days<=60)buckets["31-60"]+=d; else if(days<=90)buckets["61-90"]+=d; else buckets["90+"]+=d;});
+  const byCust=CUSTOMERS.map(c=>({c,s:customerStats(c.id)})).sort((a,b)=>b.s.sales-a.s.sales).slice(0,5);
+  const jt=jTotals();
+  const hist=SALES_HIST.slice(0,11).concat([{m:MONTHS_X[new Date().getMonth()],v:round2(ORDERS.filter(o=>String(o.date).slice(0,7)===TODAY.slice(0,7)).reduce((s,o)=>s+orderTotals(o).total,0))}]);
+  const reps=[
+    {k:"sales",n:XA("تقرير المبيعات","Sales report"),v:money(sales),d:XA("إجمالي قيمة الفواتير المصدرة","Total invoiced value")},
+    {k:"col",n:XA("تقرير التحصيل","Collections report"),v:money(collected),d:XA("إجمالي الدفعات المسجلة","Total recorded payments")},
+    {k:"due",n:XA("أعمار الديون","Aging report"),v:money(dueAll),d:XA("المتبقي على العملاء حسب العمر","Outstanding by age")},
+    {k:"cust",n:XA("تقرير العملاء","Customers report"),v:String(CUSTOMERS.length),d:XA("عدد العملاء وأرصدتهم","Customers and their balances")},
+    {k:"tb",n:XA("ميزان المراجعة","Trial balance"),v:money(jt.d),d:XA("مدين مقابل دائن","Debit versus credit")}
+  ];
+  xScreen(el,{
+    title:XA("التقارير","Reports"), sub:XA("خمس تقارير من نفس البيانات","Five reports from the same data"),
+    hero:{label:XA("إجمالي المبيعات","Total sales"),value:sales,unit:XA("ج.م","EGP"),
+      chip:XA("محصّل "+money(collected)+" · متبقي "+money(dueAll),"Collected "+money(collected)+" · outstanding "+money(dueAll)),chipDn:dueAll>0,
+      stats:[{v:`<span data-count="${collected}">0</span>`,l:XA("محصّل","Collected")},{v:`<span data-count="${dueAll}">0</span>`,l:XA("متبقي","Outstanding")},{v:`<span data-count="${jt.n}">0</span>`,l:XA("قيد","Entries")}]},
+    chart:{labels:hist.map(x=>x.m),values:hist.map(x=>x.v),opt:{highlight:11,fmtY:v=>fmt(Math.round(v/1000))+"k",fmtTip:v=>money(v)}},
+    listTitle:XA("التقارير","Reports"),
+    rows:reps.map(r=>({no:r.n,cu:r.d,am:r.v,st:""})),
+    rail:[xRailItem(Object.keys(buckets).filter(k=>buckets[k]>0).length,XA("أعمار الديون عليها أرصدة","Aging buckets with balance"),money(dueAll),"warn")],
+    onRow:i=>{const r=reps[i];
+      if(r.k==="due"){xOpenPanel(r.n,Object.keys(buckets).map(k=>[XA("عمر ","Age ")+k+" "+XA("يوم","days"),money(buckets[k])]),"");return;}
+      if(r.k==="cust"){xOpenPanel(r.n,byCust.map(x=>[nm(x.c),money(x.s.sales)]),"");return;}
+      if(r.k==="tb"){xOpenPanel(r.n,[[XA("مدين","Debit"),money(jt.d)],[XA("دائن","Credit"),money(jt.c)],[XA("الفرق","Difference"),money(round2(jt.d-jt.c))]],"");return;}
+      xOpenPanel(r.n,[[XA("القيمة","Value"),r.v],[XA("المصدر","Source"),r.d]],"");}
+  });
+}
+
+/* ١٧) الالتزام والسياسات */
+function viewCompliance(){
+  const el=document.getElementById("vCompliance");
+  const audits=[]; ORDERS.forEach(o=>(o.audit||[]).forEach(a=>audits.push({at:a.at,text:a.t,ref:o.no})));
+  audits.sort((a,b)=>a.at<b.at?1:-1);
+  const policies=[
+    {n:XA("سياسة الخصومات","Discount policy"),d:XA("أي خصم أكبر من ٥٪ محتاج موافقة مدير المبيعات","Any discount above 5% needs the sales manager's approval")},
+    {n:XA("سياسة الإغلاق","Closing policy"),d:XA("الأوردر بيتقفل بعد سداد الرصيد أو بخصم تسوية موثق","An order closes after the balance is paid or a documented settlement discount")},
+    {n:XA("سياسة البيانات","Data policy"),d:XA("البيانات على جهاز العميل فقط، مفيش رفع لسيرفر خارجي","Data stays on the customer's device, nothing is uploaded")},
+    {n:XA("حدود الصلاحيات","Approval limits"),d:XA("تعديل الإعدادات والمراحل لمدير النظام بس","Settings and stages are admin-only")}
+  ];
+  xScreen(el,{
+    title:XA("الالتزام والسياسات","Policies"), sub:XA(policies.length+" سياسة · "+audits.length+" سجل تدقيق",policies.length+" policies · "+audits.length+" audit records"),
+    hero:{label:XA("سجلات التدقيق","Audit records"),value:audits.length,unit:"",
+      chip:XA(ORDERS.length+" أوردر متتبَّع",ORDERS.length+" orders tracked"),
+      stats:[{v:`<span data-count="${policies.length}">0</span>`,l:XA("سياسة","Policies")},{v:`<span data-count="${ORDERS.filter(o=>o.signedAt).length}">0</span>`,l:XA("عقد موقّع","Signed")},{v:`<span data-count="${ORDERS.length}">0</span>`,l:XA("أوردر","Orders")}]},
+    chart:{labels:["يناير","فبراير","مارس"].map((m,i)=>MONTHS_X[i]),values:[0,0,0].map((_,i)=>audits.filter(a=>String(a.at).slice(0,7)===SALES_HIST[i+9].key).length),opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("سجل","records")}},
+    listTitle:XA("السياسات","Policies"),
+    rows:policies.map(p=>({no:p.n,cu:p.d,am:"",st:""})),
+    rail:audits.slice(0,4).map(a=>xRailItem(1,a.ref,a.text,"warn")),
+    onRow:i=>xOpenPanel(policies[i].n,[[XA("السياسة","Policy"),policies[i].d]],"")
+  });
+  el.querySelectorAll(".x-row")[0] && (el.querySelectorAll(".x-row")[0].onclick=()=>xOpenPanel(policies[0].n,[[XA("السياسة","Policy"),policies[0].d]],""));
+}
+
+/* ١٨) الصلاحيات */
+function viewPerms(){
+  const el=document.getElementById("vPerms");
+  const views=SETTINGS.views||DEF_VIEWS;
+  const roles=ROLES.map(r=>({r,n:r==="مدير النظام"?SECTIONS.length:(views[r]||[]).length}));
+  xScreen(el,{
+    title:XA("الصلاحيات","Permissions"), sub:XA("٤ أدوار · "+SECTIONS.length+" قسم",ROLES.length+" roles · "+SECTIONS.length+" sections"),
+    hero:{label:XA("أقسام النظام","Sections"),value:SECTIONS.length,unit:"",
+      chip:XA("مدير النظام بيشوف كل حاجة","Admin sees everything"),
+      stats:roles.slice(0,3).map(r=>({v:`<span data-count="${r.n}">0</span>`,l:r.r}))},
+    chart:{labels:roles.map(r=>r.r),values:roles.map(r=>r.n),opt:{fmtY:v=>fmt(Math.round(v)),fmtTip:v=>v+" "+XA("قسم","sections")}},
+    listTitle:XA("الأدوار","Roles"),
+    rows:roles.map(r=>({no:r.r,cu:XA(r.n+" قسم من "+SECTIONS.length,r.n+" of "+SECTIONS.length+" sections"),am:String(r.n),st:""})),
+    rail:[xRailItem(ROLES.length-1,XA("أدوار محدودة الصلاحية",ROLES.length-1+" limited roles"),XA("راجع كل فترة","Review periodically"),"warn")],
+    onRow:i=>{const r=roles[i]; const allowed=r.r==="مدير النظام"?SECTIONS.map(s=>s.k):(views[r.r]||[]);
+      xOpenPanel(r.r,SECTIONS.map(s=>[isEN()?s.nEn:s.n,allowed.indexOf(s.k)>=0?XA("مسموح","Allowed"):XA("ممنوع","Blocked")]),"");}
+  });
+}
+
+/* ١٩) الإعدادات — نفس المحتوى القديم بترويسة جديدة */
+function viewSettings(){
+  const el=document.getElementById("vSettings");
+  const fn=(window.__LEGACY&&window.__LEGACY.settings)||window.viewSettingsLegacy;
+  if(!fn){ return; }
+  el.innerHTML=""; fn();
+  const head=document.createElement("div");
+  head.innerHTML=xPage(XA("الإعدادات","Settings"),XA("بيانات الشركة · الضريبة · المراحل · النسخ الاحتياطي","Company · tax · stages · backup"),"");
+  const node=head.firstElementChild;
+  el.insertBefore(node,el.firstChild);
+  el.classList.add("x-legacy");
+}
 
 </script>
 </body>
